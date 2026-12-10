@@ -2,12 +2,23 @@
 import { getCollection } from 'astro:content';
 import Main from '../../../layouts/Main.astro';
 
+const categoryLabel = {
+  exper: 'Experiment',
+  design: 'Design',
+  develop: 'Development',
+  other: 'Other',
+} as const;
+
 const experiments = (
   await getCollection('experiments', ({ data }) => data.published === true)
 ).sort((a, b) => a.data.title.localeCompare(b.data.title));
 ---
 
-<Main title='Carlos Gamez | All experiments' bodyClass='experiments'>
+<Main
+  title='Carlos Gamez | All experiments'
+  bodyClass='experiments'
+  description='Every interactive experiment by Carlos Gamez, Design Engineer.'
+>
   <main id='main' class='experiment-all'>
     <header class='experiment-all__header flow'>
       <h1 class='numbered-title numbered-title--compact'>
@@ -28,7 +39,7 @@ const experiments = (
               <li class='experiment-all__item'>
                 <article class='experiment-all-card flow flow-small'>
                   <p class='experiment-all-card__category color-light text-200 uppercase'>
-                    {entry.data.category}
+                    {categoryLabel[entry.data.category]}
                   </p>
                   <h2 class='experiment-all-card__title text-600 font-condensed uppercase'>
                     {entry.data.title}
@@ -71,14 +82,14 @@ const experiments = (
                           target='_blank'
                           rel='noopener noreferrer'
                         >
-                          Open exploration ↗
+                          Open full page ↗<span class='sr-only'> (opens in new tab)</span>
                         </a>
                       )
                     }
                     {
                       entry.data.display === 'inline' && (
                         <a class='font-mono uppercase' href={`/experiments?exp=${entry.id}`}>
-                          View in lab →
+                          Try it live →
                         </a>
                       )
                     }
@@ -90,7 +101,7 @@ const experiments = (
                           target='_blank'
                           rel='noopener noreferrer'
                         >
-                          External ↗
+                          View external ↗<span class='sr-only'> (opens in new tab)</span>
                         </a>
                       )
                     }
@@ -168,6 +179,11 @@ const experiments = (
     flex-wrap: wrap;
     gap: 1rem 1.5rem;
     margin: 0;
+  }
+
+  .experiment-all-card__actions a:hover,
+  .experiment-all-card__actions a:focus-visible {
+    border-color: hsl(var(--color-white));
   }
 
   .experiment-all-card__actions a {

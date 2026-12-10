@@ -40,7 +40,8 @@
   --text-600: 1rem;
   --text-700: 1.5rem;
   --text-800: 3.5rem;
-  --text-900: clamp(5rem, 8vw + 1rem, 9.375rem);
+  /* Capped by viewport so the six-character wordmark never overflows narrow screens or enlarged text. */
+  --text-900: min(clamp(5rem, 8vw + 1rem, 9.375rem), 25vw);
 
   --font-family-sans: 'IBM Plex Sans', sans-serif;
   --font-family-condensed: 'IBM Plex Sans Condensed', sans-serif;
@@ -124,6 +125,16 @@ picture {
   display: block;
 }
 
+::selection {
+  background-color: hsl(var(--color-white));
+  color: hsl(var(--color-dark));
+}
+
+:focus-visible {
+  outline: 2px solid hsl(var(--color-white));
+  outline-offset: 4px;
+}
+
 input,
 button,
 textarea,
@@ -159,6 +170,25 @@ select {
   max-width: 80rem;
   margin-inline: auto;
   padding-inline: 2em;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 3000;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.75rem 1.25rem;
+  background-color: hsl(var(--color-white));
+  color: hsl(var(--color-dark));
+  font-family: var(--font-family-mono);
+  font-size: var(--text-200);
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 2rem));
+}
+
+.skip-link:focus-visible {
+  transform: none;
 }
 
 .sr-only {
@@ -304,7 +334,7 @@ select {
 }
 
 .button-large {
-  font-size: 2rem;
+  font-size: var(--text-600);
   position: relative;
   z-index: 1;
   display: inline-grid;
@@ -415,13 +445,15 @@ body.experiments {
   --experiment-content-max: 48rem;
   --experiment-layout-gutter: 1rem;
   --experiment-mobile-bar-height: 3.25rem;
-  --experiment-shell-height: calc(100dvh - clamp(5.5rem, 14vh, 9.5rem));
 }
 
+/* The lab fills exactly the space under the header, whatever height the header
+   ends up at (text zoom, wrapping), instead of subtracting an estimated value. */
 body.experiments.experiments-index {
   overflow: hidden;
   height: 100dvh;
   max-height: 100dvh;
+  grid-template-rows: min-content minmax(0, 1fr);
 }
 
 @media (min-width: 45em) {
@@ -451,6 +483,12 @@ body.experiments.experiments-index {
 /* ---------------------------------- */
 /* Layout                             */
 /* ---------------------------------- */
+
+.markdown-page {
+  max-width: 65ch;
+  margin-inline: auto;
+  padding: 1rem 1rem 4rem;
+}
 
 .grid-container {
   text-align: center;

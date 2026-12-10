@@ -3,23 +3,29 @@
 ---
 
 <div class='stage'>
-  <form class='ui-form'>
-    <input class='ui-input' type='email' placeholder='your@email.com' />
-    <button class='ui-button' type='button' onclick="setState('subscribing')">
+  <form class='ui-form' onsubmit='event.preventDefault()'>
+    <label class='sr-only' for='animation1-email'>Email address</label>
+    <input
+      class='ui-input'
+      id='animation1-email'
+      type='email'
+      autocomplete='email'
+      placeholder='your@email.com'
+    />
+    <button class='ui-button' type='submit'>
       <span>Subscribe</span>
     </button>
   </form>
 </div>
 
 <style>
-  :root {
+  /* Scoped to the demo so these values don't leak into the site's tokens. */
+  .stage {
     --color-gray: #8c97b7;
     --color-blue: #1c38f1;
     --color-green: #1fcdb0;
     --input-height: 3rem;
-  }
 
-  .stage {
     display: grid;
     align-items: center;
     gap: 1.25rem;
@@ -46,11 +52,22 @@
 
   .ui-input {
     grid-area: input;
+    min-width: 0;
     padding: 0 1rem;
     height: var(--input-height);
     border: 2px solid var(--color);
     border-radius: 0.25rem;
     outline: none;
+  }
+
+  .ui-input:focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  .ui-button:focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
   }
 
   .ui-button {

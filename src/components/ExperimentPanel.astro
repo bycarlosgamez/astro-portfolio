@@ -56,7 +56,7 @@ const detailHref = display === 'full-page' ? `/experiments/${slug}` : undefined;
               target='_blank'
               rel='noopener noreferrer'
             >
-              Open exploration ↗
+              Open full page ↗<span class='sr-only'> (opens in new tab)</span>
             </a>
           )
         }
@@ -68,7 +68,7 @@ const detailHref = display === 'full-page' ? `/experiments/${slug}` : undefined;
               target='_blank'
               rel='noopener noreferrer'
             >
-              View external ↗
+              View external ↗<span class='sr-only'> (opens in new tab)</span>
             </a>
           )
         }
@@ -79,7 +79,7 @@ const detailHref = display === 'full-page' ? `/experiments/${slug}` : undefined;
   <div
     class='experiment-panel__preview'
     role='region'
-    aria-label='Experiment preview'
+    aria-label={`${title} preview`}
     data-display={display}
   >
     {
@@ -88,7 +88,7 @@ const detailHref = display === 'full-page' ? `/experiments/${slug}` : undefined;
     {
       display === 'inline' && !LiveDemo && (
         <p class='experiment-panel__empty color-light font-mono uppercase text-200'>
-          Missing demo component for “{title}”.
+          This demo couldn’t load.
         </p>
       )
     }
@@ -109,7 +109,9 @@ const detailHref = display === 'full-page' ? `/experiments/${slug}` : undefined;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    /* Scroll rather than clip when text is enlarged or the viewport is short. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
     max-height: 35rem;
   }
 
@@ -155,7 +157,7 @@ const detailHref = display === 'full-page' ? `/experiments/${slug}` : undefined;
 
   .experiment-panel__preview {
     flex: 1;
-    min-height: 0;
+    min-height: min(12rem, 40dvh);
     display: flex;
     align-items: center;
     justify-content: center;

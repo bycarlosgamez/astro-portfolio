@@ -161,4 +161,11 @@
   .ring-core-2 {
     animation: rotateReverse 100s linear infinite;
   }
+
+  /* Hold the composition still for visitors who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .ring {
+      animation: none;
+    }
+  }
 </style>
