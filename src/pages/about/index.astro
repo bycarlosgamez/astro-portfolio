@@ -11,33 +11,20 @@ import Main from '../../layouts/Main.astro';
     <h1 class='numbered-title numbered-title--compact about-title'>
       <span aria-hidden='true'>03</span>About
     </h1>
-    <p class='p-1'>I started out designing objects. Now I design and build interfaces, and the habits came with me.</p>
-
-    <p class='p-2'>
-      After studying industrial design, I spent several years as a product designer before moving into code, first as a UX engineer and then as a design technologist. Today I work as a Design Engineer across design systems, interaction design, and frontend development. I care about how an interface looks, how it behaves, and how it’s built, and I like carrying an idea through all three: a component system, a prototype that settles a question, or the details of a product people already use.
-    </p>
-
-    <p class='p-3'>
-      Outside of work, I make music and design and build chairs. A chair has to look right, hold weight, and be comfortable to sit in, which is a lot like an interface. In both, a joint that’s slightly off or a mix that’s slightly muddy affects the whole piece, and getting it right comes from small adjustments, close listening, and working within constraints.
-    </p>
-
-    <p class='p-4'>
-      I also spend a lot of time outside with my four huskies, two of them rescues. They bring plenty of chaos and give me a good reason to step away from the screen.
-    </p>
-
-    <p class='p-5'>
-      Across all of these things, I’m drawn to the process of turning an idea into something you can use, hear, or hold.
-    </p>
-
-    <footer class='about-contact' aria-labelledby='about-contact-title'>
+    <section class='about-contact' aria-labelledby='about-contact-title'>
       <h2 id='about-contact-title' class='about-contact__title color-light'>
-        Want to work together, or just say hello?
+        Get in touch
       </h2>
       <ul class='about-contact__links' role='list'>
         <li>
-          <a class='about-contact__link font-mono uppercase' href='mailto:carlos.gamez.glez@gmail.com'>
-            Email →
-          </a>
+          <button
+            type='button'
+            class='about-contact__link about-contact__copy font-mono uppercase'
+            data-email='carlos.gamez.glez@gmail.com'
+          >
+            <span class='about-contact__copy-label'>Email</span>
+          </button>
+          
         </li>
         <li>
           <a
@@ -60,7 +47,26 @@ import Main from '../../layouts/Main.astro';
           </a>
         </li>
       </ul>
-    </footer>
+      <p class='copy-toast font-mono uppercase' role='status' aria-live='polite' data-copy-status></p>
+    </section>
+    <p class='p-1'>I started out designing objects. Now I design and build interfaces, and the habits came with me.</p>
+
+    <p class='p-2'>
+      After studying industrial design, I spent several years as a product designer before moving into code, first as a UX engineer and then as a design technologist. Today I work as a Design Engineer across design systems, interaction design, and frontend development. I care about how an interface looks, how it behaves, and how it’s built, and I like carrying an idea through all three: a component system, a prototype that settles a question, or the details of a product people already use.
+    </p>
+
+    <p class='p-3'>
+      Outside of work, I make music and design and build chairs. A chair has to look right, hold weight, and be comfortable to sit in, which is a lot like an interface. In both, a joint that’s slightly off or a mix that’s slightly muddy affects the whole piece, and getting it right comes from small adjustments, close listening, and working within constraints.
+    </p>
+
+    <p class='p-4'>
+      I also spend a lot of time outside with my four huskies, two of them rescues. They bring plenty of chaos and give me a good reason to step away from the screen.
+    </p>
+
+    <p class='p-5'>
+      Across all of these things, I’m drawn to the process of turning an idea into something you can use, hear, or hold.
+    </p>
+
   </main>
 </Main>
 
@@ -75,13 +81,12 @@ import Main from '../../layouts/Main.astro';
     margin-inline: auto;
     grid-template-areas:
       'title'
+      'contact'
       'p1'
       'p2'
       'p3'
       'p4'
-      'p5'
-      'contact'
-  ;
+      'p5';
 
     & .about-title {
       grid-area: title;
@@ -116,9 +121,11 @@ import Main from '../../layouts/Main.astro';
     & .about-contact {
       grid-area: contact;
       justify-self: stretch;
-      margin-block-start: 3rem;
-      padding-block-start: 1.5rem;
-      border-block-start: 1px solid hsl(var(--color-white) / 0.1);
+      /* First thing under the title, so the way to get in touch is seen before anything else. */
+      /* The next paragraph's 2rem flow space supplies the gap below. */
+      margin-block: 1rem 0;
+      padding-block: 1.5rem;
+      border-block: 1px solid hsl(var(--color-white) / 0.1);
     }
   }
 
@@ -150,18 +157,125 @@ import Main from '../../layouts/Main.astro';
     border-color: hsl(var(--color-white));
   }
 
+  .about-contact__copy {
+    background: none;
+    border-inline: 0;
+    border-block-start: 0;
+    border-radius: 0;
+    margin: 0;
+    padding-inline: 0;
+    line-height: inherit;
+    cursor: pointer;
+  }
+
+  .about-contact__copy[data-copied] {
+    border-color: hsl(var(--color-accent));
+  }
+
+  /* Chrome-level glass, like the nav; the teal dot is the one pilot light. */
+  .copy-toast {
+    position: fixed;
+    z-index: 1500;
+    inset-block-end: max(1.5rem, env(safe-area-inset-bottom));
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    max-width: calc(100vw - 2rem);
+    color: hsl(var(--color-white));
+    font-size: var(--text-200);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    background: hsl(var(--color-dark) / 0.95);
+    border: 1px solid hsl(var(--color-white) / 0.1);
+    border-radius: 0.5rem;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+    transition:
+      opacity 200ms ease-out,
+      transform 200ms ease-out;
+
+    &::before {
+      content: '';
+      flex-shrink: 0;
+      width: 0.5rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: hsl(var(--color-accent));
+    }
+
+    &:empty {
+      padding: 0;
+      border: 0;
+    }
+
+    &[data-visible] {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  @supports (backdrop-filter: blur(1.5rem)) {
+    .copy-toast {
+      background: hsl(var(--color-white) / 0.05);
+      backdrop-filter: blur(1.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-toast {
+      transition: none;
+      transform: translate(-50%, 0);
+    }
+  }
+
   @media (min-width: 45em) {
     .grid-container--about {
       justify-items: start;
       align-content: start;
       grid-template-areas:
         '. title title .'
+        '. contact contact .'
         '. p1 p1 .'
         '. p2 p2 .'
         '. p3 p3 .'
         '. p4 p4 .'
-        '. p5 p5 .'
-        '. contact contact .';
+        '. p5 p5 .';
     }
   }
 </style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.about-contact__copy');
+  const label = button?.querySelector<HTMLElement>('.about-contact__copy-label');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  let hideTimer: number | undefined;
+
+  button?.addEventListener('click', async () => {
+    const email = button.dataset.email ?? '';
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      // No clipboard access (old browser, insecure context): fall back to the mail app.
+      window.location.href = `mailto:${email}`;
+      return;
+    }
+    if (label) label.textContent = 'Email copied';
+    button.setAttribute('data-copied', '');
+    if (!status) return;
+    // Clear first so a repeat click is announced (and shown) again.
+    window.clearTimeout(hideTimer);
+    status.removeAttribute('data-visible');
+    status.textContent = '';
+    requestAnimationFrame(() => {
+      status.textContent = 'Email copied to clipboard';
+      status.setAttribute('data-visible', '');
+      hideTimer = window.setTimeout(() => {
+        status.removeAttribute('data-visible');
+      }, 2500);
+    });
+  });
+</script>
