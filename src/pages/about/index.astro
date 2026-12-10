@@ -42,7 +42,7 @@ import Main from '../../layouts/Main.astro';
           >
             <span class='about-contact__copy-label'>Email</span>
           </button>
-          <span class='sr-only' role='status' aria-live='polite' data-copy-status></span>
+          
         </li>
         <li>
           <a
@@ -65,6 +65,7 @@ import Main from '../../layouts/Main.astro';
           </a>
         </li>
       </ul>
+      <p class='copy-toast font-mono uppercase' role='status' aria-live='polite' data-copy-status></p>
     </footer>
   </main>
 </Main>
@@ -170,6 +171,66 @@ import Main from '../../layouts/Main.astro';
     border-color: hsl(var(--color-accent));
   }
 
+  /* Chrome-level glass, like the nav; the teal dot is the one pilot light. */
+  .copy-toast {
+    position: fixed;
+    z-index: 1500;
+    inset-block-end: max(1.5rem, env(safe-area-inset-bottom));
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    max-width: calc(100vw - 2rem);
+    color: hsl(var(--color-white));
+    font-size: var(--text-200);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    background: hsl(var(--color-dark) / 0.95);
+    border: 1px solid hsl(var(--color-white) / 0.1);
+    border-radius: 0.5rem;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+    transition:
+      opacity 200ms ease-out,
+      transform 200ms ease-out;
+
+    &::before {
+      content: '';
+      flex-shrink: 0;
+      width: 0.5rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: hsl(var(--color-accent));
+    }
+
+    &:empty {
+      padding: 0;
+      border: 0;
+    }
+
+    &[data-visible] {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  @supports (backdrop-filter: blur(1.5rem)) {
+    .copy-toast {
+      background: hsl(var(--color-white) / 0.05);
+      backdrop-filter: blur(1.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-toast {
+      transition: none;
+      transform: translate(-50%, 0);
+    }
+  }
+
   @media (min-width: 45em) {
     .grid-container--about {
       justify-items: start;
@@ -190,6 +251,7 @@ import Main from '../../layouts/Main.astro';
   const button = document.querySelector<HTMLButtonElement>('.about-contact__copy');
   const label = button?.querySelector<HTMLElement>('.about-contact__copy-label');
   const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  let hideTimer: number | undefined;
 
   button?.addEventListener('click', async () => {
     const email = button.dataset.email ?? '';
@@ -202,12 +264,17 @@ import Main from '../../layouts/Main.astro';
     }
     if (label) label.textContent = 'Email copied';
     button.setAttribute('data-copied', '');
-    // Clear first so a repeat click is announced again.
-    if (status) {
-      status.textContent = '';
-      requestAnimationFrame(() => {
-        status.textContent = `Copied ${email} to the clipboard.`;
-      });
-    }
+    if (!status) return;
+    // Clear first so a repeat click is announced (and shown) again.
+    window.clearTimeout(hideTimer);
+    status.removeAttribute('data-visible');
+    status.textContent = '';
+    requestAnimationFrame(() => {
+      status.textContent = 'Email copied to clipboard';
+      status.setAttribute('data-visible', '');
+      hideTimer = window.setTimeout(() => {
+        status.removeAttribute('data-visible');
+      }, 2500);
+    });
   });
 </script>
