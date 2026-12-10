@@ -40,7 +40,7 @@ import Main from '../../layouts/Main.astro';
             class='about-contact__link about-contact__copy font-mono uppercase'
             data-email='carlos.gamez.glez@gmail.com'
           >
-            <span class='about-contact__copy-label'>Copy email</span>
+            <span class='about-contact__copy-label'>Email</span>
           </button>
           <span class='sr-only' role='status' aria-live='polite' data-copy-status></span>
         </li>
@@ -190,7 +190,6 @@ import Main from '../../layouts/Main.astro';
   const button = document.querySelector<HTMLButtonElement>('.about-contact__copy');
   const label = button?.querySelector<HTMLElement>('.about-contact__copy-label');
   const status = document.querySelector<HTMLElement>('[data-copy-status]');
-  let resetTimer: number | undefined;
 
   button?.addEventListener('click', async () => {
     const email = button.dataset.email ?? '';
@@ -201,14 +200,14 @@ import Main from '../../layouts/Main.astro';
       window.location.href = `mailto:${email}`;
       return;
     }
-    if (label) label.textContent = 'Email copied ✓';
-    if (status) status.textContent = `Copied ${email} to the clipboard.`;
+    if (label) label.textContent = 'Email copied';
     button.setAttribute('data-copied', '');
-    window.clearTimeout(resetTimer);
-    resetTimer = window.setTimeout(() => {
-      if (label) label.textContent = 'Copy email';
-      if (status) status.textContent = '';
-      button.removeAttribute('data-copied');
-    }, 2500);
+    // Clear first so a repeat click is announced again.
+    if (status) {
+      status.textContent = '';
+      requestAnimationFrame(() => {
+        status.textContent = `Copied ${email} to the clipboard.`;
+      });
+    }
   });
 </script>
