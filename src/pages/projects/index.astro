@@ -1,5 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import Main from '../../layouts/Main.astro';
+
+// Only send visitors to Experiments when there is something there;
+// otherwise both empty pages would point at each other.
+const hasExperiments =
+  (await getCollection('experiments', ({ data }) => data.published === true))
+    .length > 0;
 ---
 
 <Main
@@ -15,10 +22,21 @@ import Main from '../../layouts/Main.astro';
       Coming soon
     </p>
     <p class='color-light'>
-      Flagship case studies are in progress for this iteration. Explore
-      <a class='font-mono uppercase' href='/experiments'>experiments</a
-      >{' '}
-      in the meantime.
+      Case studies are in progress.{' '}
+      {
+        hasExperiments ? (
+          <>
+            In the meantime, explore{' '}
+            <a class='font-mono uppercase' href='/experiments'>experiments</a>.
+          </>
+        ) : (
+          <>
+            In the meantime, read{' '}
+            <a class='font-mono uppercase' href='/about'>about me</a> or get in
+            touch.
+          </>
+        )
+      }
     </p>
   </main>
 </Main>
