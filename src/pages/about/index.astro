@@ -11,12 +11,6 @@ import Main from '../../layouts/Main.astro';
     <h1 class='numbered-title numbered-title--compact about-title'>
       <span aria-hidden='true'>03</span>About
     </h1>
-    <p class='p-1'>I started out designing objects. Now I design and build interfaces, and the habits came with me.</p>
-
-    <p class='p-2'>
-      After studying industrial design, I spent several years as a product designer before moving into code, first as a UX engineer and then as a design technologist. Today I work as a Design Engineer across design systems, interaction design, and frontend development. I care about how an interface looks, how it behaves, and how it’s built, and I like carrying an idea through all three: a component system, a prototype that settles a question, or the details of a product people already use.
-    </p>
-
     <section class='about-contact' aria-labelledby='about-contact-title'>
       <h2 id='about-contact-title' class='about-contact__title color-light'>
         Want to work together, or just say hello?
@@ -55,6 +49,12 @@ import Main from '../../layouts/Main.astro';
       </ul>
       <p class='copy-toast font-mono uppercase' role='status' aria-live='polite' data-copy-status></p>
     </section>
+    <p class='p-1'>I started out designing objects. Now I design and build interfaces, and the habits came with me.</p>
+
+    <p class='p-2'>
+      After studying industrial design, I spent several years as a product designer before moving into code, first as a UX engineer and then as a design technologist. Today I work as a Design Engineer across design systems, interaction design, and frontend development. I care about how an interface looks, how it behaves, and how it’s built, and I like carrying an idea through all three: a component system, a prototype that settles a question, or the details of a product people already use.
+    </p>
+
     <p class='p-3'>
       Outside of work, I make music and design and build chairs. A chair has to look right, hold weight, and be comfortable to sit in, which is a lot like an interface. In both, a joint that’s slightly off or a mix that’s slightly muddy affects the whole piece, and getting it right comes from small adjustments, close listening, and working within constraints.
     </p>
@@ -81,9 +81,9 @@ import Main from '../../layouts/Main.astro';
     margin-inline: auto;
     grid-template-areas:
       'title'
+      'contact'
       'p1'
       'p2'
-      'contact'
       'p3'
       'p4'
       'p5';
@@ -121,9 +121,9 @@ import Main from '../../layouts/Main.astro';
     & .about-contact {
       grid-area: contact;
       justify-self: stretch;
-      /* Sits right after the intro so the way to get in touch is above the fold. */
+      /* First thing under the title, so the way to get in touch is seen before anything else. */
       /* The next paragraph's 2rem flow space supplies the gap below. */
-      margin-block: 2rem 0;
+      margin-block: 1rem 0;
       padding-block: 1.5rem;
       border-block: 1px solid hsl(var(--color-white) / 0.1);
     }
@@ -238,9 +238,9 @@ import Main from '../../layouts/Main.astro';
       align-content: start;
       grid-template-areas:
         '. title title .'
+        '. contact contact .'
         '. p1 p1 .'
         '. p2 p2 .'
-        '. contact contact .'
         '. p3 p3 .'
         '. p4 p4 .'
         '. p5 p5 .';
