@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T12:00:00Z",
+  "title": "Design System: Carlos Gamez — Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "void": {
+        "role": "neutral",
+        "displayName": "Void",
+        "canonical": "hsl(229 85% 5%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 22% 35%)",
+          "hsl(215 18% 47%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
+      },
+      "bench-white": {
+        "role": "primary",
+        "displayName": "Bench White",
+        "canonical": "hsl(0 0% 100%)",
+        "tonalRamp": [
+          "hsl(0 0% 100% / 0.04)",
+          "hsl(0 0% 100% / 0.06)",
+          "hsl(0 0% 100% / 0.1)",
+          "hsl(0 0% 100% / 0.25)",
+          "hsl(0 0% 100% / 0.35)",
+          "hsl(0 0% 100% / 0.4)",
+          "hsl(0 0% 100% / 0.65)",
+          "hsl(0 0% 100%)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "hsl(215 23% 65%)",
+        "tonalRamp": [
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 22% 35%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
+      },
+      "teal-signal": {
+        "role": "tertiary",
+        "displayName": "Teal Signal",
+        "canonical": "hsl(174 100% 37%)",
+        "tonalRamp": [
+          "hsl(179 92% 10%)",
+          "hsl(177 100% 19%)",
+          "hsl(176 100% 24%)",
+          "hsl(175 100% 29%)",
+          "hsl(174 100% 37%)",
+          "hsl(172 81% 60%)",
+          "hsl(168 86% 78%)",
+          "hsl(166 76% 97%)"
+        ]
+      },
+      "ring-steel": {
+        "role": "neutral",
+        "displayName": "Ring Steel",
+        "canonical": "#d1d5db"
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Glass"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "stamped-index": {
+        "role": "neutral",
+        "displayName": "Stamped Index"
+      },
+      "underline-rest": {
+        "role": "neutral",
+        "displayName": "Underline Rest"
+      },
+      "idle-text": {
+        "role": "neutral",
+        "displayName": "Idle Text"
+      },
+      "hover-text": {
+        "role": "neutral",
+        "displayName": "Hover Text"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The C∆RLOS wordmark only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Large Mono readouts; fluid 1.5 → 2.5 → 3.5rem."
+      },
+      "title": {
+        "displayName": "Numbered Title",
+        "purpose": "Section titles with a quarter-white two-digit index; fluid 1 → 1.25 → 1.75rem."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, 50–65ch measure."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Primary nav and sidebar items."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, text links, empty states."
+      }
+    },
+    "shadows": [],
+    "glass": {
+      "value": "background: hsl(0 0% 100% / 0.05); backdrop-filter: blur(1.5rem)",
+      "fallback": "hsl(229 85% 5% / 0.95)",
+      "purpose": "Floating chrome only: primary nav, experiment sidebar, mobile bar."
+    },
+    "motion": [
+      {
+        "name": "ring-rotation",
+        "value": "rotate 80s–350s linear infinite, alternating direction",
+        "purpose": "Ambient mechanical background rings (home). Held still under prefers-reduced-motion."
+      },
+      {
+        "name": "drawer",
+        "value": "transform 500ms ease-in-out",
+        "purpose": "Mobile nav and experiment sidebar drawers. No slide under prefers-reduced-motion."
+      },
+      {
+        "name": "orb-halo",
+        "value": "opacity 500ms linear, transform 750ms ease-in-out (scale 1.5)",
+        "purpose": "Orb CTA hover/focus halo."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "35em"
+      },
+      {
+        "name": "md",
+        "value": "45em"
+      },
+      {
+        "name": "lg",
+        "value": "63em"
+      },
+      {
+        "name": "xl",
+        "value": "75em"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Orb CTA",
+      "kind": "button",
+      "refersTo": "button-orb",
+      "description": "Signature circular call to action; one per view.",
+      "html": "<a class=\"ds-orb\" href=\"#\">Explore</a>",
+      "css": ".ds-orb { position: relative; z-index: 1; display: inline-grid; place-items: center; aspect-ratio: 1; padding: 0 2em; border-radius: 50%; background: hsl(0 0% 100%); color: hsl(229 85% 5%); font-family: 'IBM Plex Mono', monospace; font-size: 2rem; text-transform: uppercase; text-decoration: none; } .ds-orb::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: hsl(0 0% 100% / 0.15); opacity: 0; transition: opacity 500ms linear, transform 750ms ease-in-out; } .ds-orb:hover::after, .ds-orb:focus-visible::after { opacity: 1; transform: scale(1.5); } .ds-orb:focus-visible { outline: 2px solid hsl(0 0% 100%); outline-offset: 6px; }"
+    },
+    {
+      "name": "Primary Nav",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Glass bar of indexed, underlined Condensed links.",
+      "html": "<ul class=\"ds-nav\"><li class=\"ds-active\"><a href=\"#\" aria-current=\"page\"><span>00</span>Home</a></li><li><a href=\"#\"><span>01</span>Experiments</a></li><li><a href=\"#\"><span>02</span>Projects</a></li></ul>",
+      "css": ".ds-nav { display: flex; gap: 2.5rem; list-style: none; margin: 0; padding: 0 3rem; border-radius: 1em 0 0 1em; background: hsl(0 0% 100% / 0.05); backdrop-filter: blur(1.5rem); } .ds-nav li { padding: 1.5rem 0; border-bottom: 0.2rem solid transparent; } .ds-nav li:hover, .ds-nav li:focus-within { border-color: hsl(0 0% 100% / 0.5); } .ds-nav li.ds-active { border-color: hsl(0 0% 100%); } .ds-nav a { display: inline-flex; gap: 0.5em; color: hsl(0 0% 100%); font-family: 'IBM Plex Sans Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; text-decoration: none; } .ds-nav a span { font-weight: 700; }"
+    },
+    {
+      "name": "Sidebar Item",
+      "kind": "custom",
+      "refersTo": "sidebar-item",
+      "description": "Experiment picker list with idle, hover and current states.",
+      "html": "<ul class=\"ds-side\"><li><button aria-current=\"true\">Animation 1</button></li><li><button>Form states</button></li><li><button>Token pipeline</button></li></ul>",
+      "css": ".ds-side { list-style: none; margin: 0; padding: 0; width: 16rem; } .ds-side button { display: block; width: 100%; text-align: start; padding: 0.65rem 1rem; border: 0; background: transparent; color: hsl(0 0% 100% / 0.55); font-family: 'IBM Plex Sans Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; } .ds-side button:hover, .ds-side button:focus-visible { background: hsl(0 0% 100% / 0.04); color: hsl(0 0% 100% / 0.8); } .ds-side button[aria-current='true'] { background: hsl(0 0% 100% / 0.06); color: hsl(0 0% 100%); border-inline-start: 0.2rem solid hsl(0 0% 100%); padding-inline-start: 0.8rem; border-radius: 0 0.35em 0.35em 0; }"
+    },
+    {
+      "name": "Numbered Title",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "Section title stamped with a quarter-white catalogue index.",
+      "html": "<h2 class=\"ds-numbered\"><span aria-hidden=\"true\">01</span>Experiments</h2>",
+      "css": ".ds-numbered { margin: 0; color: hsl(0 0% 100%); font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 400; font-size: 1.75rem; text-transform: uppercase; letter-spacing: 0.1em; } .ds-numbered span { color: hsl(0 0% 100% / 0.25); font-weight: 700; margin-right: 0.5em; }"
+    },
+    {
+      "name": "Experiment Card",
+      "kind": "card",
+      "refersTo": "experiment-card",
+      "description": "Flat hairline-bordered container for an experiment preview.",
+      "html": "<article class=\"ds-card\"><h3>Animation 1</h3><p>Exploring easing curves for component state changes.</p><a href=\"#\">Open exploration ↗</a></article>",
+      "css": ".ds-card { max-width: 22rem; padding: 1.25rem; border: 1px solid hsl(0 0% 100% / 0.1); border-radius: 8px; background: hsl(229 85% 5% / 0.35); color: hsl(0 0% 100%); font-family: 'IBM Plex Sans', sans-serif; } .ds-card h3 { margin: 0 0 0.5rem; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.05em; } .ds-card p { margin: 0 0 1rem; color: hsl(215 23% 65%); } .ds-card a { color: hsl(0 0% 100%); font-family: 'IBM Plex Mono', monospace; font-size: 0.875rem; text-transform: uppercase; text-decoration: none; border-bottom: 0.15rem solid hsl(0 0% 100% / 0.35); padding-bottom: 0.15rem; } .ds-card a:hover, .ds-card a:focus-visible { border-color: hsl(0 0% 100%); }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "refersTo": "text-link",
+      "description": "Mono uppercase link with a weighted underline.",
+      "html": "<a class=\"ds-link\" href=\"#\">All experiments →</a>",
+      "css": ".ds-link { color: hsl(0 0% 100%); font-family: 'IBM Plex Mono', monospace; font-size: 0.875rem; text-transform: uppercase; text-decoration: none; border-bottom: 0.15rem solid hsl(0 0% 100% / 0.35); padding-bottom: 0.15rem; } .ds-link:hover, .ds-link:focus-visible { border-color: hsl(0 0% 100%); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night Workshop",
+    "overview": "A maker's bench after dark. The room is deep slate, nearly black, and everything on the bench is lit in white at measured intensities: full white for what's in hand, a quarter-white for stamped index numbers, a tenth-white for the hairlines that mark out the work surface. Behind it all, dashed rings turn slowly like gears in a machine that has been running for hours. The mood is precise and mechanical. Type behaves like stamped spec plates and part labels; controls are instrument-panel quiet. Color is almost entirely withheld; the work on the bench provides whatever color a page needs.",
+    "keyCharacteristics": [
+      "Deep slate void with white rendered in opacity tiers, not gray hexes",
+      "IBM Plex trio: Mono for readouts and the wordmark, Sans Condensed for stamped titles and nav, Sans for reading",
+      "Two-digit section indices (`01 Experiments`) in quarter-white",
+      "Slow, continuous mechanical rotation of dashed ring graphics on the home page",
+      "Flat surfaces; frosted glass only for floating chrome",
+      "Teal as a near-invisible signal, never a fill"
+    ],
+    "rules": [
+      {
+        "name": "The Pilot Light Rule",
+        "body": "Teal is a signal, not a color scheme. It's only ever used for hairlines or tiny indicators at low opacity; it never fills a surface, never colors body text, and never becomes a button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Opacity Ladder Rule",
+        "body": "New states and surfaces step along the white-alpha ladder above. Don't introduce new gray hexes for text or borders.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Floor Rule",
+        "body": "Text a visitor must read never goes below 55% white (≈5:1 on void). The 10–35% steps are for hairlines, underlines and `aria-hidden` index numbers only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stamped Plate Rule",
+        "body": "Anything that names or indexes (section titles, nav, list items) is uppercase Condensed or Mono with positive tracking. Reading text is never uppercase.",
+        "section": "typography"
+      },
+      {
+        "name": "The Catalogue Number Rule",
+        "body": "Top-level sections carry a two-digit index (`00`–`03`) at quarter-white, hidden from assistive tech (`aria-hidden`).",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Shadow Rule",
+        "body": "Never add a `box-shadow` for elevation. If something must sit above, it becomes glass or steps up the opacity ladder.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Glass-Is-Chrome Rule",
+        "body": "Frosted glass is reserved for navigation chrome that floats. Content cards and panels stay flat with a hairline border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do express every state change by stepping white opacity or drawing an underline/left bar (rest 55% → hover 80% → active 100% for text; 25% → 50% → 100% for strokes and indicators).",
+      "Do prefix top-level section titles with a quarter-white two-digit index in Condensed bold.",
+      "Do keep chrome on glass (`white / 0.05` + `blur(1.5rem)`) with the void/95% fallback, and keep content surfaces flat with 1px hairlines.",
+      "Do keep mechanical motion slow and linear (tens to hundreds of seconds per revolution) so it reads as ambient machinery, not animation.",
+      "Do set the name as **C∆RLOS** in Mono at display size; the ∆ is a fixed brand mark (it echoes the ∆ cut-out in the circular logo).",
+      "Do rely on the global focus ring (2px solid white, 4px offset) or a stronger designed equivalent. The site's accessibility claim requires WCAG 2.1 AA.",
+      "Do mark links that open a new tab with visually hidden \"(opens in new tab)\" text next to the `↗`."
+    ],
+    "donts": [
+      "Don't use teal as a fill, text color, or button. It stays a hairline-scale signal.",
+      "Don't add drop shadows, gradients, or new gray hex values.",
+      "Don't set reading text in uppercase, Condensed, or Mono.",
+      "Don't use more than one orb CTA in a view.",
+      "Don't introduce rounded \"pill\" or soft-card styling. Radii stay at 0.35em / 6px / 8px, or a full circle.",
+      "Don't add motion without a `prefers-reduced-motion` fallback that keeps the end state (rings hold still, drawers appear without sliding)."
+    ]
+  }
+}
