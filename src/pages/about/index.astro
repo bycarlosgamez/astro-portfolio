@@ -17,19 +17,7 @@ import Main from '../../layouts/Main.astro';
       After studying industrial design, I spent several years as a product designer before moving into code, first as a UX engineer and then as a design technologist. Today I work as a Design Engineer across design systems, interaction design, and frontend development. I care about how an interface looks, how it behaves, and how it’s built, and I like carrying an idea through all three: a component system, a prototype that settles a question, or the details of a product people already use.
     </p>
 
-    <p class='p-3'>
-      Outside of work, I make music and design and build chairs. A chair has to look right, hold weight, and be comfortable to sit in, which is a lot like an interface. In both, a joint that’s slightly off or a mix that’s slightly muddy affects the whole piece, and getting it right comes from small adjustments, close listening, and working within constraints.
-    </p>
-
-    <p class='p-4'>
-      I also spend a lot of time outside with my four huskies, two of them rescues. They bring plenty of chaos and give me a good reason to step away from the screen.
-    </p>
-
-    <p class='p-5'>
-      Across all of these things, I’m drawn to the process of turning an idea into something you can use, hear, or hold.
-    </p>
-
-    <footer class='about-contact' aria-labelledby='about-contact-title'>
+    <section class='about-contact' aria-labelledby='about-contact-title'>
       <h2 id='about-contact-title' class='about-contact__title color-light'>
         Want to work together, or just say hello?
       </h2>
@@ -66,7 +54,19 @@ import Main from '../../layouts/Main.astro';
         </li>
       </ul>
       <p class='copy-toast font-mono uppercase' role='status' aria-live='polite' data-copy-status></p>
-    </footer>
+    </section>
+    <p class='p-3'>
+      Outside of work, I make music and design and build chairs. A chair has to look right, hold weight, and be comfortable to sit in, which is a lot like an interface. In both, a joint that’s slightly off or a mix that’s slightly muddy affects the whole piece, and getting it right comes from small adjustments, close listening, and working within constraints.
+    </p>
+
+    <p class='p-4'>
+      I also spend a lot of time outside with my four huskies, two of them rescues. They bring plenty of chaos and give me a good reason to step away from the screen.
+    </p>
+
+    <p class='p-5'>
+      Across all of these things, I’m drawn to the process of turning an idea into something you can use, hear, or hold.
+    </p>
+
   </main>
 </Main>
 
@@ -83,11 +83,10 @@ import Main from '../../layouts/Main.astro';
       'title'
       'p1'
       'p2'
+      'contact'
       'p3'
       'p4'
-      'p5'
-      'contact'
-  ;
+      'p5';
 
     & .about-title {
       grid-area: title;
@@ -122,9 +121,11 @@ import Main from '../../layouts/Main.astro';
     & .about-contact {
       grid-area: contact;
       justify-self: stretch;
-      margin-block-start: 3rem;
-      padding-block-start: 1.5rem;
-      border-block-start: 1px solid hsl(var(--color-white) / 0.1);
+      /* Sits right after the intro so the way to get in touch is above the fold. */
+      /* The next paragraph's 2rem flow space supplies the gap below. */
+      margin-block: 2rem 0;
+      padding-block: 1.5rem;
+      border-block: 1px solid hsl(var(--color-white) / 0.1);
     }
   }
 
@@ -239,10 +240,10 @@ import Main from '../../layouts/Main.astro';
         '. title title .'
         '. p1 p1 .'
         '. p2 p2 .'
+        '. contact contact .'
         '. p3 p3 .'
         '. p4 p4 .'
-        '. p5 p5 .'
-        '. contact contact .';
+        '. p5 p5 .';
     }
   }
 </style>
