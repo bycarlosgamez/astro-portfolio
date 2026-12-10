@@ -8,9 +8,20 @@ type NavSection = 'home' | 'experiments' | 'projects' | 'about';
 type Props = {
   title?: string;
   bodyClass?: string;
+  description?: string;
+  /** Present when this layout wraps a Markdown page (e.g. resume.md). */
+  frontmatter?: Record<string, unknown>;
 };
 
-const { title = 'Carlos Gamez', bodyClass = '' } = Astro.props;
+const {
+  title = 'Carlos Gamez',
+  bodyClass = '',
+  description = 'Carlos Gamez | Design Engineer',
+  frontmatter,
+} = Astro.props;
+
+// Markdown pages have no <main> of their own; give them one so the skip link has a target.
+const isMarkdownPage = frontmatter !== undefined;
 
 const bodyClassToNav: Partial<Record<string, NavSection>> = {
   home: 'home',
@@ -33,20 +44,29 @@ const currentSection = bodyClass
     <meta name='viewport' content='width=device-width, initial-scale=1.0' />
     <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
     <meta name='generator' content={Astro.generator} />
-    <meta name='description' content='Carlos Gamez | Design Engineer' />
+    <meta name='description' content={description} />
 
     <title>{title}</title>
 
     <link rel='preconnect' href='https://fonts.googleapis.com' />
     <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
     <link
-      href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Sans+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap'
+      href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;600;700&family=IBM+Plex+Sans:ital,wght@0,400..700;1,400..700&display=swap'
       rel='stylesheet'
     />
     <script defer src="https://cloud.umami.is/script.js" data-website-id="6c895074-705d-481b-8dce-78dc9005eced"></script>
   </head>
   <body class={bodyClass}>
+    <a class='skip-link' href='#main'>Skip to content</a>
     <HeaderPrimary currentSection={currentSection} />
-    <slot />
+    {
+      isMarkdownPage ? (
+        <main id='main' class='markdown-page flow'>
+          <slot />
+        </main>
+      ) : (
+        <slot />
+      )
+    }
   </body>
 </html>

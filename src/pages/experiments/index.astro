@@ -69,6 +69,7 @@ for (const entry of experiments) {
 <Main
   title={showLab ? `Carlos Gamez | ${defaultTitle}` : 'Carlos Gamez | Experiments'}
   bodyClass={showLab ? 'experiments experiments-index' : 'experiments'}
+  description='Interactive experiments in design systems, interaction, and frontend by Carlos Gamez.'
 >
   {
     !showLab ? (
@@ -80,8 +81,8 @@ for (const entry of experiments) {
           Coming soon
         </p>
         <p class='color-light'>
-          Interactive experiments are in progress for this iteration. Explore
-          <a class='font-mono uppercase' href='/projects'>projects</a> in the meantime.
+          Interactive experiments are on the way. In the meantime, read
+          <a class='font-mono uppercase' href='/about'>about me</a>.
         </p>
       </main>
     ) : (
@@ -256,8 +257,8 @@ for (const entry of experiments) {
   }
 
   .experiment-viewport-shell {
-    height: var(--experiment-shell-height);
-    max-height: var(--experiment-shell-height);
+    height: 100%;
+    min-height: 0;
     overflow: hidden;
     box-sizing: border-box;
   }

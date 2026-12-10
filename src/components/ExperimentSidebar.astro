@@ -28,7 +28,7 @@ const listId = 'experiment-sidebar-list';
       <nav
         id='experiment-sidebar-panel'
         class='experiment-sidebar'
-        aria-label='Pick an experiment'
+        aria-label='Featured experiments'
         data-visible='false'
       >
         <p class='experiment-sidebar__header'>Pick an experiment</p>
@@ -92,7 +92,7 @@ const listId = 'experiment-sidebar-list';
     border-bottom: 1px solid hsl(var(--color-white) / 0.1);
     font-family: var(--font-family-mono);
     font-size: var(--text-400);
-    font-weight: medium;
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: var(--tracking-sm);
     cursor: default;
@@ -115,7 +115,7 @@ const listId = 'experiment-sidebar-list';
     padding: 0.65rem 1rem;
     border: 0;
     background: transparent;
-    color: hsl(var(--color-white) / 0.4);
+    color: hsl(var(--color-white) / 0.55);
     cursor: pointer;
     text-decoration: none;
     white-space: nowrap;
@@ -139,7 +139,7 @@ const listId = 'experiment-sidebar-list';
 
   .experiment-sidebar__link:hover:not([aria-current='true']),
   .experiment-sidebar__link:focus-visible:not([aria-current='true']) {
-    color: hsl(var(--color-white) / 0.65);
+    color: hsl(var(--color-white) / 0.8);
   }
 
   .experiment-sidebar__all {
@@ -156,9 +156,6 @@ const listId = 'experiment-sidebar-list';
     color: hsl(var(--color-white));
   }
 
-  .experiment-sidebar__all:visited {
-    color: hsl(var(--color-white) / 0.2);
-  }
 
   .experiment-sidebar-bar {
     display: none;
@@ -233,6 +230,12 @@ const listId = 'experiment-sidebar-list';
 
     .experiment-sidebar[data-visible='true'] {
       transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .experiment-sidebar {
+      transition: none;
     }
   }
 </style>

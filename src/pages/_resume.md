@@ -16,7 +16,7 @@ layout: ../layouts/Main.astro
 
 ## SUMMARY
 
-Dynamic Desgn Technologist with over 8 years of experience specializing in building and maintaining design systems that ensure pixel-perfect, scalable, and accessible user interfaces. Proficient in ReactJS, Storybook, and atomic design principles, I excel at bridging the gap between design and development to create seamless digital experiences. My goal is to leverage my expertise in design systems and frontend development to drive innovation and consistency in a collaborative, forward-thinking environment.
+Dynamic Design Technologist with over 8 years of experience specializing in building and maintaining design systems that ensure pixel-perfect, scalable, and accessible user interfaces. Proficient in ReactJS, Storybook, and atomic design principles, I excel at bridging the gap between design and development to create seamless digital experiences. My goal is to leverage my expertise in design systems and frontend development to drive innovation and consistency in a collaborative, forward-thinking environment.
 
 ## Skills
 

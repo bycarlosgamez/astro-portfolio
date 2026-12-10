@@ -2,8 +2,15 @@
 import Main from '../../layouts/Main.astro';
 ---
 
-<Main title='Carlos Gamez | About' bodyClass='about'>
-  <main class='grid-container grid-container--about flow'>
+<Main
+  title='Carlos Gamez | About'
+  bodyClass='about'
+  description='About Carlos Gamez, a Design Engineer working across design systems, interaction design, and frontend development.'
+>
+  <main id='main' class='grid-container grid-container--about flow'>
+    <h1 class='numbered-title numbered-title--compact about-title'>
+      <span aria-hidden='true'>03</span>About
+    </h1>
     <p class='p-1'>I’ve always been drawn to making things.</p>
 
     <p class='p-2'>
@@ -21,6 +28,39 @@ import Main from '../../layouts/Main.astro';
     <p class='p-5'>
       Across all of these things, I’m drawn to the process of turning an idea into something you can use, hear, or hold.
     </p>
+
+    <footer class='about-contact' aria-labelledby='about-contact-title'>
+      <h2 id='about-contact-title' class='about-contact__title color-light'>
+        Want to work together, or just say hello?
+      </h2>
+      <ul class='about-contact__links' role='list'>
+        <li>
+          <a class='about-contact__link font-mono uppercase' href='mailto:carlos.gamez.glez@gmail.com'>
+            Email →
+          </a>
+        </li>
+        <li>
+          <a
+            class='about-contact__link font-mono uppercase'
+            href='https://www.linkedin.com/in/bycarlosgamez'
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            LinkedIn ↗<span class='sr-only'> (opens in new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class='about-contact__link font-mono uppercase'
+            href='https://github.com/bycarlosgamez'
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            GitHub ↗<span class='sr-only'> (opens in new tab)</span>
+          </a>
+        </li>
+      </ul>
+    </footer>
   </main>
 </Main>
 
@@ -28,15 +68,26 @@ import Main from '../../layouts/Main.astro';
   .grid-container--about {
     --flow-space: 2rem;
     text-align: start;
+    justify-items: start;
+    /* Rows hug their content at every width; without this they stretch on tall viewports. */
+    align-content: start;
     max-width: 40rem;
     margin-inline: auto;
     grid-template-areas:
+      'title'
       'p1'
       'p2'
       'p3'
       'p4'
       'p5'
+      'contact'
   ;
+
+    & .about-title {
+      grid-area: title;
+      justify-self: start;
+      margin-block-end: 0.5rem;
+    }
 
     & .p-1 {
       grid-area: p1;
@@ -57,6 +108,46 @@ import Main from '../../layouts/Main.astro';
     & .p-5 {
       grid-area: p5;
     }
+
+    & p {
+      max-width: 65ch;
+    }
+
+    & .about-contact {
+      grid-area: contact;
+      justify-self: stretch;
+      margin-block-start: 3rem;
+      padding-block-start: 1.5rem;
+      border-block-start: 1px solid hsl(var(--color-white) / 0.1);
+    }
+  }
+
+  .about-contact__title {
+    margin: 0;
+    font-size: var(--text-400);
+    font-weight: 400;
+  }
+
+  .about-contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-contact__link {
+    color: hsl(var(--color-white));
+    font-size: var(--text-200);
+    text-decoration: none;
+    border-bottom: 0.15rem solid hsl(var(--color-white) / 0.35);
+    padding-bottom: 0.15rem;
+  }
+
+  .about-contact__link:hover,
+  .about-contact__link:focus-visible {
+    border-color: hsl(var(--color-white));
   }
 
   @media (min-width: 45em) {
@@ -64,11 +155,13 @@ import Main from '../../layouts/Main.astro';
       justify-items: start;
       align-content: start;
       grid-template-areas:
+        '. title title .'
         '. p1 p1 .'
         '. p2 p2 .'
         '. p3 p3 .'
         '. p4 p4 .'
-        '. p5 p5 .';
+        '. p5 p5 .'
+        '. contact contact .';
     }
   }
 </style>
