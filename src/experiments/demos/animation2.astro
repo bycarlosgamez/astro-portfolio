@@ -1,0 +1,47 @@
+---
+---
+
+<div class='demo'>
+  <section class='flex-center'>
+    <div class='flex-center container'>
+      <h3 class='title'>∆</h3>
+    </div>
+  </section>
+</div>
+
+<style>
+  .flex-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .title {
+    font-size: 10rem;
+    opacity: 0;
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  gsap.to('.title', {
+    opacity: 1,
+    fontSize: '12rem',
+    duration: 5,
+    onComplete: () => {
+      gsap.to('.title', {
+        y: -20,
+        repeat: -1,
+        yoyo: true,
+        duration: 0.5,
+      });
+    },
+  });
+</script>

@@ -9,6 +9,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^5.18.0"
+    "astro": "^5.18.0",
+    "gsap": "^3.15.1"
   }
 }
