@@ -45,6 +45,7 @@ const experimentSchema = z
     category: experimentCategory,
     display: experimentDisplay.default('inline'),
     sidebarOrder: z.number().int().optional(),
+    /** Shown in the list when WorkRow has no drawing for this experiment. */
     thumbnail: z.string().optional(),
     externalUrl: z.string().url().optional(),
     featured: z.boolean().optional(),
@@ -53,13 +54,6 @@ const experimentSchema = z
     meta: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.display === 'full-page' && !data.thumbnail) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'thumbnail is required when display is "full-page"',
-        path: ['thumbnail'],
-      });
-    }
     if (data.featured && data.sidebarOrder === undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

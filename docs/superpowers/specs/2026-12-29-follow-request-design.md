@@ -1,6 +1,6 @@
 # Follow one request: design
 
-**Status:** written on 2026-12-29, waiting for Carlos to approve it. "Follow one request" is a working title.
+**Status:** written on 2026-12-29, waiting for Carlos to approve it. The page is called "How AI reads a design system", because that says what it is.
 
 ## What it is
 
@@ -75,7 +75,7 @@ As small as it can be and still show every kind of file:
 
 1. **Ask.** The page opens with "Make a button" already followed, so nothing starts empty. Choosing a request draws the line from file to file, in order, with a number on each. Files that weren't needed stay quiet, because not reading them is part of the point.
 2. **Look.** Picking a file shows its sentence, its comparison, what sent the AI there, and what it points to. "What's inside" shows a short real example, with the line that leads to the next file marked.
-3. **Take it away.** One file at a time. The line stops where the file was, and the result changes. Putting it back restores it.
+3. **Take it away.** One file at a time. The line skips that file, and the result changes. Without `AGENTS.md` there is no line at all: the request goes straight to a guess. Putting it back restores it.
 4. **Get this folder.** A zip with the same seven files, short, with a note in each saying what to write there.
 
 ### The three requests
@@ -118,7 +118,7 @@ The idea that folders show an AI where to look comes from the Interpretable Cont
 - One frame, as in "Change one token": notes on the left, dotted sheet on the right, strip below. Same slate, with teal only for the path that was followed.
 - Folders and files are drawn as plain text and lines, not as icons from a file manager.
 - The path draws itself once, quickly, when a request is chosen. With reduced motion it simply appears.
-- Phones: notes, requests, folder, file, result, in that order. The path runs down the left of the folder.
+- Phones: notes, requests, folder, file, result, in that order. The path runs down the right of the folder, and the button that takes a file away fits on one screen with the result.
 - Everything works by keyboard, meets WCAG AA, and each change is announced once.
 
 ## Technical decisions

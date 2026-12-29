@@ -1,0 +1,597 @@
+---
+import { FILES, FOLDERS, REQUESTS } from '../design-system-files/files.ts';
+const request = REQUESTS[0]!;
+const orderOf = (id: string) => request.path.findIndex(({ file }) => file === id) + 1;
+const top = FILES.filter(({ folder }) => !folder);
+const STATES = ['Normal', 'Hover', 'Focus', 'Disabled'];
+/** What each version of the button got right. */
+const versions = [
+  { key: 'all', style: 'ours', known: true },
+  { key: 'agents', style: 'theirs', known: false },
+  { key: 'design', style: 'theirs', known: true },
+  { key: 'button', style: 'ours', known: false },
+] as const;
+const first = FILES[0]!;
+---
+
+<div class='files' data-files>
+  <div class='panel'>
+    <header>
+      <h1>How AI reads a design system</h1>
+      <p>An AI tool doesn’t know your design system. It reads your files, and each file has its own job.</p>
+    </header>
+    <ol class='steps' role='list'>
+      <li>Follow the line to see which files it opens.</li>
+      <li>Pick a file to see what it’s for.</li>
+      <li>Take it away to see what goes wrong.</li>
+    </ol>
+  </div>
+  <div class='sheet' aria-hidden='true'></div>
+
+  <p class='ask'><span>You ask</span> <strong>“{request.name} for booking a class.”</strong></p>
+
+  <ul class='tree' role='list' aria-label='Files in my-design-system' data-tree>
+    <li class='root'><span class='name'>my-design-system/</span></li>
+    {top.map(({ id, name, about }) => (
+      <li>
+        <button type='button' class='row' data-file={id} data-order={orderOf(id) || ''} aria-pressed={id === 'agents' ? 'true' : 'false'}>
+          <span class='name'>{name}</span><span class='about'>{about}</span>
+          <span class='number' data-number aria-hidden='true'>{orderOf(id) || ''}</span><span class='sr-only' data-said></span>
+        </button>
+      </li>
+    ))}
+    {FOLDERS.map(({ id: folder, about }) => (
+      <li>
+        <p class='row'><span class='name'>{folder}/</span><span class='about'>{about}</span></p>
+        <ul role='list'>
+          {FILES.filter((file) => file.folder === folder).map(({ id, name }) => (
+            <li>
+              <button type='button' class='row' data-file={id} data-order={orderOf(id) || ''} aria-pressed='false'>
+                <span class='name'>{name.split('/').map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</span>
+                <span class='number' data-number aria-hidden='true'>{orderOf(id) || ''}</span><span class='sr-only' data-said></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+
+  <section class='notes' data-notes aria-labelledby='file-name'>
+    <div class='heading'>
+      <h2 id='file-name' data-says='name'>{first.name}</h2>
+      <button type='button' class='action' data-toggle>Take it away</button>
+    </div>
+    <p><span data-says='job'>{first.job}</span> <span class='soft' data-says='like'>Like {first.like}.</span></p>
+    <dl>
+      <div><dt>Opened</dt><dd data-says='when'>{first.when}</dd></div>
+      <div><dt>For this request</dt><dd data-says='takes'>{request.path[0]!.takes}</dd></div>
+      <div><dt>Found through</dt><dd data-says='from'>Your AI tool, by itself</dd></div>
+      <div><dt>Leads to</dt><dd data-says='to'>Every other file</dd></div>
+    </dl>
+  </section>
+
+  <section class='outcome' data-outcome aria-labelledby='outcome-title'>
+    <h2 id='outcome-title'>What you get</h2>
+    {versions.map(({ key, style, known }) => (
+      <div data-result={key} hidden={key !== 'all'}>
+        <ul class={`samples ${style}`} role='list'>
+          {STATES.map((state, i) => (
+            <li>
+              {known || i === 0
+                ? <span class={`button ${state.toLowerCase()}`}>{known ? 'Book a class' : 'Submit'}</span>
+                : <span class='button none'></span>}
+              <span class='state'>{known || i === 0 ? state : `No ${state.toLowerCase()}`}</span>
+            </li>
+          ))}
+        </ul>
+        <p>{request.results[key]}</p>
+      </div>
+    ))}
+  </section>
+
+  <svg class='lines' aria-hidden='true'>
+    <path data-guess></path>
+    <path data-path pathLength='1'></path>
+  </svg>
+
+  <div class='bar'>
+    <p class='count' data-count>{request.path.length} of {FILES.length} files read</p>
+    <p>This is a prepared example. A real AI may read more, or in another order.</p>
+  </div>
+  <p class='sr-only' role='status' data-status></p>
+  <noscript><p>Picking files and taking them away needs JavaScript.</p></noscript>
+</div>
+
+<style>
+  .files {
+    --surface: hsl(var(--color-slate-50));
+    position: relative;
+    align-self: start;
+    display: grid;
+    grid-template: 'panel ask ask' auto 'panel tree outcome' auto 'panel tree notes' 1fr 'panel bar bar' auto / 17rem minmax(0, 25rem) minmax(0, 1fr);
+    justify-self: start;
+    width: 100%;
+    max-width: 96rem;
+    min-height: calc(100dvh - 11.5rem);
+    margin-bottom: 1.25rem;
+    border: 1.5px solid var(--ink);
+    line-height: 1.5;
+  }
+
+  :global(:root[data-theme='dark']) .files {
+    --surface: hsl(var(--color-slate-900));
+  }
+
+  :where(.files) :is(h1, h2, p, ul, ol, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .files :is(ul, ol) {
+    list-style: none;
+  }
+
+  .files [hidden] {
+    display: none;
+  }
+
+  .panel {
+    grid-area: panel;
+    border-right: 1.5px solid var(--ink);
+  }
+
+  .panel header,
+  .files .steps {
+    padding: 1.5rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  header p {
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .files .steps {
+    display: grid;
+    gap: 0.875rem;
+    border-top: 1.5px solid var(--ink);
+    counter-reset: step;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    text-wrap: pretty;
+    counter-increment: step;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    color: var(--ink-soft);
+    font-family: var(--font-family-mono);
+  }
+
+  .sheet {
+    grid-area: 1 / 2 / -1 / -1;
+    background: radial-gradient(circle, var(--solid) 1px, transparent 1.5px) 0 0 / 1rem 1rem;
+  }
+
+  .files .ask {
+    grid-area: ask;
+    position: relative;
+    padding: 0.875rem 1.5rem;
+    background: var(--paper);
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .ask span {
+    margin-right: 0.5rem;
+    color: var(--ink-soft);
+  }
+
+  .ask strong {
+    font-weight: 500;
+  }
+
+  /* The folder */
+  .files .tree {
+    grid-area: tree;
+    align-self: start;
+    padding: 1.5rem 0 1.5rem 1.5rem;
+  }
+
+  .tree ul {
+    margin-left: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--hatch);
+  }
+
+  .files .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 1.75rem;
+    gap: 0 0.75rem;
+    align-items: center;
+    width: 100%;
+    min-height: 2.375rem;
+    padding: 0.25rem 0.375rem 0.25rem 0.5rem;
+    color: var(--ink-soft);
+    background: none;
+    border: 0;
+    border-radius: 0.25rem;
+    font: inherit;
+    text-align: left;
+  }
+
+  button.row {
+    cursor: pointer;
+  }
+
+  .root {
+    padding: 0 0 0.375rem 0.5rem;
+  }
+
+  .name {
+    overflow-wrap: anywhere;
+    font: 400 1rem/1.4 var(--font-family-mono);
+  }
+
+  .about {
+    font-size: 0.9375rem;
+  }
+
+  .row:global([data-order]:not([data-order=''])) .name {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  button.row:hover {
+    color: var(--ink);
+    background: var(--solid);
+  }
+
+  .row[aria-pressed='true'] {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  .row:global([data-away]) .name {
+    text-decoration: line-through;
+  }
+
+  .number {
+    grid-column: 3;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    justify-self: center;
+    font: 500 0.875rem/1 var(--font-family-mono);
+  }
+
+  .row:global([data-order]:not([data-order=''])) .number {
+    color: var(--paper);
+    background: var(--accent);
+  }
+
+  /* What comes out, and what the picked file is for */
+  .outcome,
+  .notes {
+    position: relative;
+    margin: 1.5rem 1.5rem 0 3rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--ink);
+  }
+
+  .outcome {
+    grid-area: outcome;
+  }
+
+  .notes {
+    grid-area: notes;
+    align-self: start;
+    margin-block: 1.25rem 1.5rem;
+    border-color: var(--hatch);
+  }
+
+  .files h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .notes h2 {
+    font-family: var(--font-family-mono);
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .files .heading h2 {
+    margin: 0;
+  }
+
+  .soft,
+  dt {
+    color: var(--ink-soft);
+  }
+
+  .files dl {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.875rem;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .action {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.875rem;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--hatch);
+    border-radius: 0.5rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .action:hover {
+    background: var(--solid);
+    border-color: var(--ink);
+  }
+
+  /* The sample: someone else's page, so it keeps its own colours in both themes. */
+  .files .samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.875rem;
+    padding: 1.25rem;
+    color: #5b4f47;
+    background: #faf5ee;
+  }
+
+  .samples li {
+    min-width: 0;
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+  }
+
+  .button {
+    display: grid;
+    place-items: center;
+    min-width: min(7rem, 100%);
+    min-height: 2.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .ours .button {
+    color: #fff;
+    background: #a63d24;
+    border-radius: 0.5rem;
+    font-weight: 500;
+  }
+
+  .ours .hover { background: #7d2c18; }
+  .ours .focus { outline: 2px solid #a63d24; outline-offset: 2px; }
+  .ours .disabled { color: #6b5a52; background: #eadfd6; }
+
+  .theirs .button {
+    color: #fff;
+    background: #2563eb;
+    border-radius: 2px;
+    font-family: Arial, sans-serif;
+    font-size: 0.875rem;
+  }
+
+  .theirs .hover { background: #1d4ed8; }
+  .theirs .focus { outline: 2px solid #2563eb; outline-offset: 2px; }
+  .theirs .disabled { color: #475569; background: #dbe3f1; }
+
+  .samples .none {
+    background: none;
+    border: 1px dashed #8a7c72;
+  }
+
+  .state {
+    font-size: 0.875rem;
+  }
+
+  /* The line */
+  .lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .lines path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .lines [data-guess] {
+    stroke: var(--ink-soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+
+  .bar {
+    grid-area: bar;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding: 0.75rem 1.5rem;
+    color: var(--ink-soft);
+    background: var(--paper);
+    border-top: 1.5px solid var(--ink);
+    font-size: 0.9375rem;
+  }
+
+  .count {
+    color: var(--ink);
+    font-family: var(--font-family-mono);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .files:global([data-ready]) [data-path] {
+      stroke-dasharray: 1;
+      animation: follow 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    @keyframes follow {
+      from { stroke-dashoffset: 1; }
+    }
+  }
+
+  @media (max-width: 86rem) {
+    .files {
+      grid-template-columns: 15rem minmax(0, 24rem) minmax(0, 1fr);
+    }
+
+    .panel header,
+    .files .steps {
+      padding: 1.25rem;
+    }
+
+    .outcome,
+    .notes {
+      margin-inline: 2.25rem 1.25rem;
+      padding-inline: 1.25rem;
+    }
+  }
+
+  @media (max-width: 72rem) {
+    .files {
+      grid-template: 'panel ask' auto 'panel tree' auto 'panel notes' auto 'panel outcome' 1fr 'panel bar' auto / 15rem minmax(0, 1fr);
+    }
+
+    .files .tree {
+      padding-right: 1.25rem;
+    }
+
+    .outcome,
+    .notes {
+      align-self: start;
+      margin: 0 1.25rem 1.25rem;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .files {
+      grid-template: 'panel' auto 'ask' auto 'tree' auto 'notes' auto 'outcome' auto 'bar' auto / minmax(0, 1fr);
+      min-height: 0;
+      border-inline: 0;
+    }
+
+    .panel {
+      border-right: 0;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .panel header,
+    .files .steps {
+      padding: 1.25rem 0;
+    }
+
+    .files .steps {
+      gap: 0.5rem;
+    }
+
+    .sheet {
+      grid-area: 2 / 1 / -1 / -1;
+    }
+
+    .files .ask,
+    .bar {
+      padding-inline: 0;
+    }
+
+    .files .tree {
+      padding: 1.25rem 0;
+    }
+
+    .outcome,
+    .notes {
+      margin: 0 0 1.25rem;
+      padding: 1rem;
+    }
+
+    .files .samples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+    }
+
+    .about {
+      grid-area: 2 / 1;
+      font-size: 0.875rem;
+    }
+
+    .number {
+      grid-row: 1 / span 2;
+    }
+
+    /* Short enough to see the result change when a file is taken away. */
+    dl div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.75rem;
+      font-size: 0.9375rem;
+    }
+
+    dt {
+      flex: 0 1 7rem;
+    }
+
+    dd {
+      flex: 1 1 8rem;
+      min-width: 0;
+    }
+
+    .files .samples {
+      gap: 1rem;
+      padding: 1rem;
+    }
+  }
+</style>
+
+<script>
+  import { mountFiles } from '../design-system-files/main.ts';
+  document.querySelectorAll<HTMLElement>('[data-files]').forEach(mountFiles);
+</script>
