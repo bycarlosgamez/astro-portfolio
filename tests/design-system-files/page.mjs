@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { withPage } from '../canvas/chrome.mjs';
 
-await withPage(async ({ send, open, evaluate, errors, sleep }) => {
+await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
   const inPage = (fn, ...args) => evaluate(`(${fn})(...${JSON.stringify(args)})`);
   let failed = 0;
   const parts = process.argv.slice(2);
@@ -22,6 +22,11 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
   const click = async (selector) => {
     await inPage((selector) => [...document.querySelectorAll(selector)].find((el) => el.checkVisibility()).click(), selector);
     await settle();
+  };
+  /** Opens the page and goes past the opening. */
+  const open = async (...size) => {
+    await load(...size);
+    await click('[data-start]');
   };
   /** Selects a piece and puts it somewhere. */
   const add = async (piece, place) => {
@@ -71,6 +76,25 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
       await click('[data-next]');
     }
   };
+
+  await check('use: it opens with the goal, the words and one way to start, and you can come back to them', async () => {
+    const seen = (selector) => inPage((selector) => [...document.querySelectorAll(selector)].filter((el) => el.checkVisibility()).length, selector);
+    await load(1280, 780);
+    assert.deepEqual([await seen('h1'), await seen('dt'), await seen('[data-start]'), await seen('[data-piece]'), await seen('[data-tree]')], [1, 6, 1, 0, 0]);
+    // All of it fits on a laptop.
+    const bottom = await inPage(() => document.querySelector('.terms dl').getBoundingClientRect().bottom);
+    assert.ok(bottom < 780, `the words end at ${bottom}`);
+    await click('[data-start]');
+    assert.deepEqual([(await read()).views, await seen('h1'), await seen('dt')], [['0-start'], 1, 0]);
+    assert.equal(await inPage(() => document.activeElement.tagName), 'H2');
+    await add('agents', '');
+    await click('[data-words]');
+    assert.deepEqual([await seen('dt'), await seen('[data-tree]'), await inPage(() => document.querySelector('[data-start]').textContent)], [6, 0, 'Keep building']);
+    await click('[data-start]');
+    assert.deepEqual([(await read()).views, (await read()).rows], [['0-agents'], ['AGENTS.md']]);
+    // The line is still measured from the right place after being hidden.
+    assert.ok(await inPage(() => document.querySelector('[data-path]').getTotalLength() > 40));
+  });
 
   await check('it opens with a logo, a problem and three pieces to choose from', async () => {
     await open();
@@ -235,7 +259,7 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
   });
 
   await check('end: the finished folder is one press away, and the steps can still be opened', async () => {
-    await open();
+    await load();
     await click('[data-skip]');
     let now = await read();
     assert.deepEqual([now.views, now.open], [['end-whole'], 6]);
@@ -253,8 +277,7 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
       await press('Enter', 13);
       for (let n = 0; n < 40 && (await inPage(() => document.activeElement.dataset.put)) !== place; n++) await press('Tab', 9);
       await press('Enter', 13);
-      assert.ok(await inPage(() => Boolean(document.activeElement.closest('[data-row]'))), `${piece}: focus stays in the folder`);
-      for (let n = 0; n < 40 && !(await inPage(() => document.activeElement.matches('[data-next]'))); n++) await press('Tab', 9);
+      assert.ok(await inPage(() => document.activeElement.matches('[data-next]')), `${piece}: the next step is ready to press`);
       await press('Enter', 13);
     }
     assert.deepEqual((await read()).views, ['end-whole']);
@@ -283,17 +306,19 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
       assert.ok(put >= 0 && put < 844, `${piece}: "Put here" is at ${put}`);
       await click(`[data-put='${place}']`);
       assert.ok(await top('[data-top]') >= -1 && await top('[data-top]') < 500, `${piece}: the answer is at ${await top('[data-top]')}`);
+      const next = await inPage(() => document.querySelector('[data-next]').getBoundingClientRect().bottom);
+      assert.ok(next < 844, `${piece}: the next button ends at ${next}`);
       await click('[data-next]');
     }
   });
 
   for (const [width, height, large] of [[1440, 780], [1920, 1000], [1180, 800], [1024, 768], [768, 1000], [390, 844], [320, 700], [390, 844, true]]) {
     await check(`${width}${large ? 'large' : ''}: the line meets its files and nothing is cut`, async () => {
-      await open(width, height, { touch: width < 700 });
+      await load(width, height, { touch: width < 700 });
       if (large) await evaluate(`document.documentElement.style.fontSize = '200%'`);
-      const moves = [[], ['early', 'assets'], ['agents', ''], ['next'], ['colours', 'AGENTS.md'], ['sample', 'assets'], ['design', ''], ['next'], ['one-file', ''], ['part-lines', 'DESIGN.md'], ['parts', ''], ['next'], ['plain', 'components'], ['numbered', ''], ['next'], ['context', 'components'], ['context', '01_review'], ['next'], ['notes', 'assets'], ['output', '01_review'], ['hold', 'notes-lines'], ['next'], ['out', 'no-design'], ['out', 'no-agents'], ['out', 'no-output']];
+      const moves = [[], ['start'], ['early', 'assets'], ['agents', ''], ['next'], ['colours', 'AGENTS.md'], ['sample', 'assets'], ['design', ''], ['next'], ['one-file', ''], ['part-lines', 'DESIGN.md'], ['parts', ''], ['next'], ['plain', 'components'], ['numbered', ''], ['next'], ['context', 'components'], ['context', '01_review'], ['next'], ['notes', 'assets'], ['output', '01_review'], ['hold', 'notes-lines'], ['next'], ['out', 'no-design'], ['out', 'no-agents'], ['out', 'no-output']];
       for (const [piece, place] of moves) {
-        if (piece === 'next') await click('[data-next]');
+        if (piece === 'next' || piece === 'start') await click(`[data-${piece}]`);
         else if (piece === 'hold') await click(`[data-piece='${place}']`);
         else if (piece === 'out') await click(`[data-out='${place}']`);
         else if (piece) await add(piece, place);
@@ -310,7 +335,7 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
             const [x, y] = middle(el);
             return !points.some((p) => Math.hypot(p.x - x, p.y - y) < 1.5);
           }).length;
-          const words = [...document.querySelectorAll('.folder :is(h1, h2, p, .name, .button, .piece span, .here, summary)')].filter((el) => el.checkVisibility() && !el.closest('.sr-only')).flatMap((el) => {
+          const words = [...document.querySelectorAll('.folder :is(h1, h2, p, .name, .button, .piece span, .here, summary, dt, dd)')].filter((el) => el.checkVisibility() && !el.closest('.sr-only')).flatMap((el) => {
             const range = document.createRange();
             range.selectNodeContents(el);
             return [...range.getClientRects()];

@@ -166,3 +166,15 @@ Exact sizes and wording, the text inside the files, and how each result is drawn
 ## Open, for later
 
 Whether this replaces the spacing checker that is live now, and what happens to "Change one token".
+
+## The opening, and the first review
+
+This overrides earlier sections where they differ.
+
+- Before step 1 there's an opening: what you'll do, the goal (one button without your rules, one with them), and six words with one sentence each: AI agent, folder, .md file, AGENTS.md, DESIGN.md, CONTEXT.md.
+- "Start building" is the main button. "Show me the finished folder" is only here, so it doesn't compete with "Next step".
+- "The goal and the words" goes back to the opening from any step. What's been built stays.
+- The current step's name is visible under the numbers.
+- The numbers in the folder are explained in steps 1 and 2, and appear in the order the AI opens the files.
+- After a right choice, focus goes to "Next step". After any other, it goes to what was placed.
+- On phones, the answer, the reason and "Next step" come together, above the folder.

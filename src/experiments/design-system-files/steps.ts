@@ -85,8 +85,8 @@ export const STEPS: Step[] = [
       {
         id: 'agents', piece: 'agents', places: [''], best: true, read: ['AGENTS.md'], made: 'blue',
         says: 'A site for booking classes, got it. Nothing says how it looks, so I chose blue.',
-        lesson: 'AGENTS.md points. It doesn’t hold.',
-        why: 'Many AI tools open this file first, by themselves. Keep it short: what this is, and where things are.',
+        lesson: 'AGENTS.md says where things are',
+        why: 'Many AI tools open this file first, by themselves. That’s the 1 beside it. Keep it short: what this is, and where to look.',
       },
     ],
   },
@@ -103,7 +103,7 @@ export const STEPS: Step[] = [
     pieces: [
       { id: 'colours', kind: 'lines', name: 'Your colours', about: 'A few lines, to go inside a file', adds: [] },
       { id: 'sample', kind: 'folder', name: 'output', about: 'With a finished button to copy', adds: ['output/button.svg'] },
-      { id: 'design', kind: 'file', name: 'DESIGN.md', about: 'Your colours, type and spacing', adds: ['DESIGN.md'], link: ['How things look', 'DESIGN.md'] },
+      { id: 'design', kind: 'file', name: 'DESIGN.md', about: 'Your colours and shapes', adds: ['DESIGN.md'], link: ['How things look', 'DESIGN.md'] },
     ],
     linesIn: ['AGENTS.md'],
     outcomes: [
@@ -129,7 +129,7 @@ export const STEPS: Step[] = [
         id: 'design', piece: 'design', places: [''], best: true, read: ['AGENTS.md', 'DESIGN.md'], made: 'red',
         says: 'AGENTS.md sent me to DESIGN.md. Your main colour is red, with round corners.',
         lesson: 'DESIGN.md holds the rules',
-        why: 'They stay the same whatever you ask for, so they get their own file. AGENTS.md got one new line that points to it. That’s how files connect.',
+        why: 'They stay the same whatever you ask for, so they get their own file. AGENTS.md got one new line that points to it. That’s how files connect, and the numbers show the order the AI opened them.',
       },
     ],
   },
@@ -190,7 +190,7 @@ export const STEPS: Step[] = [
       made: 'at-once',
       says: 'Done! I changed the button, the field and a few other things.',
       lesson: 'It did everything at once',
-      why: 'This is a bigger job. You wanted to read the review before anything changed, but nothing says these are two steps, or which one comes first.',
+      why: 'This is a new, bigger request. You wanted to read the review before anything changed, but nothing says these are two steps, or which comes first.',
     },
     pieces: [
       { id: 'plain', kind: 'folder', name: 'review and fix', about: 'Two folders, one for each step', adds: ['review/', 'fix/'] },
@@ -336,6 +336,16 @@ export const STEPS: Step[] = [
       },
     ],
   },
+];
+
+/** What to know before the first step. */
+export const WORDS: { word: string; means: string; plain?: true }[] = [
+  { word: 'AI agent', plain: true, means: 'An AI that opens files and does the work, like Claude Code or Codex.' },
+  { word: 'Folder', plain: true, means: 'Keeps related files together. Its name says what’s inside.' },
+  { word: '.md file', means: 'Plain text with simple headings and lists. People and AI can both read it.' },
+  { word: 'AGENTS.md', means: 'Says what the project is, and where things are.' },
+  { word: 'DESIGN.md', means: 'Says how everything looks, like colours, type and spacing.' },
+  { word: 'CONTEXT.md', means: 'Says how to do one job: what to read, what to do, and what to write.' },
 ];
 
 /** The ending: the whole folder, and what happens when something is taken out of it. */

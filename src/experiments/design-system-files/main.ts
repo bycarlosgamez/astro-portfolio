@@ -50,8 +50,13 @@ export function mountFolder(root: HTMLElement) {
       .map(({ x, y, width, height }) => [x + width / 2 - frame.x, y + height / 2 - frame.y] as const);
     path.setAttribute('d', points.length ? `M${points[0]![0]} 0${points.map(([x, y]) => `L${x} ${y}`).join('')}` : '');
   };
-  /** Draws it again from the start. */
+  /** Draws it again from the start, and the numbers appear in order. */
   const follow = () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      viewOf(state).read.forEach((one, i) => {
+        rowOf(one)?.querySelector('[data-number]')?.animate({ opacity: [0, 1] }, { duration: 200, delay: i * (state.at === END ? 220 : 110), fill: 'backwards' });
+      });
+    }
     for (const animation of path.getAnimations()) {
       animation.cancel();
       animation.play();
@@ -150,7 +155,7 @@ export function mountFolder(root: HTMLElement) {
     next.textContent = at === END - 1 ? 'See an AI follow it' : 'Next step';
     find('[data-end]').hidden = at !== END;
     root.toggleAttribute('data-ended', at === END);
-    find('[data-skip]').hidden = at === END;
+    find('[data-step-name]').textContent = at === END ? 'All six steps done' : `Step ${at + 1} of ${END}: ${STEPS[at]!.name}`;
     find('[data-again]').hidden = at === 0 && !state.picks[0];
     renderTree();
     renderText();
@@ -191,12 +196,14 @@ export function mountFolder(root: HTMLElement) {
     }
     render();
     follow();
-    rowOf(rows[0]!)!.querySelector('button')!.focus({ preventScroll: true });
+    // When it's right, the way on is the next thing to press.
+    (viewOf(state).done ? find('[data-next]') : rowOf(rows[0]!)!.querySelector('button')!).focus({ preventScroll: true });
     showAnswer();
     announce(`${piece.name} is in ${placeName(where)}.`);
   };
 
   const show = (next: typeof state) => {
+    root.removeAttribute('data-opening');
     state = next;
     held = null;
     render();
@@ -316,6 +323,15 @@ export function mountFolder(root: HTMLElement) {
   }
   all('[data-step]').forEach((button, i) => button.addEventListener('click', () => show(go(state, i))));
   find('[data-next]').addEventListener('click', () => show(go(state, state.at + 1)));
+  for (const button of all('[data-start]')) button.addEventListener('click', () => show(state));
+  // Back to the goal and the words. What's been built stays.
+  find('[data-words]').addEventListener('click', () => {
+    hold(null);
+    root.setAttribute('data-opening', '');
+    for (const button of all('[data-start]')) button.textContent = 'Keep building';
+    find('[data-opening-title]').focus({ preventScroll: true });
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
+  });
   find('[data-skip]').addEventListener('click', () => show(FINISHED));
   find('[data-again]').addEventListener('click', () => {
     closed.clear();

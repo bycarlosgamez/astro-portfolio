@@ -1,8 +1,8 @@
 ---
 // What the AI made: a button beside the one you want, or the booking page and its notes.
 import type { Made } from './steps.ts';
-type Props = { made: Made };
-const { made } = Astro.props;
+type Props = { made: Made; under?: [string, string] };
+const { made, under: labels } = Astro.props;
 const isButton = made === 'nothing' || made === 'blue' || made === 'red' || made === 'right';
 const look = made === 'right' ? 'red' : made;
 
@@ -21,11 +21,11 @@ const under = { 'at-once': 'Your page, already changed. No notes to read.', lost
   <ul class='samples' role='list'>
     <li>
       <span class={`button ${look}`}>{made === 'right' ? 'Book a class' : made !== 'nothing' && 'Submit'}</span>
-      <span class='under'>{made === 'nothing' ? 'The AI made nothing' : 'The AI made this'}</span>
+      <span class='under'>{labels?.[0] ?? (made === 'nothing' ? 'The AI made nothing' : 'The AI made this')}</span>
     </li>
     <li>
       <span class='button red'>Book a class</span>
-      <span class='under'>You want this</span>
+      <span class='under'>{labels?.[1] ?? 'You want this'}</span>
     </li>
   </ul>
 ) : (

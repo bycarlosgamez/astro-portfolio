@@ -1,6 +1,6 @@
 ---
 import Made from '../design-system-files/Made.astro';
-import { FINISH, STEPS } from '../design-system-files/steps.ts';
+import { FINISH, STEPS, WORDS } from '../design-system-files/steps.ts';
 const views = [
   ...STEPS.flatMap(({ start, outcomes }, at) => [{ key: `${at}-start`, reply: start, again: false }, ...outcomes.map((one) => ({ key: `${at}-${one.id}`, reply: one, again: !one.best }))]),
   { key: 'end-whole', reply: FINISH.whole, again: false },
@@ -9,16 +9,73 @@ const views = [
 const isFirst = (key: string) => key === '0-start';
 ---
 
-<div class='folder' data-folder>
-  <header class='intro'>
-    <h1>Build a folder an AI can follow</h1>
-    <p>Put each piece of a design system where it belongs, and see what the AI does with it.</p>
-    <ol role='list' aria-label='Steps'>
-      {STEPS.map(({ name }, i) => (
-        <li><button type='button' data-step disabled={i > 0} aria-current={i === 0 ? 'step' : undefined} aria-label={`Step ${i + 1}: ${name}`}>{i + 1}</button></li>
+<div class='folder' data-folder data-opening>
+  <section class='opening' aria-labelledby='opening-title'>
+    <div class='lead'>
+      <h1 id='opening-title' tabindex='-1' data-opening-title>Build a folder an AI can follow</h1>
+      <p>An AI can work with your design system, but only if it can find your rules. The files you write, and where you put them, show it the way.</p>
+      <p>Here you build that folder in six short steps. After each one, you see what the AI does with it. At the end, you can download it and change it to yours.</p>
+      <button type='button' class='next' data-start>Start building</button>
+      <button type='button' class='plain' data-skip>Show me the finished folder</button>
+    </div>
+    <div class='goal'>
+      <div>
+        <h2>The goal</h2>
+        <p>You ask for a button for your site, and the AI makes yours, not just any button.</p>
+      </div>
+      <Made made='blue' under={['Without your rules', 'With your rules']} />
+    </div>
+    <div class='terms'>
+      <h2>Six words you’ll see</h2>
+      <dl>
+        {WORDS.map(({ word, means, plain }) => <div><dt class:list={{ name: !plain }}>{word}</dt><dd>{means}</dd></div>)}
+      </dl>
+      <button type='button' class='next again' data-start>Start building</button>
+    </div>
+  </section>
+
+  <div class='notes'>
+    <header class='intro'>
+      <h1>Build a folder an AI can follow</h1>
+      <ol role='list' aria-label='Steps'>
+        {STEPS.map(({ name }, i) => (
+          <li><button type='button' data-step disabled={i > 0} aria-current={i === 0 ? 'step' : undefined} aria-label={`Step ${i + 1}: ${name}`}>{i + 1}</button></li>
+        ))}
+      </ol>
+      <p data-step-name>Step 1 of {STEPS.length}: {STEPS[0]!.name}</p>
+      <button type='button' class='plain' data-words>The goal and the words</button>
+    </header>
+
+    <section class='why' aria-label='What happened'>
+      {views.map(({ key, reply, again }) => (
+        <div data-view={key} hidden={!isFirst(key)}>
+          <h2 tabindex='-1'>{reply.lesson}</h2>
+          <p>{reply.why}</p>
+          {again && <p class='soft'>Try another one, or another place.</p>}
+        </div>
       ))}
-    </ol>
-  </header>
+      <button type='button' class='next' data-next hidden>Next step</button>
+      <div class='ending' data-end hidden>
+        <button type='button' class='next' data-download>Download the folder</button>
+        <p class='hint'>With this example in it, to change to yours.</p>
+        <details>
+          <summary>Try it in your own AI tool</summary>
+          <p>Open the folder there, and ask:</p>
+          <p class='prompt' data-prompt>Read this folder. Tell me what it’s for, what you’d do first to review a page, and which files you’d open.</p>
+          <button type='button' class='small' data-copy>Copy</button>
+          <p>There’s a small CLAUDE.md in it too. It sends older versions of Claude Code to AGENTS.md.</p>
+        </details>
+        <details>
+          <summary>What about SKILL.md?</summary>
+          <p>It explains one job you want to use in many projects. CONTEXT.md explains a job that belongs to this folder. Claude Code looks for skills in .claude/skills, and Codex in .agents/skills.</p>
+        </details>
+        <details>
+          <summary>Do you need all of this?</summary>
+          <p>Not for something you’ll do twice. Start with AGENTS.md and DESIGN.md, and add the rest when you keep repeating yourself.</p>
+        </details>
+      </div>
+    </section>
+  </div>
 
   <section class='chat' aria-label='The AI' data-top data-outcome>
     <p class='title'>AI</p>
@@ -71,43 +128,12 @@ const isFirst = (key: string) => key === '0-start';
     </div>
   </section>
 
-  <section class='why' aria-label='What happened'>
-    {views.map(({ key, reply, again }) => (
-      <div data-view={key} hidden={!isFirst(key)}>
-        <h2 tabindex='-1'>{reply.lesson}</h2>
-        <p>{reply.why}</p>
-        {again && <p class='soft'>Try another one, or another place.</p>}
-      </div>
-    ))}
-    <button type='button' class='next' data-next hidden>Next step</button>
-    <button type='button' class='plain' data-skip>Show me the finished folder</button>
-    <div class='ending' data-end hidden>
-      <button type='button' class='next' data-download>Download the folder</button>
-      <p class='hint'>With this example in it, to change to yours.</p>
-      <details>
-        <summary>Try it in your own AI tool</summary>
-        <p>Open the folder there, and ask:</p>
-        <p class='prompt' data-prompt>Read this folder. Tell me what it’s for, what you’d do first to review a page, and which files you’d open.</p>
-        <button type='button' class='small' data-copy>Copy</button>
-        <p>There’s a small CLAUDE.md in it too. It sends older versions of Claude Code to AGENTS.md.</p>
-      </details>
-      <details>
-        <summary>What about SKILL.md?</summary>
-        <p>It explains one job you want to use in many projects. CONTEXT.md explains a job that belongs to this folder. Claude Code looks for skills in .claude/skills, and Codex in .agents/skills.</p>
-      </details>
-      <details>
-        <summary>Do you need all of this?</summary>
-        <p>Not for something you’ll do twice. Start with AGENTS.md and DESIGN.md, and add the rest when you keep repeating yourself.</p>
-      </details>
-    </div>
-  </section>
-
   <section class='text' aria-label='Open file' data-text>
     <p class='title name' data-file-name>No file open</p>
     <div class='page' tabindex='0' role='group' aria-label='What’s in the file' data-page>
       <ol role='list' class='code' data-lines hidden></ol>
       <p class='note' data-added-note hidden>The marked lines are new.</p>
-      <p class='note' data-picture='none'>What you place opens here, so you can read it. An .md file is plain text that people and AI can both read.</p>
+      <p class='note' data-picture='none'>What you place opens here, so you can read it.</p>
       <div data-picture='logo' hidden><svg class='logo' viewBox='0 0 96 96' width='96' height='96' role='img' aria-label='A logo: a red circle with a cream half circle'><rect width='96' height='96' fill='#faf5ee'></rect><circle cx='48' cy='48' r='30' fill='#a63d24'></circle><path d='M18 48a30 30 0 0 0 60 0z' fill='#e9c9b0'></path></svg><p class='note'>The site’s logo</p></div>
       <div data-picture='button' hidden><span class='sample'>Book a class</span><p class='note'>A picture of a finished button</p></div>
     </div>
@@ -133,7 +159,7 @@ const isFirst = (key: string) => key === '0-start';
     --edge: 1.5px solid var(--ink);
     align-self: start;
     display: grid;
-    grid-template: 'intro files text chat' auto 'why files text chat' 1fr 'why files tray chat' auto 'bar bar bar bar' auto / 18rem 19rem minmax(0, 1fr) 21.5rem;
+    grid-template: 'notes files text chat' 1fr 'notes files tray chat' auto 'bar bar bar bar' auto / 18rem 19rem minmax(0, 1fr) 21.5rem;
     justify-self: start;
     width: 100%;
     max-width: 96rem;
@@ -174,6 +200,103 @@ const isFirst = (key: string) => key === '0-start';
     color: var(--ink-soft);
   }
 
+  /* Before the first step: the goal, and the words */
+  .folder:global([data-opening]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .folder:global([data-opening]) .notes,
+  .folder:global([data-opening]) .chat,
+  .folder:global([data-opening]) .files,
+  .folder:global([data-opening]) .tray,
+  .folder:global([data-opening]) .text,
+  .opening {
+    display: none;
+  }
+
+  .folder:global([data-opening]) .opening {
+    display: grid;
+  }
+
+  .opening {
+    flex: 1;
+    grid-template: 'lead goal' auto 'lead terms' 1fr / minmax(0, 26rem) minmax(0, 1fr);
+  }
+
+  .lead {
+    grid-area: lead;
+    padding: 2rem;
+    border-right: var(--edge);
+  }
+
+  .lead h1 {
+    font-size: 2.5rem;
+    line-height: 1.1;
+  }
+
+  .lead h1:focus {
+    outline: none;
+  }
+
+  .lead p {
+    margin-top: 1rem;
+  }
+
+  .lead .next {
+    margin-top: 1.5rem;
+  }
+
+  .goal {
+    grid-area: goal;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    border-bottom: var(--edge);
+  }
+
+  .goal p {
+    margin-top: 0.5rem;
+  }
+
+  .terms {
+    grid-area: terms;
+    padding: 1.5rem 2rem;
+  }
+
+  .terms dl {
+    margin: 0.75rem 0 0;
+  }
+
+  .terms dl div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--hatch);
+  }
+
+  .terms dt {
+    font-weight: 500;
+  }
+
+  .terms dd {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* On small screens the words end far below the first button. */
+  .terms .again {
+    display: none;
+  }
+
+  .notes {
+    grid-area: notes;
+    min-width: 0;
+  }
+
   /* The notes, outside the window */
   .intro {
     grid-area: intro;
@@ -189,7 +312,7 @@ const isFirst = (key: string) => key === '0-start';
   }
 
   .intro > p {
-    margin-top: 0.75rem;
+    margin-top: 0.625rem;
     color: var(--ink-soft);
   }
 
@@ -300,7 +423,7 @@ const isFirst = (key: string) => key === '0-start';
 
   .plain {
     display: block;
-    margin-top: 0.75rem;
+    margin-top: 0.375rem;
     padding: 0.25rem 0;
     color: var(--ink-soft);
     background: none;
@@ -736,7 +859,7 @@ const isFirst = (key: string) => key === '0-start';
   /* At the end the question comes first, because the notes beside it are long. */
   @media (min-width: 78.01rem) {
     .folder:global([data-ended]) {
-      grid-template-areas: 'intro files tray chat' 'why files text chat' 'why files text chat' 'bar bar bar bar';
+      grid-template: 'notes files tray chat' auto 'notes files text chat' 1fr 'bar bar bar bar' auto / 18rem 19rem minmax(0, 1fr) 21.5rem;
     }
 
     .folder:global([data-ended]) .tray {
@@ -748,8 +871,9 @@ const isFirst = (key: string) => key === '0-start';
     }
   }
 
-  @media (max-width: 86rem) {
-    .folder {
+  @media (min-width: 78.01rem) and (max-width: 86rem) {
+    .folder,
+    .folder:global([data-ended]) {
       grid-template-columns: 16rem 17rem minmax(0, 1fr) 20rem;
     }
 
@@ -762,12 +886,21 @@ const isFirst = (key: string) => key === '0-start';
   /* No room for four columns: the open file goes under the other two. */
   @media (max-width: 78rem) {
     .folder {
-      grid-template: 'intro files chat' auto 'why files chat' 1fr 'why tray text' auto 'bar bar bar' auto / 15.5rem minmax(0, 1fr) minmax(0, 1fr);
+      grid-template: 'notes files chat' 1fr 'notes tray text' auto 'bar bar bar' auto / 15.5rem minmax(0, 1fr) minmax(0, 1fr);
     }
 
     .intro,
     .why {
       padding: 1.25rem;
+    }
+
+    .opening {
+      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    }
+
+    .goal {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
     }
 
     .text {
@@ -796,20 +929,51 @@ const isFirst = (key: string) => key === '0-start';
       height: auto;
     }
 
+    .notes {
+      display: contents;
+    }
+
+    .opening {
+      grid-template: 'lead' auto 'goal' auto 'terms' auto / minmax(0, 1fr);
+    }
+
+    .lead {
+      border-right: 0;
+      border-bottom: var(--edge);
+    }
+
+    .terms .again {
+      display: block;
+    }
+
     .why {
       border-left: var(--edge);
     }
   }
 
-  /* One column: the AI, the files and the pieces, why, then the open file. */
+  /* One column. What the AI did, why, and the way on come together. */
   @media (max-width: 40rem) {
     .folder {
-      grid-template: 'intro' auto 'chat' auto 'files' auto 'tray' auto 'why' auto 'text' auto 'bar' auto / minmax(0, 1fr);
+      grid-template: 'intro' auto 'chat' auto 'why' auto 'files' auto 'tray' auto 'text' auto 'bar' auto / minmax(0, 1fr);
       border-inline: 0;
     }
 
     .intro {
       padding: 1.25rem 0 0.75rem;
+    }
+
+    .lead,
+    .goal,
+    .terms {
+      padding: 1.25rem 0;
+    }
+
+    .lead h1 {
+      font-size: 2rem;
+    }
+
+    .terms dl div {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .intro ol {
