@@ -47,7 +47,7 @@ test('the entry file only counts at the top', () => {
 });
 
 test('placing another piece takes the last one out', () => {
-  assert.deepEqual(viewOf(put(put(START, 'components', 'root'), 'design', 'assets')).rows, [...ASSETS, 'assets/design']);
+  assert.deepEqual(viewOf(put(put(START, 'readme', 'root'), 'design', 'assets')).rows, [...ASSETS, 'assets/design']);
 });
 
 test('lines go inside a file, and nothing else does', () => {
@@ -82,7 +82,7 @@ test('a step opens when the ones before it are right, and closes if one is undon
 });
 
 test('a folder and a picture have no text', () => {
-  for (const id of ['assets/logo', 'root/components', 'output/sample'] satisfies string[]) assert.equal(textOf(START, id), null);
+  for (const id of ['assets/logo', 'root/output', 'output/sample'] satisfies string[]) assert.equal(textOf(START, id), null);
   const all: PieceId[] = STEPS.flatMap(({ pieces }) => pieces.map(({ id }) => id));
   assert.equal(new Set(all).size, 5);
 });

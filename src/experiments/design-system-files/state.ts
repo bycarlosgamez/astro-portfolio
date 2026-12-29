@@ -52,6 +52,7 @@ const COLOURS = '## Colors\nMain: #a63d24\nFor the one thing we want people to d
 export function textOf(state: State, row: string): Line[] | null {
   const id = row.split('/')[1];
   if (id === 'design') return plain(COLOURS);
+  if (id === 'readme') return plain('# Class booking site\nThe design system for our site.\n\nNew here? Ask the design team to show you around.');
   if (id !== 'agents') return null;
   const placed = placedIn(state);
   const design = placed.find(({ piece }) => piece === 'design');

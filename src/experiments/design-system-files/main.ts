@@ -40,7 +40,7 @@ export function mountFolder(root: HTMLElement) {
 
   const renderText = () => {
     const [place, id] = open?.split('/') ?? [];
-    const names: Record<string, string> = { agents: 'AGENTS.md', design: 'DESIGN.md', logo: 'logo.svg', sample: 'button.svg', components: 'components', output: 'output' };
+    const names: Record<string, string> = { agents: 'AGENTS.md', design: 'DESIGN.md', logo: 'logo.svg', sample: 'button.svg', readme: 'README.md' };
     const text = open ? textOf(state, open) : null;
     find('[data-file-name]').textContent = id ? `${place === 'root' ? '' : `${place}/`}${names[id]}` : 'No file open';
     for (const picture of all('[data-picture]')) picture.hidden = picture.dataset.picture !== (id ?? 'none');
@@ -94,7 +94,6 @@ export function mountFolder(root: HTMLElement) {
       if (i === state.at) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     });
-    find('[data-asks]').textContent = `The AI wonders: “${QUESTIONS[state.at]}”`;
     find('[data-next]').hidden = !done || !isOpen(state, state.at + 1);
     find('[data-end]').hidden = !done || state.at + 1 < STEPS.length;
     again.hidden = state.at === 0 && !state.picks[0];

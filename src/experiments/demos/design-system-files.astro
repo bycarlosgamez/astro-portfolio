@@ -38,25 +38,28 @@ const isFirst = (key: string) => key === '0-start';
           <div class='top'><span class='name'>design-system</span><button type='button' class='here' data-put='root' hidden>Put here</button></div>
           <ul role='list'>
             <Row place='root' id='assets' name='assets' folder>
-              <Row place='assets' id='components' name='components' folder><li class='empty'>Empty</li></Row>
               <Row place='assets' id='output' name='output' folder><Row place={'output' as 'root'} id='sample' name='button.svg' /></Row>
               <Row place='assets' id='agents' name='AGENTS.md' />
               <Row place='assets' id='design' name='DESIGN.md' />
+              <Row place='assets' id='readme' name='README.md' />
               <Row place='assets' id='logo' name='logo.svg' />
             </Row>
-            <Row place='root' id='components' name='components' folder><li class='empty'>Empty</li></Row>
             <Row place='root' id='output' name='output' folder><Row place={'output' as 'root'} id='sample' name='button.svg' /></Row>
             <Row place='root' id='agents' name='AGENTS.md' />
             <Row place='root' id='design' name='DESIGN.md' />
+            <Row place='root' id='readme' name='README.md' />
           </ul>
         </li>
       </ul>
       <svg class='lines' aria-hidden='true'><path data-path pathLength='1'></path></svg>
     </div>
     <div class='tray'>
-      <h2>To place</h2>
-      {STEPS.map(({ pieces }, at) => (
-        <ul role='list' data-pieces={at} hidden={at > 0}>
+      {STEPS.map(({ question, pieces }, at) => (
+        <div data-pieces={at} hidden={at > 0}>
+          <h2 id={`question-${at}`}>{question}</h2>
+          <p class='hint mouse'>Choose one and drag it into the folder. Or select it, then choose where.</p>
+          <p class='hint touch'>Choose one, then choose where it goes.</p>
+          <ul role='list' aria-labelledby={`question-${at}`}>
           {pieces.map(({ id, kind, name, about }) => (
             <li>
               <button type='button' class='piece' data-piece={id} data-of={at} aria-pressed='false'>
@@ -64,20 +67,18 @@ const isFirst = (key: string) => key === '0-start';
               </button>
             </li>
           ))}
-        </ul>
+          </ul>
+        </div>
       ))}
-      <p class='hint mouse'>Drag one into the folder, or select it and choose where.</p>
-      <p class='hint touch'>Select one, then choose where it goes.</p>
     </div>
   </section>
 
   <section class='why' aria-label='What happened'>
-    <p class='soft' data-asks>The AI wonders: “{QUESTIONS[0]}”</p>
     {views.map(({ key, reply, best }) => (
       <div data-view={key} hidden={!isFirst(key)}>
         <h2 tabindex='-1'>{reply.lesson}</h2>
         <p>{reply.why}</p>
-        {!best && <p class='soft'>Try something else, or another place.</p>}
+        {!best && <p class='soft'>Try another one, or another place.</p>}
       </div>
     ))}
     <button type='button' class='next' data-next hidden>Next step</button>
@@ -89,10 +90,9 @@ const isFirst = (key: string) => key === '0-start';
     <div class='page'>
       <ol role='list' class='code' data-lines hidden></ol>
       <p class='note' data-added-note hidden>The marked lines are new.</p>
-      <p class='note' data-picture='none'>What you place opens here. You can open any file to read it.</p>
+      <p class='note' data-picture='none'>What you place opens here, so you can read it. An .md file is plain text that people and AI can both read.</p>
       <div data-picture='logo' hidden><svg class='logo' viewBox='0 0 96 96' width='96' height='96' role='img' aria-label='A logo: a red circle with a cream half circle'><rect width='96' height='96' fill='#faf5ee'></rect><circle cx='48' cy='48' r='30' fill='#a63d24'></circle><path d='M18 48a30 30 0 0 0 60 0z' fill='#e9c9b0'></path></svg><p class='note'>The site’s logo</p></div>
       <div data-picture='sample' hidden><span class='sample'>Book a class</span><p class='note'>A picture of a finished button</p></div>
-      <p class='note' data-picture='components' hidden>Nothing inside yet.</p>
     </div>
   </section>
 
@@ -224,10 +224,6 @@ const isFirst = (key: string) => key === '0-start';
     text-wrap: balance;
   }
 
-  .why h2 {
-    margin-top: 0.625rem;
-  }
-
   .why h2:focus {
     outline: none;
   }
@@ -335,11 +331,6 @@ const isFirst = (key: string) => key === '0-start';
     outline: 1.5px solid var(--ink);
   }
 
-  .folder .empty {
-    padding: 0.25rem 0.375rem;
-    color: var(--ink-soft);
-  }
-
   .lines {
     position: absolute;
     inset: 0;
@@ -362,7 +353,7 @@ const isFirst = (key: string) => key === '0-start';
   .tray ul {
     display: grid;
     gap: 0.5rem;
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
   }
 
   .piece {
@@ -403,9 +394,16 @@ const isFirst = (key: string) => key === '0-start';
     border: 1px dashed var(--hatch);
   }
 
-  .folder .hint,
+  .folder .hint {
+    margin-top: 0.25rem;
+  }
+
   .folder .note {
     margin-top: 0.625rem;
+  }
+
+  .hint,
+  .note {
     color: var(--ink-soft);
     font-size: 0.9375rem;
     line-height: 1.4;
@@ -614,8 +612,7 @@ const isFirst = (key: string) => key === '0-start';
     }
 
     /* Short, so the AI's answer and the folder are on screen together. */
-    .chat .title,
-    .tray h2 {
+    .chat .title {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -646,14 +643,6 @@ const isFirst = (key: string) => key === '0-start';
 
     .tray {
       padding: 0.75rem 0;
-    }
-
-    .tray ul {
-      margin-top: 0;
-    }
-
-    .folder .hint {
-      margin-top: 0.5rem;
     }
   }
 </style>

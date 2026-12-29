@@ -69,6 +69,9 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
     assert.deepEqual([now.views, now.rows, now.open, now.next, now.puts, now.file], [['0-start'], [], 1, 0, [], 'No file open']);
     assert.equal(await inPage(() => [...document.querySelectorAll('[data-piece]')].filter((el) => el.checkVisibility()).length), 3);
     assert.match(await inPage(() => document.querySelector('.folder').textContent), /prepared example/);
+    // The question is right above the pieces, and says to choose one.
+    const asked = await inPage(() => [...document.querySelectorAll('[data-pieces]')].find((el) => el.checkVisibility()).innerText);
+    assert.match(asked, /^Which file should the AI open first\?\s+Choose one/);
   });
 
   await check('selecting a piece shows where it can go, and a wrong place shows what happens', async () => {
@@ -84,9 +87,9 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
     await dragTo("[data-open='assets/agents']", '.top');
     let now = await read();
     assert.deepEqual([now.views, now.rows, now.order, now.next, now.ghosts], [['0-agents'], ['root/agents'], ['root/agents'], 1, 0]);
-    await dragTo("[data-piece='components']", "[data-row='assets/logo']");
+    await dragTo("[data-piece='readme']", "[data-row='assets/logo']");
     now = await read();
-    assert.deepEqual([now.views, now.rows], [['0-components'], ['assets/components']]);
+    assert.deepEqual([now.views, now.rows], [['0-readme'], ['assets/readme']]);
     // The space under the last file is the top of the folder.
     const under = await inPage(() => { const { x, width, bottom } = document.querySelector('[data-tree]').getBoundingClientRect(); return { x: x + width / 2, y: bottom - 20 }; });
     await dragTo("[data-piece='agents']", under);
@@ -207,7 +210,7 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
   await check('on a phone the AI’s answer and the folder fit on one screen, whatever the fold', async () => {
     await open(390, 844, { touch: true });
     const tall = () => inPage(() => document.querySelector('[data-tree]').getBoundingClientRect().bottom - document.querySelector('[data-top]').getBoundingClientRect().top);
-    for (const [piece, place] of [['components', 'assets'], ['agents', 'assets'], ['agents', 'root'], ['next'], ['output', 'root'], ['design', 'root']]) {
+    for (const [piece, place] of [['readme', 'assets'], ['agents', 'assets'], ['agents', 'root'], ['next'], ['output', 'root'], ['design', 'root']]) {
       if (piece === 'next') await click('[data-next]');
       else await add(piece, place);
       assert.ok(await tall() < 664, `${piece}: ${await tall()}`);
@@ -218,7 +221,7 @@ await withPage(async ({ send, open, evaluate, errors, sleep }) => {
     await check(`the line meets its files and nothing is cut at ${width}${large ? ', text at 200%' : ''}`, async () => {
       await open(width, height, { touch: width < 700 });
       if (large) await evaluate(`document.documentElement.style.fontSize = '200%'`);
-      for (const [piece, place] of [[], ['design', 'assets'], ['components', 'root'], ['agents', 'assets'], ['agents', 'root'], ['next'], ['lines', 'agents'], ['output', 'assets'], ['design', 'assets'], ['design', 'root'], ['hold']]) {
+      for (const [piece, place] of [[], ['design', 'assets'], ['readme', 'root'], ['agents', 'assets'], ['agents', 'root'], ['next'], ['lines', 'agents'], ['output', 'assets'], ['design', 'assets'], ['design', 'root'], ['hold']]) {
         if (piece === 'next') await click('[data-next]');
         else if (piece === 'hold') await click("[data-piece='output']");
         else if (piece) await add(piece, place);

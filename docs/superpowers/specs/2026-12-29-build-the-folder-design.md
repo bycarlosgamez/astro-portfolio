@@ -51,6 +51,7 @@ Points, badges, timers, characters, sound. A live AI. Uploading your own folder.
 
 - **Placing:** drag a piece into the folder, or select it and press "Put here" beside the folder you want. The second way is the one for touch and keyboards.
 - **Where matters from step 1.** The folder starts with `assets/` and a logo, which most designers already have, so there's a wrong place to put things.
+- **One clear question above the pieces,** and "Choose one" beside it. Carlos found step 1 unclear without it.
 - One new piece at a time: placing another takes the last one out.
 - What you place opens in the middle. Any file can be opened to read it.
 - The notes stay outside the window, so explanations and controls are apart.
@@ -76,7 +77,7 @@ The example is a small site for booking classes.
 
 | | What went wrong | Best choice | The other two, and what happens |
 |---|---|---|---|
-| 1 | The AI opens the folder and doesn't know what it is | `AGENTS.md` | `DESIGN.md`: it has rules, but nothing says what they're for or when to use them. `components/`: a folder with no way in |
+| 1 | The AI opens the folder and doesn't know what it is | `AGENTS.md` | `DESIGN.md`: it has rules, but nothing says what they're for or when to use them. `README.md`: written for people; an AI may read it, but can't be counted on to |
 | 2 | It knows where it is, but the button is blue. Yours are red | `DESIGN.md` | Colours in `AGENTS.md`: works, but every task now starts by reading all of them. `output/`: that's for finished work, so nothing says it's a rule |
 | 3 | The colour is right, but the label says "Submit" and there are no other states | `components/`, one file each | All in `DESIGN.md`: works, but a button task also reads about cards and fields. One `components.md`: the same, in another file |
 | 4 | You ask it to review the booking page and fix it. It does both at once, so you can't check the review first | `01_review/` and `02_fix/` | `review/` and `fix/`: nothing gives the order, and by name `fix` comes first. One `steps.md`: gives the order, but there's nowhere for each step to keep its work |

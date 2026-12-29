@@ -1,6 +1,6 @@
 /** What the AI made, drawn: nothing, a blue button of its own, or a button in your colours. */
 export type Made = 'nothing' | 'blue' | 'red';
-export type PieceId = 'agents' | 'design' | 'components' | 'output' | 'lines';
+export type PieceId = 'agents' | 'design' | 'readme' | 'output' | 'lines';
 /** Where a piece can go: the top of the folder, the assets folder, or inside AGENTS.md. */
 export type PlaceId = 'root' | 'assets' | 'agents';
 
@@ -18,7 +18,8 @@ export type Outcome = Reply & {
   read: ('agents' | 'design')[];
 };
 
-export type Step = { ask: string; start: Reply; pieces: Piece[]; outcomes: Outcome[] };
+/** `question` is what to choose between the pieces for. */
+export type Step = { ask: string; question: string; start: Reply; pieces: Piece[]; outcomes: Outcome[] };
 
 /** What the AI wants to know at each step. */
 export const QUESTIONS = ['Where am I?', 'How should it look?', 'How does each part work?', 'What comes first?', 'How do I do this job?', 'Where does my work go?'];
@@ -28,16 +29,17 @@ const ASK = 'Make a button for our site.';
 export const STEPS: Step[] = [
   {
     ask: ASK,
+    question: 'Which file should the AI open first?',
     start: {
       made: 'nothing',
       says: 'Which site? I only found a logo.',
-      lesson: 'It doesn’t know where it is',
-      why: 'The AI only knows what your files tell it, and this folder doesn’t tell it anything yet. What should it find first?',
+      lesson: 'The AI doesn’t know what this folder is',
+      why: 'You asked for a button and got nothing. The folder only has a logo, so the AI can’t tell which site it’s for. It needs a file that explains.',
     },
     pieces: [
-      { id: 'design', kind: 'file', name: 'DESIGN.md', about: 'Your colours, type and spacing' },
+      { id: 'readme', kind: 'file', name: 'README.md', about: 'Introduces the project' },
+      { id: 'design', kind: 'file', name: 'DESIGN.md', about: 'How things look, and why' },
       { id: 'agents', kind: 'file', name: 'AGENTS.md', about: 'What this is, and where things are' },
-      { id: 'components', kind: 'folder', name: 'components', about: 'A folder for buttons, cards and fields' },
     ],
     outcomes: [
       {
@@ -47,10 +49,10 @@ export const STEPS: Step[] = [
         why: 'It holds your rules, but nothing says what they’re for or when to use them. You’ll need it soon, just not first.',
       },
       {
-        id: 'components', piece: 'components', read: [], made: 'nothing',
-        says: 'I found a logo, and a folder with nothing in it.',
-        lesson: 'A folder says nothing by itself',
-        why: 'It only groups files. The AI needs something to read, and this one is empty.',
+        id: 'readme', piece: 'readme', read: [], made: 'blue',
+        says: 'I looked around and found README.md. It’s a site for booking classes.',
+        lesson: 'README.md is written for people',
+        why: 'An AI may find it and read it, as it did here. But many AI tools open another file first, by themselves. That’s the one you can count on.',
       },
       {
         id: 'agents-in-assets', piece: 'agents', place: 'assets', read: [], made: 'nothing',
@@ -68,11 +70,12 @@ export const STEPS: Step[] = [
   },
   {
     ask: ASK,
+    question: 'How should the AI learn your colours?',
     start: {
       made: 'blue',
       says: 'Nothing says how it looks, so I chose blue.',
       lesson: 'It knows the site, but chose its own blue',
-      why: 'Your colours aren’t written down anywhere it can find them. Where should they go?',
+      why: 'Your colours aren’t written down anywhere it can find them.',
     },
     pieces: [
       { id: 'lines', kind: 'lines', name: 'Your colours', about: 'A few lines, to go inside a file' },
