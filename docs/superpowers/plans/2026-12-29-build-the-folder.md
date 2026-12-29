@@ -32,9 +32,18 @@ Produces: `STEPS: Step[]`, `ROWS`, `State = { at: number; picks: (string | null)
 - [x] Page, captures in light, dark and phone, axe
 - [x] Commit. **Stop for Carlos.**
 
+## Task 1b: the editor window, and placing
+
+Files: the same, with `state.ts` keeping where each piece is.
+Produces: `State = { at; picks: (Placed | null)[] }`, `Placed = { piece, place }`, `placesFor(state, piece)`, `put(state, piece, place)`, `viewOf(state): { key, rows, read, lines, done }`, `textOf(state, row)`.
+
+- [x] State tests, failing first: every piece in every place it can go has one outcome
+- [x] Browser test: drag, select and put, keyboard, Escape, a drop outside, folders that close, reading a file
+- [x] Page, captures, axe, commit. **Stop for Carlos.**
+
 ## Task 2: steps 3 to 6
 
-Same data shape. `components/` closes to one row once its step is done, so the choices stay on screen.
+Same data shape. `components/` closes to one row once its step is done, so the pieces stay on screen.
 - [ ] The Task 1 tests cover the new steps; a playthrough reaches the end
 
 ## Task 3: the ending

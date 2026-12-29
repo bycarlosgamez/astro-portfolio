@@ -37,6 +37,28 @@ Points, badges, timers, characters, sound. A live AI. Uploading your own folder.
 - **B. Build it by pressing Next.** Quicker to make, but people can click through without thinking.
 - **C. Keep the finished folder and explain it (the earlier version).** Shows the connections, but not how to create anything.
 
+## The window
+
+**Added the same day, after Carlos tried steps 1 and 2:** the page looks like an editor, and you place things instead of choosing them from a list. Editors are where this work really happens, and placing is the actual skill.
+
+    NOTES            | FILES                | DESIGN.md          | AI
+    steps 1 to 6     | v design-system   | ## Colors          | You  Make a button
+    what happened    |    > assets          | Main: #a63d24      |      for our site.
+    and why          |    AGENTS.md     1   |                    | AI   AGENTS.md sent me
+    [Next step]      |    DESIGN.md     2   | ## Shapes          |      to DESIGN.md.
+                     |----------------------| Corners: 8px       | ( Submit )
+                     | TO PLACE             |                    | You want ( Book a class )
+
+- **Placing:** drag a piece into the folder, or select it and press "Put here" beside the folder you want. The second way is the one for touch and keyboards.
+- **Where matters from step 1.** The folder starts with `assets/` and a logo, which most designers already have, so there's a wrong place to put things.
+- One new piece at a time: placing another takes the last one out.
+- What you place opens in the middle. Any file can be opened to read it.
+- The notes stay outside the window, so explanations and controls are apart.
+- **Drawn, not copied:** our lines, colours and type, folder arrows and quiet line numbers. No fake menus, coloured code or editor theme.
+- Phones: the AI's reply, the files, the pieces, why, then the open file.
+
+Where this section and the ones below differ, this one counts.
+
 ## One step
 
 1. **What went wrong,** drawn, with one sentence.
@@ -72,7 +94,8 @@ What each step teaches, in the page's words:
 
 The finished folder:
 
-    my-design-system/
+    design-system/
+    ├ assets/logo.svg      (already there)
     ├ AGENTS.md
     ├ DESIGN.md
     ├ components/

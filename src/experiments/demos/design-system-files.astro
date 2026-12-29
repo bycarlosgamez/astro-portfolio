@@ -1,106 +1,111 @@
 ---
 import Made from '../design-system-files/Made.astro';
-import { QUESTIONS, ROWS, STEPS } from '../design-system-files/steps.ts';
-const views = STEPS.flatMap((step, at) => [{ key: `${at}-start`, result: step.start }, ...step.options.map((option) => ({ key: `${at}-${option.id}`, result: option }))]);
+import Row from '../design-system-files/Row.astro';
+import { QUESTIONS, STEPS } from '../design-system-files/steps.ts';
+const views = STEPS.flatMap(({ start, outcomes }, at) => [{ key: `${at}-start`, reply: start, best: true }, ...outcomes.map((one) => ({ key: `${at}-${one.id}`, reply: one, best: Boolean(one.best) }))]);
+const isFirst = (key: string) => key === '0-start';
 ---
 
 <div class='folder' data-folder>
-  <div class='panel'>
-    <header>
-      <h1>Build a folder an AI can follow</h1>
-      <p>AI tools only know what your files tell them. Build the folder for a design system, one piece at a time, and see what each piece changes.</p>
-    </header>
-    <ol class='steps' role='list' aria-label='Steps'>
-      {QUESTIONS.map(({ asks, answer }, i) => (
-        <li data-step>
-          <button type='button' disabled={i > 0} aria-current={i === 0 ? 'step' : undefined}>
-            <span class='digit'>{i + 1}</span><span class='asks'>{asks}</span>
-            <span class='answer' data-answer hidden>{answer}</span>
-          </button>
-        </li>
+  <header class='intro'>
+    <h1>Build a folder an AI can follow</h1>
+    <p>Put each piece of a design system where it belongs, and see what the AI does with it.</p>
+    <ol role='list' aria-label='Steps'>
+      {QUESTIONS.map((asks, i) => (
+        <li><button type='button' data-step disabled={i > 0} aria-current={i === 0 ? 'step' : undefined} aria-label={`Step ${i + 1}: ${asks}`}>{i + 1}</button></li>
       ))}
     </ol>
-    <p class='now' aria-hidden='true' data-now>Step 1 of {QUESTIONS.length}: {QUESTIONS[0]!.asks}</p>
-  </div>
-  <div class='sheet' aria-hidden='true'></div>
+  </header>
 
-  <div class='ask' data-top>
-    <span>You ask the AI</span>
-    <p data-ask>“{STEPS[0]!.ask}”</p>
-    <button type='button' class='action' data-again hidden>Start again</button>
-  </div>
+  <section class='chat' aria-label='The AI' data-top data-outcome>
+    <p class='title'>AI</p>
+    <div class='inner'>
+      <p><span class='who'>You</span> {STEPS[0]!.ask}</p>
+      {views.map(({ key, reply }) => (
+        <div data-view={key} hidden={!isFirst(key)}>
+          <p class='says'><span class='who'>AI</span> {reply.says}</p>
+          <Made made={reply.made} />
+        </div>
+      ))}
+    </div>
+  </section>
 
-  <section class='outcome' aria-label='What the AI made' data-outcome>
-    {views.map(({ key, result }) => (
-      <div data-view={key} hidden={key !== '0-start'}>
-        <h2 tabindex='-1'>{result.title}</h2>
-        <Made result={result} />
-        <p class='says'><span>The AI says:</span> “{result.says}”</p>
+  <section class='files' aria-label='Files'>
+    <p class='title'>Files <button type='button' class='small' data-again hidden>Start again</button></p>
+    <div class='tree' data-tree data-target='root'>
+      <ul role='list'>
+        <li>
+          <div class='top'><span class='name'>design-system</span><button type='button' class='here' data-put='root' hidden>Put here</button></div>
+          <ul role='list'>
+            <Row place='root' id='assets' name='assets' folder>
+              <Row place='assets' id='components' name='components' folder><li class='empty'>Empty</li></Row>
+              <Row place='assets' id='output' name='output' folder><Row place={'output' as 'root'} id='sample' name='button.svg' /></Row>
+              <Row place='assets' id='agents' name='AGENTS.md' />
+              <Row place='assets' id='design' name='DESIGN.md' />
+              <Row place='assets' id='logo' name='logo.svg' />
+            </Row>
+            <Row place='root' id='components' name='components' folder><li class='empty'>Empty</li></Row>
+            <Row place='root' id='output' name='output' folder><Row place={'output' as 'root'} id='sample' name='button.svg' /></Row>
+            <Row place='root' id='agents' name='AGENTS.md' />
+            <Row place='root' id='design' name='DESIGN.md' />
+          </ul>
+        </li>
+      </ul>
+      <svg class='lines' aria-hidden='true'><path data-path pathLength='1'></path></svg>
+    </div>
+    <div class='tray'>
+      <h2>To place</h2>
+      {STEPS.map(({ pieces }, at) => (
+        <ul role='list' data-pieces={at} hidden={at > 0}>
+          {pieces.map(({ id, kind, name, about }) => (
+            <li>
+              <button type='button' class='piece' data-piece={id} data-of={at} aria-pressed='false'>
+                <span class:list={['name', { words: kind === 'lines' }]}>{name}</span><span data-about={about}>{about}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ))}
+      <p class='hint mouse'>Drag one into the folder, or select it and choose where.</p>
+      <p class='hint touch'>Select one, then choose where it goes.</p>
+    </div>
+  </section>
+
+  <section class='why' aria-label='What happened'>
+    <p class='soft' data-asks>The AI wonders: “{QUESTIONS[0]}”</p>
+    {views.map(({ key, reply, best }) => (
+      <div data-view={key} hidden={!isFirst(key)}>
+        <h2 tabindex='-1'>{reply.lesson}</h2>
+        <p>{reply.why}</p>
+        {!best && <p class='soft'>Try something else, or another place.</p>}
       </div>
     ))}
+    <button type='button' class='next' data-next hidden>Next step</button>
+    <p data-end hidden>The label still says “Submit”, though. That’s step 3, which isn’t built yet.</p>
   </section>
 
-  {STEPS.map(({ options }, at) => (
-    <section class='choices' data-choices={at} hidden={at > 0} aria-labelledby={`choices-${at}`}>
-      <h2 id={`choices-${at}`}>What do you add?</h2>
-      <ul role='list'>
-        {options.map(({ id, name, about }) => (
-          <li>
-            <button type='button' class='choice' data-option={id} data-of={at} aria-pressed='false'>
-              <span class='name'>{name}</span><span>{about}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
-
-  <section class='why' aria-label='Why'>
-    <button type='button' class='action main' data-next hidden>Next step</button>
-    {STEPS.flatMap(({ options }, at) => options.map((option) => (
-      <div data-view={`${at}-${option.id}`} hidden>
-        <h3>{option.lesson}</h3>
-        <p>{option.why}</p>
-        {!option.best && <p class='soft'>Choose something else.</p>}
-        {option.inside && (
-          <div class='inside'>
-            <figure><pre>{option.inside}</pre><figcaption>How {option.name} starts</figcaption></figure>
-            {option.link && <figure><pre>{option.link}</pre><figcaption>The line you add to AGENTS.md, so the AI finds it</figcaption></figure>}
-          </div>
-        )}
-      </div>
-    )))}
-    <p data-end hidden>Look at the label, though: it still says “Submit”. That’s step 3, which isn’t built yet.</p>
+  <section class='text' aria-label='Open file' data-text>
+    <p class='title name' data-file-name>No file open</p>
+    <div class='page'>
+      <ol role='list' class='code' data-lines hidden></ol>
+      <p class='note' data-added-note hidden>The marked lines are new.</p>
+      <p class='note' data-picture='none'>What you place opens here. You can open any file to read it.</p>
+      <div data-picture='logo' hidden><svg class='logo' viewBox='0 0 96 96' width='96' height='96' role='img' aria-label='A logo: a red circle with a cream half circle'><rect width='96' height='96' fill='#faf5ee'></rect><circle cx='48' cy='48' r='30' fill='#a63d24'></circle><path d='M18 48a30 30 0 0 0 60 0z' fill='#e9c9b0'></path></svg><p class='note'>The site’s logo</p></div>
+      <div data-picture='sample' hidden><span class='sample'>Book a class</span><p class='note'>A picture of a finished button</p></div>
+      <p class='note' data-picture='components' hidden>Nothing inside yet.</p>
+    </div>
   </section>
-
-  <section class='tree' aria-label='Your folder' data-tree>
-    <p class='root name'>my-design-system/</p>
-    <p class='empty' data-empty>Empty, so far</p>
-    <ul role='list'>
-      {ROWS.map(({ id, name, about }) => (
-        <li class='row' data-row={id} data-order='' hidden>
-          <span class='name'>{name}</span><span class='about'>{about}</span>
-          <span class='number' data-number aria-hidden='true'></span><span class='sr-only' data-said></span>
-          <span class='extra' data-extra hidden>+ colours, type and spacing</span>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <svg class='lines' aria-hidden='true'>
-    <path data-guess></path>
-    <path data-path pathLength='1'></path>
-  </svg>
 
   <div class='bar'>
     <p>This is a prepared example. A real AI may do better or worse.</p>
     <p>Based on <a href='https://github.com/RinDig/icm-architect'>icm-architect</a>, a method for building folders AI can follow.</p>
   </div>
   <p class='sr-only' role='status' data-status></p>
+  <span class='ghost' data-ghost aria-hidden='true' hidden></span>
   <noscript>
     <div class='bar'>
       <p>Building the folder needs JavaScript. This is what you’d find out:</p>
-      <ul>{STEPS.map(({ options }) => options.filter(({ best }) => best).map(({ name, lesson, why }) => <li><strong>{name}</strong>: {lesson} {why}</li>))}</ul>
+      <ul>{STEPS.map(({ pieces, outcomes }) => outcomes.filter(({ best }) => best).map(({ piece, lesson, why }) => <li><strong>{pieces.find(({ id }) => id === piece)!.name}</strong>: {lesson} {why}</li>))}</ul>
     </div>
   </noscript>
 </div>
@@ -108,16 +113,16 @@ const views = STEPS.flatMap((step, at) => [{ key: `${at}-start`, result: step.st
 <style>
   .folder {
     --surface: hsl(var(--color-slate-50));
-    position: relative;
+    --edge: 1.5px solid var(--ink);
     align-self: start;
     display: grid;
-    grid-template: 'panel ask ask' auto 'panel tree outcome' auto 'panel choices outcome' auto 'panel choices why' 1fr 'panel bar bar' auto / 17rem minmax(0, 25rem) minmax(0, 1fr);
+    grid-template: 'intro files text chat' auto 'why files text chat' 1fr 'bar bar bar bar' auto / 18rem 19rem minmax(0, 1fr) 21.5rem;
     justify-self: start;
     width: 100%;
     max-width: 96rem;
     min-height: calc(100dvh - 11.5rem);
     margin-bottom: 1.25rem;
-    border: 1.5px solid var(--ink);
+    border: var(--edge);
     line-height: 1.5;
   }
 
@@ -125,7 +130,7 @@ const views = STEPS.flatMap((step, at) => [{ key: `${at}-start`, result: step.st
     --surface: hsl(var(--color-slate-900));
   }
 
-  :where(.folder) :is(h1, h2, p, ul, ol, dl, dd) {
+  :where(.folder) :is(h1, h2, p, ul, ol) {
     margin: 0;
     padding: 0;
   }
@@ -138,347 +143,208 @@ const views = STEPS.flatMap((step, at) => [{ key: `${at}-start`, result: step.st
     display: none !important;
   }
 
-  .panel {
-    grid-area: panel;
-    border-right: 1.5px solid var(--ink);
+  .folder p {
+    text-wrap: pretty;
   }
 
-  .panel header,
-  .folder .steps {
+  .name {
+    min-width: 0;
+    font-family: var(--font-family-mono);
+    overflow-wrap: anywhere;
+  }
+
+  .soft {
+    color: var(--ink-soft);
+  }
+
+  /* The notes, outside the window */
+  .intro {
+    grid-area: intro;
     padding: 1.5rem;
   }
 
   h1 {
-    font-size: 2rem;
+    font-size: 1.75rem;
     font-weight: 500;
     line-height: 1.15;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  header p {
+  .intro > p {
     margin-top: 0.75rem;
     color: var(--ink-soft);
-    text-wrap: pretty;
   }
 
-  .folder .steps {
+  .intro ol {
     display: grid;
-    border-top: 1.5px solid var(--ink);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin-top: 1.25rem;
   }
 
-  .steps button {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
+  .intro ol button {
     width: 100%;
-    padding: 0.4375rem 0.5rem;
+    min-height: 2.25rem;
+    padding: 0;
     color: var(--ink);
     background: none;
     border: 0;
     border-radius: 0.25rem;
-    font: inherit;
-    text-align: left;
+    font: 1rem var(--font-family-mono);
     cursor: pointer;
   }
 
-  .steps button:hover {
+  .intro ol button:hover {
     background: var(--solid);
   }
 
-  .steps button:disabled {
+  .intro ol button:disabled {
     color: var(--ink-soft);
     background: none;
     cursor: default;
   }
 
-  .steps [aria-current] {
+  .intro ol [aria-current] {
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--ink);
-  }
-
-  .panel .now {
-    display: none;
-  }
-
-  .steps .digit {
-    color: var(--ink-soft);
-    font-family: var(--font-family-mono);
-  }
-
-  .steps .answer {
-    grid-column: 2;
-    color: var(--ink-soft);
-    font: 0.9375rem/1.4 var(--font-family-mono);
-  }
-
-  .sheet {
-    grid-area: 1 / 2 / -1 / -1;
-    background: radial-gradient(circle, var(--solid) 1px, transparent 1.5px) 0 0 / 1rem 1rem;
-  }
-
-  .folder .ask {
-    grid-area: ask;
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 3.5rem;
-    padding: 0.5rem 1.5rem;
-    background: var(--paper);
-    border-bottom: 1.5px solid var(--ink);
-  }
-
-  .ask span {
-    margin-right: 0.25rem;
-    color: var(--ink-soft);
-  }
-
-  .ask p {
     font-weight: 500;
   }
 
-  .ask .action {
-    margin-left: auto;
+  .why {
+    grid-area: why;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-top: var(--edge);
   }
 
-  /* The folder */
-  .folder .tree {
-    grid-area: tree;
-    align-self: start;
-    padding: 1.5rem 0 0.5rem 1.5rem;
-  }
-
-  .folder .row {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 1.75rem;
-    gap: 0 0.75rem;
-    align-items: center;
-    width: 100%;
-    min-height: 2.375rem;
-    padding: 0.25rem 0.375rem 0.25rem 0.5rem;
-    color: var(--ink-soft);
-    background: none;
-    border: 0;
-    border-radius: 0.25rem;
-    font: inherit;
-    text-align: left;
-  }
-
-  .folder .root {
-    padding: 0 0 0.375rem 0.5rem;
-  }
-
-  .name {
-    overflow-wrap: anywhere;
-    font: 400 1rem/1.4 var(--font-family-mono);
-  }
-
-  .about {
-    font-size: 0.9375rem;
-  }
-
-  .row:global([data-order]:not([data-order=''])) .name {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .number {
-    grid-column: 3;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    justify-self: center;
-    font: 500 0.875rem/1 var(--font-family-mono);
-  }
-
-  .row:global([data-order]:not([data-order=''])) .number {
-    color: var(--paper);
-    background: var(--accent);
-  }
-
-  .extra {
-    grid-column: 1 / 3;
-    padding-left: 1.25rem;
-    color: var(--ink);
-    font-size: 0.9375rem;
-  }
-
-  .folder .empty {
-    padding: 0.25rem 0.5rem;
-    color: var(--ink-soft);
-  }
-
-  /* What you can add */
-  .choices {
-    grid-area: choices;
-    position: relative;
-    align-self: start;
-    padding: 1rem 0 1.5rem 1.5rem;
-  }
-
-  .folder h2,
-  .folder h3 {
-    margin: 0;
+  .folder h2 {
     font-size: 1.25rem;
     font-weight: 500;
     line-height: 1.3;
     text-wrap: balance;
   }
 
-  .folder h2:focus {
+  .why h2 {
+    margin-top: 0.625rem;
+  }
+
+  .why h2:focus {
     outline: none;
   }
 
-  .choices ul {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
+  .why div p,
+  .why [data-end] {
+    margin-top: 0.5rem;
   }
 
-  .choice {
-    display: grid;
-    width: 100%;
-    padding: 0.5rem 0.875rem;
-    color: var(--ink);
-    background: var(--paper);
-    border: 1px solid var(--hatch);
-    border-radius: 0.5rem;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .choice span + span {
-    color: var(--ink-soft);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-
-  .choice:hover {
-    background: var(--solid);
-    border-color: var(--ink);
-  }
-
-  .choice[aria-pressed='true'] {
-    background: var(--surface);
-    border-color: var(--ink);
-    box-shadow: inset 0 0 0 1px var(--ink);
-  }
-
-  /* What comes out, and why */
-  .outcome,
-  .why {
-    position: relative;
-    align-self: start;
-    margin: 1.5rem 1.5rem 0 3rem;
-  }
-
-  .outcome {
-    grid-area: outcome;
-    padding: 1.25rem 1.5rem;
-    background: var(--surface);
-    border: 1px solid var(--ink);
-  }
-
-  .outcome h2 {
-    margin-bottom: 0.75rem;
-  }
-
-  .folder .says {
-    margin-top: 0.875rem;
-    text-wrap: pretty;
-  }
-
-  .says span,
-  .soft {
-    color: var(--ink-soft);
-  }
-
-  .why {
-    grid-area: why;
-    margin-block: 1.25rem 1.5rem;
-    padding: 0.25rem 1.5rem;
-    background: var(--paper);
-  }
-
-  .folder .why p {
-    max-width: 38rem;
-    margin-top: 0.375rem;
-    text-wrap: pretty;
-  }
-
-  .inside {
-    clear: both;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    margin: 0.875rem 0 0;
-  }
-
-  .inside figure {
-    flex: 1 1 13rem;
-    min-width: 0;
-    margin: 0;
-  }
-
-  .inside pre {
-    margin: 0;
-    padding: 0.625rem 0.75rem;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--hatch);
-    font: 0.875rem/1.5 var(--font-family-mono);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .inside figcaption {
-    margin-top: 0.375rem;
-    color: var(--ink-soft);
-    font-size: 0.875rem;
-  }
-
-  .action {
+  .next {
     min-height: 2.5rem;
-    padding: 0.375rem 0.875rem;
-    color: var(--ink);
-    background: none;
-    border: 1px solid var(--hatch);
-    border-radius: 0.5rem;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .action:hover {
-    background: var(--solid);
-    border-color: var(--ink);
-  }
-
-  /* Beside the lesson, so it's on screen however long the file is. */
-  .action.main {
-    float: right;
-    margin: 0 0 0.5rem 1rem;
+    margin-top: 1rem;
+    padding: 0.375rem 1rem;
     color: var(--paper);
     background: var(--ink);
-    border-color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 0.5rem;
+    font: inherit;
     font-weight: 500;
+    cursor: pointer;
   }
 
-  .action.main:hover {
+  .next:hover {
     background: var(--ink-soft);
   }
 
-  /* The line */
+  /* The window: files, the open file, and the AI */
+  .files,
+  .text,
+  .chat {
+    min-width: 0;
+    border-left: var(--edge);
+  }
+
+  .files {
+    grid-area: files;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .text {
+    grid-area: text;
+  }
+
+  .chat {
+    grid-area: chat;
+  }
+
+  .folder .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    padding: 0.25rem 1rem;
+    border-bottom: 1px solid var(--hatch);
+    overflow-wrap: anywhere;
+  }
+
+  .small,
+  .folder :global(.here) {
+    min-height: 1.75rem;
+    padding: 0.125rem 0.625rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--hatch);
+    border-radius: 0.375rem;
+    font: 0.9375rem/1.4 var(--font-family-sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .folder :global(.here) {
+    border-color: var(--ink);
+  }
+
+  .small:hover,
+  .folder :global(.here:hover) {
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .tree {
+    position: relative;
+    flex: 1;
+    padding: 0.625rem;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 1.75rem;
+    gap: 0.25rem;
+    align-items: center;
+    min-height: 2.25rem;
+    padding-left: 0.375rem;
+  }
+
+  .tree:global([data-can]) {
+    outline: 1px dashed var(--hatch);
+    outline-offset: -4px;
+  }
+
+  .tree:global([data-over]) {
+    background: var(--solid);
+    outline: 1.5px solid var(--ink);
+  }
+
+  .folder .empty {
+    padding: 0.25rem 0.375rem;
+    color: var(--ink-soft);
+  }
+
   .lines {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    overflow: visible;
     pointer-events: none;
   }
 
@@ -488,34 +354,191 @@ const views = STEPS.flatMap((step, at) => [{ key: `${at}-start`, result: step.st
     stroke-width: 2;
   }
 
-  .lines [data-guess] {
-    stroke: var(--ink-soft);
-    stroke-width: 1.5;
-    stroke-dasharray: 5 5;
+  .tray {
+    padding: 0.875rem 1rem 1rem;
+    border-top: 1px solid var(--hatch);
+  }
+
+  .tray ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .piece {
+    display: grid;
+    width: 100%;
+    padding: 0.4375rem 0.75rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 0.5rem;
+    font: inherit;
+    text-align: left;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .piece .words {
+    font-family: inherit;
+  }
+
+  .piece span + span {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .piece:hover {
+    background: var(--solid);
+  }
+
+  .piece[aria-pressed='true'] {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  /* Already in the folder. It can still be picked up again. */
+  .piece:global([data-placed]) {
+    border: 1px dashed var(--hatch);
+  }
+
+  .folder .hint,
+  .folder .note {
+    margin-top: 0.625rem;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  /* Dragging is for a mouse or a pen. */
+  .folder .touch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .folder .mouse {
+      display: none;
+    }
+
+    .folder .touch {
+      display: block;
+    }
+  }
+
+  .ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    padding: 0.375rem 0.75rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--ink);
+    border-radius: 0.5rem;
+    font-family: var(--font-family-mono);
+    pointer-events: none;
+  }
+
+  .folder:global([data-dragging]),
+  .folder:global([data-dragging]) * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  /* An empty sheet, until a file is open. */
+  .text:has([data-picture='none']:not([hidden])) {
+    background: radial-gradient(circle, var(--solid) 1px, transparent 1.5px) 0 0 / 1rem 1rem;
+  }
+
+  .folder [data-picture='none'] {
+    margin: 0.25rem 0 0 -0.25rem;
+    padding: 0.25rem;
+    background: var(--paper);
+  }
+
+  .folder .text .title {
+    background: var(--paper);
+  }
+
+  .page {
+    padding: 0.75rem 1rem 1.25rem;
+  }
+
+  .folder .code {
+    font: 0.9375rem/1.7 var(--font-family-mono);
+    counter-reset: line;
+  }
+
+  .code :global(li) {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    min-height: 1.7em;
+    overflow-wrap: anywhere;
+    counter-increment: line;
+  }
+
+  .code :global(li::before) {
+    content: counter(line);
+    color: var(--ink-soft);
+  }
+
+  .code :global(li[data-added]) {
+    background: var(--solid);
+  }
+
+  .code :global(li[data-added]::before) {
+    color: var(--ink);
+  }
+
+  .logo {
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  .sample {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.625rem 1rem;
+    color: #fff;
+    background: #a63d24;
+    border-radius: 0.5rem;
+    font-weight: 500;
+  }
+
+  .inner {
+    padding: 1rem;
+  }
+
+  .who {
+    margin-right: 0.375rem;
+    color: var(--ink-soft);
+  }
+
+  .folder .says {
+    margin-block: 0.75rem 1rem;
   }
 
   .bar {
     grid-area: bar;
-    position: relative;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.25rem 1.5rem;
-    padding: 0.75rem 1.5rem;
+    padding: 0.625rem 1.5rem;
     color: var(--ink-soft);
-    background: var(--paper);
-    border-top: 1.5px solid var(--ink);
+    border-top: var(--edge);
     font-size: 0.9375rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .folder:global([data-ready]) [data-path] {
       stroke-dasharray: 1;
-      animation: follow 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation: follow 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
 
     /* What you add settles into place. Its number stays still, because the line is measured from it. */
-    .folder:global([data-ready]) .row > :is(.name, .about, .extra) {
+    .folder:global([data-ready]) .tree :global(.open) {
       animation: settle 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
 
@@ -528,135 +551,109 @@ const views = STEPS.flatMap((step, at) => [{ key: `${at}-start`, result: step.st
     }
   }
 
-  @media (max-width: 86rem) {
+  /* No room for four columns: the open file goes under the other two. */
+  @media (max-width: 78rem) {
     .folder {
-      grid-template-columns: 15rem minmax(0, 22rem) minmax(0, 1fr);
+      grid-template: 'intro files chat' auto 'why files chat' auto 'why text text' 1fr 'bar bar bar' auto / 15.5rem minmax(0, 1fr) minmax(0, 1fr);
     }
 
-    .panel header {
+    .intro,
+    .why {
       padding: 1.25rem;
     }
 
-    .folder .steps {
-      padding: 1.25rem 0.75rem;
-    }
-
-    .outcome,
-    .why {
-      margin-inline: 2.25rem 1.25rem;
-    }
-
-    .outcome {
-      padding-inline: 1.25rem;
-    }
-
-    .why {
-      padding-inline: 0;
+    .text {
+      border-top: var(--edge);
     }
   }
 
-  /* One column: what happened, what to add, why, and the folder so far. */
-  @media (max-width: 72rem) {
+  @media (max-width: 60rem) {
     .folder {
-      grid-template: 'panel ask' auto 'panel outcome' auto 'panel choices' auto 'panel why' auto 'panel tree' 1fr 'panel bar' auto / 15rem minmax(0, 1fr);
-    }
-
-    .outcome,
-    .why {
-      margin: 1.25rem 1.25rem 0;
-    }
-
-    .choices {
-      padding: 1.25rem 1.25rem 0;
-    }
-
-    .folder .tree {
-      margin-top: 1.25rem;
-      padding: 1.25rem;
-      border-top: 1px solid var(--hatch);
-    }
-  }
-
-  @media (max-width: 48rem) {
-    .folder {
-      grid-template: 'panel' auto 'ask' auto 'outcome' auto 'choices' auto 'why' auto 'tree' auto 'bar' auto / minmax(0, 1fr);
+      grid-template: 'intro intro' auto 'files chat' auto 'files why' 1fr 'text text' auto 'bar bar' auto / minmax(0, 1fr) minmax(0, 1fr);
       min-height: 0;
+    }
+
+    .files,
+    .text {
+      border-left: 0;
+    }
+
+    .files,
+    .chat {
+      border-top: var(--edge);
+    }
+
+    .why {
+      border-left: var(--edge);
+    }
+  }
+
+  /* One column: the AI, the files and the pieces, why, then the open file. */
+  @media (max-width: 40rem) {
+    .folder {
+      grid-template: 'intro' auto 'chat' auto 'files' auto 'why' auto 'text' auto 'bar' auto / minmax(0, 1fr);
       border-inline: 0;
     }
 
-    .panel {
-      border-right: 0;
-      border-bottom: 1.5px solid var(--ink);
+    .intro {
+      padding: 1.25rem 0 0.75rem;
     }
 
-    .panel header {
-      padding: 1.25rem 0;
+    .intro ol {
+      margin-top: 0.75rem;
     }
 
-    /* The six steps in one row, and the current one written out under it. */
-    .folder .steps {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 0.25rem;
-      padding: 0.625rem 0 0.375rem;
+    .chat,
+    .why {
+      border-left: 0;
     }
 
-    .panel .now {
-      display: block;
-      padding-bottom: 0.625rem;
+    .why,
+    .bar {
+      padding-inline: 0;
     }
 
-    .steps button {
-      grid-template-columns: auto;
-      place-content: center;
-      min-height: 2.5rem;
-      padding: 0.25rem;
-    }
-
-    .steps .answer,
-    .steps .asks {
+    /* Short, so the AI's answer and the folder are on screen together. */
+    .chat .title,
+    .tray h2 {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
-      white-space: nowrap;
     }
 
-    .sheet {
-      grid-area: 2 / 1 / -1 / -1;
-    }
-
-    .folder .ask,
-    .bar {
+    .folder .title,
+    .page {
       padding-inline: 0;
     }
 
-    /* With large text, the button drops under the request. */
-    .folder .ask {
-      gap: 0 0.75rem;
+    .inner {
+      padding: 0.75rem 0;
     }
 
-    .ask span {
-      flex-basis: 100%;
+    .folder .says {
+      margin-block: 0.25rem 0.75rem;
     }
 
-    .ask p {
-      flex: 1 1 9rem;
-      min-width: min-content;
+    .tree {
+      padding: 0.375rem;
     }
 
-    .outcome,
-    .why {
-      margin-inline: 0;
+    .tree:global([data-can]) {
+      outline-offset: -1px;
     }
 
-    .outcome {
-      padding: 1rem;
+    .tray {
+      padding: 0.75rem 0;
     }
 
-    .choices,
-    .folder .tree {
-      padding-inline: 0;
+    .tray ul {
+      margin-top: 0;
+    }
+
+    .folder .hint {
+      margin-top: 0.5rem;
     }
   }
 </style>

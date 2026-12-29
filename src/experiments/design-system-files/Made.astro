@@ -1,8 +1,8 @@
 ---
 // What the AI made, beside the button it should look like.
-import type { Result } from './steps.ts';
-type Props = { result: Result };
-const { made } = Astro.props.result;
+import type { Made } from './steps.ts';
+type Props = { made: Made };
+const { made } = Astro.props;
 ---
 
 <ul class='samples' role='list'>
@@ -20,10 +20,10 @@ const { made } = Astro.props.result;
   /* Someone else's page, so it keeps its own colours in both themes. */
   .samples {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
     gap: 1rem;
     margin: 0;
-    padding: 1.25rem;
+    padding: 1rem;
     color: #5b4f47;
     background: #faf5ee;
     list-style: none;
@@ -39,9 +39,9 @@ const { made } = Astro.props.result;
   .button {
     display: grid;
     place-items: center;
-    min-width: min(8rem, 100%);
+    min-width: min(7rem, 100%);
     min-height: 2.75rem;
-    padding-inline: 0.875rem;
+    padding-inline: 0.75rem;
   }
 
   .red {
