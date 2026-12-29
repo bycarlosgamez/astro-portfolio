@@ -61,4 +61,6 @@ Brings back the reading order and "take it away" from `41ddd05`.
 
 ## Task 5: around it
 
-- [ ] Drawing and text on Home and Experiments, all page checks, Lighthouse, final review
+- [x] Drawing and text on Home and Experiments, above the spacing checker, which stays
+- [x] All page checks and Lighthouse (light theme, local preview)
+- [ ] Final look, then publish only after a clear yes

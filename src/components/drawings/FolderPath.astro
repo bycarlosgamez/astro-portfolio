@@ -1,0 +1,76 @@
+---
+// "Build a folder an AI can follow", at its third step: the files the AI opens, in order, and what it makes.
+const ROW = 45;
+const HEIGHT = 34;
+const LANE = 290;
+const files = [
+  { name: 'AGENTS.md', row: 0, x: 1, order: 1 },
+  { name: 'DESIGN.md', row: 1, x: 1, order: 2 },
+  { name: 'button.md', row: 3, x: 41, order: 3 },
+  { name: 'card.md', row: 4, x: 41, order: 0 },
+].map((file) => ({ ...file, y: 22 + file.row * ROW }));
+const opened = files.filter(({ order }) => order);
+const last = opened.at(-1)!.y;
+const folder = 22 + 2 * ROW;
+---
+
+<svg
+  class='plan'
+  viewBox='0 0 600 226'
+  role='img'
+  aria-label='A folder with four files. A line goes through the three the AI opens, AGENTS.md, DESIGN.md and button.md, and ends at the button it makes: Book a class.'
+>
+  <path class='helper' d={`M20 ${folder + 16}V${files.at(-1)!.y}h21M20 ${last}h21`}></path>
+  {opened.map(({ x, y }) => <path class='helper' d={`M${x + 150} ${y}H${LANE - 13}`} />)}
+  {files.map(({ name, x, y, order }) => (
+    <g>
+      <rect class='outline' x={x} y={y - HEIGHT / 2} width='150' height={HEIGHT} fill={order ? 'var(--solid)' : 'none'} />
+      <text class='name' x={x + 12} y={y + 6}>{name}</text>
+    </g>
+  ))}
+  <text class='name' x='1' y={folder + 6}>components</text>
+  <path class='measure' fill='none' d={`M${LANE} ${opened[0]!.y}V${last}H400`}></path>
+  {opened.map(({ y, order }) => (
+    <g>
+      <rect class='stop' x={LANE - 13} y={y - 13} width='26' height='26' />
+      <text class='size' x={LANE} y={y + 6} text-anchor='middle'>{order}</text>
+    </g>
+  ))}
+  <rect class='outline' x='400' y={last - 28} width='199' height='56' rx='13' fill='var(--solid)'></rect>
+  <text class='label' x='499.5' y={last + 6} text-anchor='middle'>Book a class</text>
+</svg>
+
+<style>
+  .name {
+    fill: var(--ink);
+    font: 400 17px var(--font-family-mono);
+  }
+
+  .label {
+    fill: var(--ink);
+    font: 500 19px var(--font-family-sans);
+  }
+
+  .stop {
+    fill: var(--paper);
+    stroke: var(--accent);
+    stroke-width: 1.75;
+  }
+
+  .size {
+    font-size: 17px;
+  }
+
+  text::selection {
+    fill: var(--paper);
+  }
+
+  /* The drawing shrinks on phones; its words shouldn't as much. */
+  @media (max-width: 44rem) {
+    .name,
+    .label,
+    .size {
+      font-size: 22px;
+    }
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import FolderPath from './drawings/FolderPath.astro';
 import SearchBoxes from './drawings/SearchBoxes.astro';
 import SpacingCard from './drawings/SpacingCard.astro';
 
@@ -6,7 +7,7 @@ type Props = { href: string; title: string; text: string; slug: string; /** Says
 const { href, title, text, slug, kind } = Astro.props;
 
 // Each piece gets a drawing that explains it. Without one, the slot is used (a picture).
-const Drawing = { 'design-system': SearchBoxes, spacing: SpacingCard }[slug];
+const Drawing = { 'design-system': SearchBoxes, 'design-system-files': FolderPath, spacing: SpacingCard }[slug];
 ---
 
 <li>

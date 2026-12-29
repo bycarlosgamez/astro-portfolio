@@ -108,7 +108,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     assert.notEqual(dark.page, light.page);
     await go('/');
     assert.deepEqual(await state(), dark);
-    for (const page of [...PAGES, '/experiments/spacing']) {
+    for (const page of [...PAGES, '/experiments/spacing', '/experiments/design-system-files']) {
       await go(page);
       assert.equal(await evaluate('getComputedStyle(document.body).backgroundColor'), dark.page, page);
       await evaluate(`localStorage.setItem('theme', 'light')`);
@@ -144,7 +144,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
 
   await check('text and controls are readable in both themes', async () => {
     for (const theme of ['light', 'dark']) {
-      for (const page of [...PAGES, '/experiments/spacing']) {
+      for (const page of [...PAGES, '/experiments/spacing', '/experiments/design-system-files']) {
       await inPage((t) => localStorage.setItem('theme', t), theme);
       await go(page);
       const weak = await inPage(() => {
@@ -185,7 +185,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
   });
 
   await check('the menu says where you are', async () => {
-    for (const [page, label] of [['/', null], ['/projects', 'Projects'], ['/projects/design-system', 'Projects'], ['/experiments', 'Experiments'], ['/experiments/spacing', 'Experiments'], ['/about', 'About']]) {
+    for (const [page, label] of [['/', null], ['/projects', 'Projects'], ['/projects/design-system', 'Projects'], ['/experiments', 'Experiments'], ['/experiments/spacing', 'Experiments'], ['/experiments/design-system-files', 'Experiments'], ['/about', 'About']]) {
       await go(page);
       const current = await inPage(() => document.querySelector('nav [aria-current="page"]')?.textContent.replace(/^\d+/, '').trim() ?? null);
       assert.equal(current, label, page);
@@ -208,10 +208,10 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
   });
 
   await check('lists lead to the work', async () => {
-    for (const [page, path] of [['/projects', '/projects/design-system'], ['/experiments', '/experiments/spacing']]) {
+    for (const [page, paths] of [['/projects', ['/projects/design-system']], ['/experiments', ['/experiments/design-system-files', '/experiments/spacing']], ['/', ['/projects/design-system', '/experiments/design-system-files', '/experiments/spacing']]]) {
       await go(page);
       const links = await inPage(() => [...document.querySelectorAll('main h2 a')].map((a) => a.pathname));
-      assert.deepEqual(links, [path]);
+      assert.deepEqual(links, paths);
       assert.equal(await evaluate(`document.querySelectorAll('main h1').length`), 1);
     }
     const old = await evaluate(`fetch('/experiments/all').then((r) => r.text())`);
