@@ -34,13 +34,14 @@ Produces: `FILES`, `REQUESTS`, `readFiles(request, away): FileId[]`, `resultKey(
 
 ## Task 2: "Change a colour" and "Review a page"
 Same data shape, with their results and seven missing versions.
-- [ ] The Task 1 data test covers them; browser test switches requests with a file away
+- [x] The Task 1 data test covers them; browser test switches requests with a file away
 
 ## Task 3: what's inside, and the download
 `starter/` holds the seven real files; `zip.ts` exports `zip(files: { path: string; text: string }[]): Uint8Array`.
 - [ ] Every link inside the files leads to a file
 - [ ] The zip opens with `unzip -t`, for both tools
-- [ ] Codex's skills folder confirmed in its own docs; `DESIGN.md` passes its own linter
+- [x] Codex's skills folder confirmed in its own docs
+- [ ] `DESIGN.md` passes its own linter
 
 ## Task 4: around it
 - [ ] Drawing and text on Home and Experiments, all page checks, Lighthouse, final review

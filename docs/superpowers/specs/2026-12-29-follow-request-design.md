@@ -44,7 +44,7 @@ As small as it can be and still show every kind of file:
     │  ├ button.md               How to use one component
     │  ├ card.md
     │  └ field.md
-    └ skills/
+    └ .claude/skills/
        ├ add-component/SKILL.md  How to do one job
        └ review-page/SKILL.md
 
@@ -53,7 +53,7 @@ As small as it can be and still show every kind of file:
 | `AGENTS.md` | Tells the AI what this is and where to look. | A contents page | At the start |
 | `DESIGN.md` | Holds the colours, type and spacing, with the reasons. | A brand guide | When something points to it |
 | `components/button.md` | Says when to use a button, its variants and its states. | One page of the guide | When the work needs a button |
-| `SKILL.md` | Gives the steps for one job. | A recipe | Its short description at the start, the rest when the job fits |
+| `SKILL.md` | Gives the steps for one job. | A recipe | Its name is known at the start, the file is opened when the job fits |
 
 **No separate tokens file.** The `DESIGN.md` format holds the values itself, so a second file would be a copy that drifts. One line on the page covers teams that already have one: "Already have a tokens file? Point to it. Don't copy it."
 
@@ -66,7 +66,7 @@ As small as it can be and still show every kind of file:
     3 steps     |  ├ DESIGN.md ────────2─┤       spacing, with the reasons.
                 |  ├ components/         │       Like a brand guide.
                 |  │  └ button.md ─────3─┘       [What's inside]  [Take it away]
-                |  └ skills/
+                |  └ .claude/skills/
                 |                                RESULT  ( Book a place )
                 |---------------------------------------------------------------
                 | 3 of 7 files read                             [Get this folder]
@@ -85,6 +85,8 @@ As small as it can be and still show every kind of file:
 | Make a button | `AGENTS.md`, `DESIGN.md`, `button.md` | The right button | Without `DESIGN.md`, it's a button in someone else's style |
 | Change a colour | `AGENTS.md`, `DESIGN.md` | Every sample part changes together | Without `AGENTS.md`, nothing says where the colour lives, so only one part changes |
 | Review a page | `AGENTS.md`, `review-page/SKILL.md`, `DESIGN.md`, `button.md`, `field.md` | A page with three notes on it | Without the skill, the notes are vague |
+
+Without `AGENTS.md`, the review still works: AI tools find skills by themselves, and the skill points to the files it needs. The page says so.
 
 Results are drawn, not described, because designers see a wrong button faster than they read about one. Every file on a request's path gets its own missing version: ten in all.
 
@@ -105,11 +107,12 @@ A line on the page: "This is a prepared example. A real AI may read more, or in 
 |---|---|
 | `AGENTS.md` is a "README for agents", and the nearest one wins | agents.md |
 | Claude Code reads `AGENTS.md` when there is no `CLAUDE.md` or `CLAUDE.local.md` in that folder or above it. It needs version 2.1.277 or later, and some sessions can't | code.claude.com/docs/en/memory |
-| A skill's description is known from the start, its full text loads when used | code.claude.com/docs/en/skills, agentskills.io/specification |
+| A skill's name is known from the start, its full text loads when used. Claude Code also knows its description; Codex leaves that out by default since 0.176.0 | code.claude.com/docs/en/skills, learn.chatgpt.com/docs/build-skills |
+| Claude Code looks for a project's skills in `.claude/skills/`, Codex in `.agents/skills/`. Neither lists a plain `skills/` folder, so the page draws `.claude/skills/` | code.claude.com/docs/en/skills, learn.chatgpt.com/docs/build-skills |
 | A skill is a folder with a `SKILL.md`, which needs a name and a description | agentskills.io/specification |
 | `DESIGN.md` holds values and the reasons for them. The format is marked "alpha" | github.com/google-labs-code/design.md |
 
-**Still to check before writing the page's text:** where Codex looks for skills (so far only from the icm-architect readme), and the section order `DESIGN.md` asks for against our starter file. The page carries the date these were checked.
+**Still to check before writing the page's text:** the section order `DESIGN.md` asks for against our starter file. The page carries the date these were checked.
 
 The idea that folders show an AI where to look comes from the Interpretable Context Methodology. The page credits and links to icm-architect (MIT) and its paper. No text or files are copied from it.
 

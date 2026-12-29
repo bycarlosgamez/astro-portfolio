@@ -1,16 +1,9 @@
 ---
+import Outcome from '../design-system-files/Outcome.astro';
 import { FILES, FOLDERS, REQUESTS } from '../design-system-files/files.ts';
 const request = REQUESTS[0]!;
 const orderOf = (id: string) => request.path.findIndex(({ file }) => file === id) + 1;
 const top = FILES.filter(({ folder }) => !folder);
-const STATES = ['Normal', 'Hover', 'Focus', 'Disabled'];
-/** What each version of the button got right. */
-const versions = [
-  { key: 'all', style: 'ours', known: true },
-  { key: 'agents', style: 'theirs', known: false },
-  { key: 'design', style: 'theirs', known: true },
-  { key: 'button', style: 'ours', known: false },
-] as const;
 const first = FILES[0]!;
 ---
 
@@ -23,12 +16,16 @@ const first = FILES[0]!;
     <ol class='steps' role='list'>
       <li>Follow the line to see which files it opens.</li>
       <li>Pick a file to see what it’s for.</li>
-      <li>Take it away to see what goes wrong.</li>
+      <li>Take it away to see what changes.</li>
     </ol>
   </div>
   <div class='sheet' aria-hidden='true'></div>
 
-  <p class='ask'><span>You ask</span> <strong>“{request.name} for booking a class.”</strong></p>
+  <div class='ask' role='group' aria-labelledby='ask-label'>
+    <span id='ask-label'>You ask</span>
+    {REQUESTS.map(({ id, name }, i) => <button type='button' class='action' data-ask={id} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
+    <p data-typed>“{request.says}”</p>
+  </div>
 
   <ul class='tree' role='list' aria-label='Files in my-design-system' data-tree>
     <li class='root'><span class='name'>my-design-system/</span></li>
@@ -73,21 +70,7 @@ const first = FILES[0]!;
 
   <section class='outcome' data-outcome aria-labelledby='outcome-title'>
     <h2 id='outcome-title'>What you get</h2>
-    {versions.map(({ key, style, known }) => (
-      <div data-result={key} hidden={key !== 'all'}>
-        <ul class={`samples ${style}`} role='list'>
-          {STATES.map((state, i) => (
-            <li>
-              {known || i === 0
-                ? <span class={`button ${state.toLowerCase()}`}>{known ? 'Book a class' : 'Submit'}</span>
-                : <span class='button none'></span>}
-              <span class='state'>{known || i === 0 ? state : `No ${state.toLowerCase()}`}</span>
-            </li>
-          ))}
-        </ul>
-        <p>{request.results[key]}</p>
-      </div>
-    ))}
+    {REQUESTS.map((one) => Object.keys(one.results).map((key) => <Outcome request={one} of={key} hidden={one !== request || key !== 'all'} />))}
   </section>
 
   <svg class='lines' aria-hidden='true'>
@@ -188,18 +171,30 @@ const first = FILES[0]!;
   .files .ask {
     grid-area: ask;
     position: relative;
-    padding: 0.875rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.5rem;
     background: var(--paper);
     border-bottom: 1.5px solid var(--ink);
   }
 
   .ask span {
-    margin-right: 0.5rem;
+    margin-right: 0.25rem;
     color: var(--ink-soft);
   }
 
-  .ask strong {
-    font-weight: 500;
+  .ask p {
+    margin-left: auto;
+    color: var(--ink-soft);
+  }
+
+  .ask [aria-pressed='true'],
+  .ask [aria-pressed='true']:hover {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
   }
 
   /* The folder */
@@ -370,64 +365,6 @@ const first = FILES[0]!;
     border-color: var(--ink);
   }
 
-  /* The sample: someone else's page, so it keeps its own colours in both themes. */
-  .files .samples {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 0.875rem;
-    padding: 1.25rem;
-    color: #5b4f47;
-    background: #faf5ee;
-  }
-
-  .samples li {
-    min-width: 0;
-    display: grid;
-    gap: 0.5rem;
-    justify-items: start;
-  }
-
-  .button {
-    display: grid;
-    place-items: center;
-    min-width: min(7rem, 100%);
-    min-height: 2.5rem;
-    padding-inline: 0.75rem;
-  }
-
-  .ours .button {
-    color: #fff;
-    background: #a63d24;
-    border-radius: 0.5rem;
-    font-weight: 500;
-  }
-
-  .ours .hover { background: #7d2c18; }
-  .ours .focus { outline: 2px solid #a63d24; outline-offset: 2px; }
-  .ours .disabled { color: #6b5a52; background: #eadfd6; }
-
-  .theirs .button {
-    color: #fff;
-    background: #2563eb;
-    border-radius: 2px;
-    font-family: Arial, sans-serif;
-    font-size: 0.875rem;
-  }
-
-  .theirs .hover { background: #1d4ed8; }
-  .theirs .focus { outline: 2px solid #2563eb; outline-offset: 2px; }
-  .theirs .disabled { color: #475569; background: #dbe3f1; }
-
-  .samples .none {
-    background: none;
-    border: 1px dashed #8a7c72;
-  }
-
-  .state {
-    font-size: 0.875rem;
-  }
-
   /* The line */
   .lines {
     position: absolute;
@@ -553,9 +490,13 @@ const first = FILES[0]!;
       padding: 1rem;
     }
 
-    .files .samples {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+    .ask p {
+      flex-basis: 100%;
+      margin: 0;
+    }
+
+    .files .ask .action {
+      padding-inline: 0.625rem;
     }
 
     .about {
@@ -584,10 +525,6 @@ const first = FILES[0]!;
       min-width: 0;
     }
 
-    .files .samples {
-      gap: 1rem;
-      padding: 1rem;
-    }
   }
 </style>
 

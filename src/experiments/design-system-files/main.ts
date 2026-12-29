@@ -1,5 +1,5 @@
 import { FILES, pathOf, REQUESTS, type FileId } from './files.ts';
-import { readFiles, resultKey } from './state.ts';
+import { foundThrough, readFiles, resultKey } from './state.ts';
 
 type Point = [number, number];
 const half = (n: number) => Math.round(n * 2) / 2;
@@ -18,7 +18,7 @@ export function mountFiles(root: HTMLElement) {
   const toggle = find<HTMLButtonElement>('[data-toggle]');
   const status = find('[data-status]');
 
-  const request = REQUESTS[0]!;
+  let request = REQUESTS[0]!;
   let picked: FileId = 'agents';
   let away: FileId | null = null;
 
@@ -38,8 +38,9 @@ export function mountFiles(root: HTMLElement) {
 
     const points: Point[] = [];
     if (last) {
+      // From number to number, so it draws itself in the order the files are read.
       const [x, y] = [last.x + last.w / 2, last.y + last.h / 2];
-      points.push([x, top], [x, y]);
+      points.push([x, top], ...numbers.map((number): Point => [x, number.y + number.h / 2]));
       if (beside) {
         const end = Math.min(Math.max(y, result.y + INSET_PX), result.y + result.h - INSET_PX);
         points.push([gutter, y], [gutter, end], [result.x, end]);
@@ -65,14 +66,16 @@ export function mountFiles(root: HTMLElement) {
 
     const file = fileOf(picked);
     const step = request.path.find((one) => one.file === picked);
-    const leadsTo = (id: FileId) => request.path.find((one) => fileOf(one.file).pointsTo.includes(id))!.file;
+    const through = foundThrough(request, picked);
     const says: Record<string, string> = {
       name: pathOf(file),
       job: file.job,
       like: `Like ${file.like}.`,
       when: file.when,
       takes: step?.takes ?? 'Not needed for this request. Leaving it closed keeps the AI on the subject.',
-      from: picked === 'agents' ? 'Your AI tool, by itself' : pathOf(fileOf(leadsTo(picked))),
+      from: through ? pathOf(fileOf(through))
+        : file.folder ? 'Your AI tool, by itself. Claude Code looks in .claude/skills, and Codex in .agents/skills.'
+        : 'Your AI tool, by itself',
       to: picked === 'agents' ? 'Every other file' : file.pointsTo.length ? file.pointsTo.map((id) => pathOf(fileOf(id))).join(', ') : 'Nothing. It’s where the answers are.',
     };
     for (const [key, text] of Object.entries(says)) find(`[data-says='${key}']`).textContent = text;
@@ -80,7 +83,13 @@ export function mountFiles(root: HTMLElement) {
     toggle.textContent = picked === away ? 'Put it back' : 'Take it away';
 
     const key = resultKey(request, away);
-    for (const result of root.querySelectorAll<HTMLElement>('[data-result]')) result.hidden = result.dataset.result !== key;
+    for (const result of root.querySelectorAll<HTMLElement>('[data-result]')) {
+      result.hidden = result.dataset.for !== request.id || result.dataset.result !== key;
+    }
+    for (const button of root.querySelectorAll<HTMLElement>('[data-ask]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.ask === request.id));
+    }
+    find('[data-typed]').textContent = `“${request.says}”`;
     find('[data-count]').textContent = `${order.length} of ${FILES.length} files read`;
     draw();
   };
@@ -96,6 +105,24 @@ export function mountFiles(root: HTMLElement) {
     render();
     status.textContent = `${pathOf(fileOf(picked))} is ${away ? 'away' : 'back'}. ${request.results[resultKey(request, away)]}`;
   });
+
+  for (const button of root.querySelectorAll<HTMLElement>('[data-ask]')) {
+    button.addEventListener('click', () => {
+      request = REQUESTS.find(({ id }) => id === button.dataset.ask)!;
+      picked = 'agents';
+      away = null;
+      render();
+      follow();
+      status.textContent = `${request.name}. ${find('[data-count]').textContent}. ${request.results.all}`;
+    });
+  }
+  /** Draws the line again from the start. */
+  const follow = () => {
+    for (const animation of path.getAnimations()) {
+      animation.cancel();
+      animation.play();
+    }
+  };
 
   const observer = new ResizeObserver(draw);
   for (const element of [root, find('[data-tree]'), find('[data-outcome]')]) observer.observe(element);

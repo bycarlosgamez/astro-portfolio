@@ -3,7 +3,7 @@ export type FileId = 'agents' | 'design' | 'button' | 'card' | 'field' | 'add' |
 export type DesignFile = {
   id: FileId;
   /** The folder it's in, or null at the top. */
-  folder: 'components' | 'skills' | null;
+  folder: 'components' | '.claude/skills' | null;
   name: string;
   /** Beside the name, for the files at the top. */
   about?: string;
@@ -13,15 +13,17 @@ export type DesignFile = {
   /** When an AI opens it. */
   when: string;
   pointsTo: FileId[];
+  /** AI tools look for these without being told. */
+  byItself?: true;
 };
 
 export const FOLDERS = [
   { id: 'components', about: 'How to use each part' },
-  { id: 'skills', about: 'How to do one job' },
+  { id: '.claude/skills', about: 'How to do one job' },
 ] as const;
 
 const PART = 'Says when to use it, how it varies, and every state it needs.';
-const SKILL_WHEN = 'It knows the short description from the start. It opens the rest when the job fits.';
+const SKILL_WHEN = 'It knows the skill’s name from the start. It opens the file when the job fits.';
 
 export const FILES: DesignFile[] = [
   {
@@ -29,6 +31,7 @@ export const FILES: DesignFile[] = [
     job: 'Tells the AI what this is and where to look.',
     like: 'the contents page of a book',
     when: 'At the start, before anything else.',
+    byItself: true,
     pointsTo: ['design', 'button', 'card', 'field', 'add', 'review'],
   },
   {
@@ -57,15 +60,15 @@ export const FILES: DesignFile[] = [
     pointsTo: ['design'],
   },
   {
-    id: 'add', folder: 'skills', name: 'add-component/SKILL.md',
+    id: 'add', folder: '.claude/skills', name: 'add-component/SKILL.md',
     job: 'Gives the steps for adding a new part to the system.',
-    like: 'a recipe', when: SKILL_WHEN,
+    like: 'a recipe', when: SKILL_WHEN, byItself: true,
     pointsTo: ['design'],
   },
   {
-    id: 'review', folder: 'skills', name: 'review-page/SKILL.md',
+    id: 'review', folder: '.claude/skills', name: 'review-page/SKILL.md',
     job: 'Gives the steps for checking a page against the system.',
-    like: 'a checklist', when: SKILL_WHEN,
+    like: 'a checklist', when: SKILL_WHEN, byItself: true,
     pointsTo: ['design', 'button', 'field'],
   },
 ];
@@ -73,8 +76,10 @@ export const FILES: DesignFile[] = [
 export const pathOf = ({ folder, name }: DesignFile) => (folder ? `${folder}/${name}` : name);
 
 export type Request = {
-  id: string;
+  id: 'button' | 'colour' | 'review';
   name: string;
+  /** The request as someone would type it. */
+  says: string;
   /** `takes` is what the AI gets from the file for this request. */
   path: { file: FileId; takes: string }[];
   /** What comes out with every file, and with one of them away. */
@@ -85,6 +90,7 @@ export const REQUESTS: Request[] = [
   {
     id: 'button',
     name: 'Make a button',
+    says: 'Make a button for booking a class.',
     path: [
       { file: 'agents', takes: 'Where the design rules and the button’s page are.' },
       { file: 'design', takes: 'The colour, the typeface, the corners and the spacing.' },
@@ -95,6 +101,40 @@ export const REQUESTS: Request[] = [
       agents: 'It doesn’t know your files are there, so it may guess all of it.',
       design: 'It knows how a button works, but not how yours looks. So it picks its own style.',
       button: 'The style is yours. But the label is vague, and nobody asked for the other states.',
+    },
+  },
+  {
+    id: 'colour',
+    name: 'Change a colour',
+    says: 'Make our main colour purple.',
+    path: [
+      { file: 'agents', takes: 'Where the colours are kept.' },
+      { file: 'design', takes: 'The main colour, and everything it’s used for.' },
+    ],
+    results: {
+      all: 'One value changes in DESIGN.md, and everything built from it follows.',
+      agents: 'It doesn’t know where your colours are kept, so it may change only the first part it finds.',
+      design: 'There’s no one place for the colour, so it may pick a new purple for each part.',
+    },
+  },
+  {
+    id: 'review',
+    name: 'Review a page',
+    says: 'Review our booking page.',
+    path: [
+      { file: 'agents', takes: 'That your pages have rules, and that there’s a skill for checking them.' },
+      { file: 'review', takes: 'What to check, in which order, and how to write the notes.' },
+      { file: 'design', takes: 'Which colours are yours.' },
+      { file: 'button', takes: 'How the label of a button should read.' },
+      { file: 'field', takes: 'That every field needs a label you can see.' },
+    ],
+    results: {
+      all: 'Three notes you can act on, each from one of your own rules.',
+      agents: 'The same notes. AI tools look for skills by themselves, and this one points to the files it needs.',
+      review: 'Nothing says what to check or how to write it down, so the notes may be vague.',
+      design: 'It may miss the blue, because nothing says which colours are yours.',
+      button: 'It may miss the label, because nothing says how a button should read.',
+      field: 'It may miss the empty field, because nothing says a field needs a label.',
     },
   },
 ];
