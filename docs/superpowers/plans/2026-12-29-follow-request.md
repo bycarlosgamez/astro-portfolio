@@ -1,5 +1,7 @@
 # Follow one request: plan
 
+**Stopped after Task 2.** Replaced by `../specs/2026-12-29-build-the-folder-design.md`.
+
 > Built in this session, task by task (superpowers:executing-plans). Stop after Task 1 for Carlos.
 
 **Goal:** a page that shows designers which design system files an AI reads for a request, why, and what goes wrong without them.

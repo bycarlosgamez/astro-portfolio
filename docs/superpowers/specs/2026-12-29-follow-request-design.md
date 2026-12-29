@@ -1,6 +1,6 @@
 # Follow one request: design
 
-**Status:** written on 2026-12-29, waiting for Carlos to approve it. The page is called "How AI reads a design system", because that says what it is.
+**Status:** replaced by `2026-12-29-build-the-folder-design.md` on 2026-12-29, after its first two parts were built. The page is called "How AI reads a design system", because that says what it is.
 
 ## What it is
 
