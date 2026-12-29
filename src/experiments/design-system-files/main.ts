@@ -1,32 +1,52 @@
-import { QUESTIONS, STEPS, type PieceId, type PlaceId } from './steps.ts';
-import { go, isOpen, placesFor, put, START, textOf, viewOf } from './state.ts';
+import { folderToTake, zip } from './download.ts';
+import { FINISH, STEPS } from './steps.ts';
+import { END, FINISHED, go, isOpen, pieceOf, placesFor, put, replyOf, START, takeOut, textOf, treeOf, viewOf, type Node } from './state.ts';
 
 /** How far the pointer moves before a press becomes a drag. */
 const DRAG_PX = 5;
-const PLACE_NAMES: Record<PlaceId, string> = { root: 'design-system', assets: 'assets', agents: 'AGENTS.md' };
+const TOP = 'design-system';
+const placeName = (place: string) => place || TOP;
+
+/** Makes an element with attributes and what goes inside it. */
+function make<K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Record<string, string> = {}, ...inside: (Element | string)[]): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...inside);
+  return element;
+}
 
 export function mountFolder(root: HTMLElement) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const all = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
+  const seen = (selector: string) => all(selector).find((element) => element.checkVisibility());
   const tree = find('[data-tree]');
+  const list = find('[data-list]');
   const path = find<SVGPathElement>('[data-path]');
   const status = find('[data-status]');
-  const again = find('[data-again]');
+  const page = find('[data-page]');
 
   let state = START;
+  /** The open file, the piece being placed, and the folders that are closed. */
   let open: string | null = null;
-  let held: PieceId | null = null;
+  let held: string | null = null;
+  const closed = new Set<string>();
 
-  const nameOf = (id: PieceId) => STEPS[state.at]!.pieces.find((piece) => piece.id === id)!.name;
-  const rowOf = (id: PieceId) => (id === 'lines' ? 'root/agents' : `${state.picks[state.at]!.place}/${id}`);
-  const placedHere = () => state.picks[state.at];
+  const rowOf = (at: string) => all('[data-row]').find((row) => row.dataset.row === at);
+  /** The rows this step's piece added, or the file its lines went in. */
+  const placedRows = () => {
+    const pick = state.picks[state.at];
+    if (!pick) return [];
+    const piece = pieceOf(state.at, pick.piece);
+    if (piece.kind === 'lines') return [pick.place];
+    return [...new Set(piece.adds.map((one) => [pick.place, one.split('/')[0]].filter(Boolean).join('/')))];
+  };
 
-  /** The line runs down through the files, in the order they're read. */
+  /** The line runs through the files, in the order they're read. */
   const draw = () => {
     const frame = tree.getBoundingClientRect();
     const points = viewOf(state).read
-      .map((row) => find(`[data-row='${row}'] [data-number]`).getBoundingClientRect())
-      .filter(({ width }) => width > 0)
+      .map((one) => rowOf(one)?.querySelector('[data-number]')?.getBoundingClientRect())
+      .filter((box): box is DOMRect => Boolean(box?.width))
       .map(({ x, y, width, height }) => [x + width / 2 - frame.x, y + height / 2 - frame.y] as const);
     path.setAttribute('d', points.length ? `M${points[0]![0]} 0${points.map(([x, y]) => `L${x} ${y}`).join('')}` : '');
   };
@@ -38,119 +58,165 @@ export function mountFolder(root: HTMLElement) {
     }
   };
 
+  const makeRow = ({ path: at, name, folder, children }: Node): HTMLLIElement => {
+    const label = make('span', { class: 'name' }, name);
+    const button = make('button', { type: 'button', class: 'open', ...(folder ? { 'data-fold': '', 'aria-expanded': 'true' } : { 'data-open': at }) });
+    if (folder) button.append(find<HTMLTemplateElement>('[data-arrow]').content.cloneNode(true));
+    button.append(label, make('span', { class: 'sr-only', 'data-said': '' }));
+    const put = make('button', { type: 'button', class: 'here', 'data-put': at, hidden: '' }, 'Put here');
+    const row = make('li', { 'data-row': at, 'data-target': at }, make('div', { class: 'row' }, button, put, make('span', { class: 'number', 'data-number': '', 'aria-hidden': 'true' })));
+    if (folder) row.append(make('ul', { role: 'list' }, ...children.map(makeRow)));
+    return row;
+  };
+
+  let shape = '';
+  const renderTree = () => {
+    const { paths, read } = viewOf(state);
+    const next = [...paths].sort().join('\n');
+    if (next !== shape) {
+      const before = new Set(shape.split('\n').flatMap((one) => one.split('/').map((_, i, parts) => parts.slice(0, i + 1).join('/'))));
+      list.replaceChildren(...treeOf(paths).map(makeRow));
+      // Only what's new settles into place.
+      if (shape) for (const row of all('[data-row]')) row.toggleAttribute('data-new', !before.has(row.dataset.row!));
+      shape = next;
+    }
+    const places = held ? placesFor(state, held) : [];
+    for (const row of all('[data-row]')) {
+      const at = row.dataset.row!;
+      const order = read.indexOf(at) + 1;
+      row.dataset.order = order ? String(order) : '';
+      row.querySelector('[data-number]')!.textContent = order ? String(order) : '';
+      row.querySelector('[data-said]')!.textContent = order ? `, opened by the AI, ${order} of ${read.length}` : '';
+      const fold = row.querySelector<HTMLElement>(':scope > .row [data-fold]');
+      fold?.setAttribute('aria-expanded', String(!closed.has(at)));
+      if (fold) row.querySelector<HTMLElement>(':scope > ul')!.hidden = closed.has(at);
+      row.querySelector('[data-open]')?.setAttribute('aria-pressed', String(at === open));
+    }
+    for (const button of all('[data-put]')) {
+      button.hidden = !places.includes(button.dataset.put!);
+      if (held) button.setAttribute('aria-label', `Put here: ${pieceOf(state.at, held).name} in ${placeName(button.dataset.put!)}`);
+    }
+    for (const target of all('[data-target]')) target.toggleAttribute('data-can', places.includes(target.dataset.target!));
+    draw();
+  };
+
   const renderText = () => {
-    const [place, id] = open?.split('/') ?? [];
-    const names: Record<string, string> = { agents: 'AGENTS.md', design: 'DESIGN.md', logo: 'logo.svg', sample: 'button.svg', readme: 'README.md' };
     const text = open ? textOf(state, open) : null;
-    find('[data-file-name]').textContent = id ? `${place === 'root' ? '' : `${place}/`}${names[id]}` : 'No file open';
-    for (const picture of all('[data-picture]')) picture.hidden = picture.dataset.picture !== (id ?? 'none');
+    find('[data-file-name]').textContent = open ?? 'No file open';
+    const picture = !open ? 'none' : text ? '' : open.endsWith('logo.svg') ? 'logo' : 'button';
+    for (const one of all('[data-picture]')) one.hidden = one.dataset.picture !== picture;
     const lines = find('[data-lines]');
     lines.hidden = !text;
-    lines.replaceChildren(...(text ?? []).map(({ text: words, added }) => {
-      const line = document.createElement('li');
-      line.textContent = words;
-      line.toggleAttribute('data-added', Boolean(added && words));
-      return line;
-    }));
+    lines.replaceChildren(...(text ?? []).map(({ text: words, added }) => make('li', added && words ? { 'data-added': '' } : {}, words)));
     find('[data-added-note]').hidden = !text?.some(({ added }) => added);
+    page.scrollTop = 0;
+    // New lines are often at the end of the file.
+    const first = lines.querySelector<HTMLElement>('[data-added]');
+    if (first && page.scrollHeight > page.clientHeight) page.scrollTop = first.offsetTop - page.clientHeight / 3;
     for (const button of all('[data-open]')) button.setAttribute('aria-pressed', String(button.dataset.open === open));
   };
 
   const render = () => {
-    const { key, rows, read, done } = viewOf(state);
-    const pick = placedHere();
+    const { at } = state;
+    const { key, paths, done } = viewOf(state);
+    const pick = state.picks[at];
+    if (open && !paths.includes(open)) open = null;
+    // The ending starts where the AI does.
+    if (at === END && !open && paths.includes('AGENTS.md')) open = 'AGENTS.md';
+
     for (const view of all('[data-view]')) view.hidden = view.dataset.view !== key;
-    for (const row of all('[data-row]')) {
-      const id = row.dataset.row!;
-      // What's always inside a folder comes and goes with it.
-      const fixed = id === 'output/sample';
-      const at = read.indexOf(id);
-      row.hidden = !fixed && !rows.includes(id);
-      row.dataset.order = at < 0 ? '' : String(at + 1);
-      row.querySelector(':scope > .row [data-number]')!.textContent = at < 0 ? '' : String(at + 1);
-      const said = row.querySelector(':scope > .row [data-said]');
-      if (said) said.textContent = at < 0 ? ', not opened by the AI' : `, opened by the AI, ${at + 1} of ${read.length}`;
-    }
-    for (const group of all('[data-pieces]')) group.hidden = Number(group.dataset.pieces) !== state.at;
+    for (const group of all('[data-pieces]')) group.hidden = Number(group.dataset.pieces) !== at;
     for (const piece of all('[data-piece]')) {
-      const id = piece.dataset.piece as PieceId;
-      const mine = Number(piece.dataset.of) === state.at;
-      const placed = mine && pick?.piece === id;
-      piece.setAttribute('aria-pressed', String(mine && held === id));
+      const mine = Number(piece.dataset.of) === at;
+      const placed = mine && pick?.piece === piece.dataset.piece;
+      piece.setAttribute('aria-pressed', String(mine && held === piece.dataset.piece));
       piece.toggleAttribute('data-placed', Boolean(placed));
       const about = piece.querySelector<HTMLElement>('[data-about]')!;
-      about.textContent = placed ? `In ${PLACE_NAMES[pick!.place]}` : about.dataset.about!;
+      about.textContent = placed ? `In ${placeName(pick!.place)}` : about.dataset.about!;
     }
-    const places = held ? placesFor(state, held) : [];
-    for (const button of all('[data-put]')) {
-      const place = button.dataset.put as PlaceId;
-      button.hidden = !places.includes(place);
-      if (held) button.setAttribute('aria-label', `Put here: ${nameOf(held)} in ${PLACE_NAMES[place]}`);
+    for (const button of all('[data-out]')) {
+      const out = button.dataset.out === state.out;
+      button.toggleAttribute('data-placed', out);
+      button.querySelector('[data-does]')!.textContent = out ? 'Put it back' : 'Take it out';
     }
-    for (const target of all('[data-target]')) target.toggleAttribute('data-can', places.includes(target.dataset.target as PlaceId));
-
     all('[data-step]').forEach((button, i) => {
       (button as HTMLButtonElement).disabled = !isOpen(state, i);
-      if (i === state.at) button.setAttribute('aria-current', 'step');
+      if (i === at) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     });
-    find('[data-next]').hidden = !done || !isOpen(state, state.at + 1);
-    find('[data-end]').hidden = !done || state.at + 1 < STEPS.length;
-    again.hidden = state.at === 0 && !state.picks[0];
+    find('[data-ask]').textContent = (STEPS[at] ?? FINISH).ask;
+    const next = find('[data-next]');
+    next.hidden = !done || at === END;
+    next.textContent = at === END - 1 ? 'See an AI follow it' : 'Next step';
+    find('[data-end]').hidden = at !== END;
+    root.toggleAttribute('data-ended', at === END);
+    find('[data-skip]').hidden = at === END;
+    find('[data-again]').hidden = at === 0 && !state.picks[0];
+    renderTree();
     renderText();
-    draw();
   };
 
-  const unfold = (row: HTMLElement) => {
-    for (let folder = row.parentElement?.closest<HTMLElement>('[data-row]'); folder; folder = folder.parentElement?.closest<HTMLElement>('[data-row]')) fold(folder, true);
+  const hold = (piece: string | null) => {
+    held = piece;
+    if (held) for (const place of placesFor(state, held)) unfold(place);
+    renderTree();
+    for (const one of all('[data-piece]')) one.setAttribute('aria-pressed', String(Number(one.dataset.of) === state.at && one.dataset.piece === held));
   };
-  const fold = (row: HTMLElement, expanded: boolean) => {
-    row.querySelector('[data-fold]')!.setAttribute('aria-expanded', String(expanded));
-    row.querySelector<HTMLElement>(':scope > ul')!.hidden = !expanded;
-    draw();
+  /** Opens the folders around something, so it can be seen. */
+  const unfold = (at: string) => at.split('/').forEach((_, i, parts) => closed.delete(parts.slice(0, i).join('/')));
+
+  /** Where columns are stacked, the answer may be above the screen. */
+  const showAnswer = () => {
+    const chat = find('[data-top]');
+    const { top } = chat.getBoundingClientRect();
+    const { bottom } = chat.lastElementChild!.getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight) chat.scrollIntoView({ block: bottom - top > innerHeight || top < 0 ? 'start' : 'nearest' });
+  };
+  const announce = (what: string) => {
+    const { says, lesson, why } = replyOf(state);
+    status.textContent = `${what} The AI says: ${says} ${lesson.replace(/[.?]?$/, (end) => end || '.')} ${why}`;
   };
 
-  const hold = (id: PieceId | null) => {
-    held = id;
-    render();
-  };
-
-  const place = (id: PieceId, where: PlaceId) => {
+  const place = (id: string, where: string) => {
     state = put(state, id, where);
     held = null;
-    const row = rowOf(id);
-    open = id === 'output' ? 'output/sample' : row;
-    const element = find(`[data-row='${row}']`);
+    const piece = pieceOf(state.at, id);
+    const best = STEPS[state.at]!.outcomes.find(({ id: one }) => viewOf(state).key === `${state.at}-${one}`)!;
+    const first = piece.adds.find((one) => !one.endsWith('/'));
+    open = piece.kind === 'lines' ? where : best.opens ?? (first ? [where, first].filter(Boolean).join('/') : null);
+    const rows = placedRows();
+    for (const row of rows) {
+      unfold(row);
+      closed.delete(row);
+    }
     render();
-    unfold(element);
     follow();
-    element.querySelector('button')!.focus({ preventScroll: true });
-    const reply = STEPS[state.at]!.outcomes.find(({ id: one }) => `${state.at}-${one}` === viewOf(state).key)!;
-    status.textContent = `${nameOf(id)} is in ${PLACE_NAMES[where]}. The AI says: ${reply.says} ${reply.lesson.replace(/[.]?$/, '.')} ${reply.why}`;
+    rowOf(rows[0]!)!.querySelector('button')!.focus({ preventScroll: true });
+    showAnswer();
+    announce(`${piece.name} is in ${placeName(where)}.`);
   };
 
-  const show = (at: number) => {
-    state = go(state, at);
+  const show = (next: typeof state) => {
+    state = next;
     held = null;
-    if (open && open !== 'output/sample' && !viewOf(state).rows.includes(open)) open = null;
-    if (open === 'output/sample' && !viewOf(state).rows.some((row) => row.endsWith('/output'))) open = null;
     render();
     follow();
-    all('[data-view] h2').find((title) => title.checkVisibility())!.focus({ preventScroll: true });
-    find('[data-top]').scrollIntoView({ block: 'nearest' });
-    status.textContent = `Step ${state.at + 1} of ${QUESTIONS.length}.`;
+    seen('[data-view] h2')!.focus({ preventScroll: true });
+    showAnswer();
+    if (state.at === END) announce('The folder is finished.');
+    else status.textContent = `Step ${state.at + 1} of ${END}: ${STEPS[state.at]!.name}.`;
   };
 
   // Dragging, with a mouse or a pen. Touch selects and then puts, so the page still scrolls.
-  let drag: { id: PieceId; x: number; y: number; ghost: HTMLElement | null; over: PlaceId | null } | null = null;
+  let drag: { id: string; x: number; y: number; ghost: HTMLElement | null; over: string | null } | null = null;
   let dragged = false;
-  const placeAt = (x: number, y: number, id: PieceId): PlaceId | null => {
+  const placeAt = (x: number, y: number, id: string): string | null => {
     const places = placesFor(state, id);
     let target = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-target]');
-    while (target && !places.includes(target.dataset.target as PlaceId)) target = target.parentElement?.closest<HTMLElement>('[data-target]');
-    return (target?.dataset.target as PlaceId | undefined) ?? null;
+    while (target && !places.includes(target.dataset.target!)) target = target.parentElement?.closest<HTMLElement>('[data-target]');
+    return target?.dataset.target ?? null;
   };
-  const markOver = (over: PlaceId | null) => {
+  const markOver = (over: string | null) => {
     for (const target of all('[data-target]')) target.toggleAttribute('data-over', target.dataset.target === over);
   };
   const endDrag = () => {
@@ -159,20 +225,23 @@ export function mountFolder(root: HTMLElement) {
     markOver(null);
     root.removeAttribute('data-dragging');
   };
-  const startsDrag = (element: HTMLElement, id: () => PieceId | null) => {
-    element.addEventListener('pointerdown', (event) => {
-      dragged = false;
-      const piece = id();
-      if (!piece || event.pointerType === 'touch' || event.button !== 0) return;
-      drag = { id: piece, x: event.clientX, y: event.clientY, ghost: null, over: null };
-    });
-  };
+  root.addEventListener('pointerdown', (event) => {
+    dragged = false;
+    if (state.at === END || event.pointerType === 'touch' || event.button !== 0) return;
+    const from = event.target as Element;
+    const row = from.closest('.open')?.closest<HTMLElement>('[data-row]')?.dataset.row;
+    const pick = state.picks[state.at];
+    // A piece, or what this step put in the folder.
+    const id = from.closest<HTMLElement>('[data-piece]')?.dataset.piece
+      ?? (row && pick && pieceOf(state.at, pick.piece).kind !== 'lines' && placedRows().includes(row) ? pick.piece : null);
+    if (id) drag = { id, x: event.clientX, y: event.clientY, ghost: null, over: null };
+  });
   window.addEventListener('pointermove', (event) => {
     if (!drag) return;
     if (!drag.ghost) {
       if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_PX) return;
       const ghost = find('[data-ghost]').cloneNode() as HTMLElement;
-      ghost.textContent = nameOf(drag.id);
+      ghost.textContent = pieceOf(state.at, drag.id).name;
       ghost.hidden = false;
       root.append(ghost);
       drag.ghost = ghost;
@@ -188,8 +257,10 @@ export function mountFolder(root: HTMLElement) {
     if (!drag) return;
     const { id, over, ghost } = drag;
     endDrag();
+    // If a click follows, it does so before this.
+    setTimeout(() => (dragged = false));
     if (!ghost) return;
-    if (over) place(id, over);
+    if (over !== null) place(id, over);
     else hold(null);
   });
   const cancel = () => {
@@ -212,45 +283,60 @@ export function mountFolder(root: HTMLElement) {
     event.preventDefault();
   }, true);
 
-  for (const piece of all('[data-piece]')) {
-    const id = piece.dataset.piece as PieceId;
-    startsDrag(piece, () => id);
-    piece.addEventListener('click', (event) => {
-      hold(held === id ? null : id);
-      // From the keyboard, go straight to where it can be put.
-      if (held && event.detail === 0) all('[data-put]').find((button) => button.checkVisibility())?.focus();
-    });
-  }
-  for (const button of all('[data-put]')) button.addEventListener('click', () => held && place(held, button.dataset.put as PlaceId));
-  for (const row of all('[data-row]')) {
-    // What this step put in the folder can be dragged somewhere else.
-    startsDrag(row.querySelector<HTMLElement>('button')!, () => {
-      const pick = placedHere();
-      return pick && pick.piece !== 'lines' && rowOf(pick.piece) === row.dataset.row ? pick.piece : null;
-    });
-  }
-  for (const button of all('[data-fold]')) {
-    button.addEventListener('click', () => {
-      const row = button.closest<HTMLElement>('[data-row]')!;
-      const target = row.dataset.target as PlaceId;
-      if (held && placesFor(state, held).includes(target)) place(held, target);
-      else fold(row, button.getAttribute('aria-expanded') !== 'true');
-    });
-  }
-  for (const button of all('[data-open]')) {
-    button.addEventListener('click', () => {
-      if (held && button.dataset.open === 'root/agents' && placesFor(state, held).includes('agents')) return place(held, 'agents');
-      open = button.dataset.open!;
+  tree.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('button');
+    if (!button) return;
+    const at = button.closest<HTMLElement>('[data-row]')?.dataset.row ?? '';
+    if (held && placesFor(state, held).includes(at)) return place(held, at);
+    if (button.dataset.open) {
+      open = at;
       renderText();
       find('[data-text]').scrollIntoView({ block: 'nearest' });
+    } else if (button.hasAttribute('data-fold')) {
+      if (!closed.delete(at)) closed.add(at);
+      renderTree();
+    }
+  });
+  for (const piece of all('[data-piece]')) {
+    piece.addEventListener('click', (event) => {
+      hold(held === piece.dataset.piece ? null : piece.dataset.piece!);
+      // From the keyboard, go straight to where it can be put.
+      if (held && event.detail === 0) seen('[data-put]')?.focus();
+      if (held) find('[data-files]').scrollIntoView({ block: 'nearest' });
     });
   }
-  all('[data-step]').forEach((button, i) => button.addEventListener('click', () => show(i)));
-  find('[data-next]').addEventListener('click', () => show(state.at + 1));
-  again.addEventListener('click', () => {
-    state = START;
-    open = null;
-    show(0);
+  for (const button of all('[data-out]')) {
+    button.addEventListener('click', () => {
+      state = takeOut(state, button.dataset.out!);
+      render();
+      follow();
+      showAnswer();
+      announce(`${FINISH.missing.find(({ id }) => id === button.dataset.out)!.name} is ${state.out ? 'out of the folder' : 'back'}.`);
+    });
+  }
+  all('[data-step]').forEach((button, i) => button.addEventListener('click', () => show(go(state, i))));
+  find('[data-next]').addEventListener('click', () => show(go(state, state.at + 1)));
+  find('[data-skip]').addEventListener('click', () => show(FINISHED));
+  find('[data-again]').addEventListener('click', () => {
+    closed.clear();
+    show(START);
+  });
+  find('[data-download]').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([zip(folderToTake())], { type: 'application/zip' }));
+    make('a', { href: url, download: 'design-system.zip' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  const copy = find('[data-copy]');
+  copy.addEventListener('click', async () => {
+    const words = find('[data-prompt]');
+    try {
+      await navigator.clipboard.writeText(words.textContent!);
+      copy.textContent = 'Copied';
+      setTimeout(() => (copy.textContent = 'Copy'), 2000);
+    } catch {
+      // No access to the clipboard: select it, ready to copy by hand.
+      getSelection()?.selectAllChildren(words);
+    }
   });
 
   new ResizeObserver(draw).observe(tree);

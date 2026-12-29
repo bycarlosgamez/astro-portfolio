@@ -1,8 +1,11 @@
 ---
 import Made from '../design-system-files/Made.astro';
-import Row from '../design-system-files/Row.astro';
-import { QUESTIONS, STEPS } from '../design-system-files/steps.ts';
-const views = STEPS.flatMap(({ start, outcomes }, at) => [{ key: `${at}-start`, reply: start, best: true }, ...outcomes.map((one) => ({ key: `${at}-${one.id}`, reply: one, best: Boolean(one.best) }))]);
+import { FINISH, STEPS } from '../design-system-files/steps.ts';
+const views = [
+  ...STEPS.flatMap(({ start, outcomes }, at) => [{ key: `${at}-start`, reply: start, again: false }, ...outcomes.map((one) => ({ key: `${at}-${one.id}`, reply: one, again: !one.best }))]),
+  { key: 'end-whole', reply: FINISH.whole, again: false },
+  ...FINISH.missing.map((one) => ({ key: `end-${one.id}`, reply: one, again: false })),
+];
 const isFirst = (key: string) => key === '0-start';
 ---
 
@@ -11,8 +14,8 @@ const isFirst = (key: string) => key === '0-start';
     <h1>Build a folder an AI can follow</h1>
     <p>Put each piece of a design system where it belongs, and see what the AI does with it.</p>
     <ol role='list' aria-label='Steps'>
-      {QUESTIONS.map((asks, i) => (
-        <li><button type='button' data-step disabled={i > 0} aria-current={i === 0 ? 'step' : undefined} aria-label={`Step ${i + 1}: ${asks}`}>{i + 1}</button></li>
+      {STEPS.map(({ name }, i) => (
+        <li><button type='button' data-step disabled={i > 0} aria-current={i === 0 ? 'step' : undefined} aria-label={`Step ${i + 1}: ${name}`}>{i + 1}</button></li>
       ))}
     </ol>
   </header>
@@ -20,7 +23,7 @@ const isFirst = (key: string) => key === '0-start';
   <section class='chat' aria-label='The AI' data-top data-outcome>
     <p class='title'>AI</p>
     <div class='inner'>
-      <p><span class='who'>You</span> {STEPS[0]!.ask}</p>
+      <p><span class='who'>You</span> <span data-ask>{STEPS[0]!.ask}</span></p>
       {views.map(({ key, reply }) => (
         <div data-view={key} hidden={!isFirst(key)}>
           <p class='says'><span class='who'>AI</span> {reply.says}</p>
@@ -30,36 +33,23 @@ const isFirst = (key: string) => key === '0-start';
     </div>
   </section>
 
-  <section class='files' aria-label='Files'>
+  <section class='files' aria-label='Files' data-files>
     <p class='title'>Files <button type='button' class='small' data-again hidden>Start again</button></p>
-    <div class='tree' data-tree data-target='root'>
-      <ul role='list'>
-        <li>
-          <div class='top'><span class='name'>design-system</span><button type='button' class='here' data-put='root' hidden>Put here</button></div>
-          <ul role='list'>
-            <Row place='root' id='assets' name='assets' folder>
-              <Row place='assets' id='output' name='output' folder><Row place={'output' as 'root'} id='sample' name='button.svg' /></Row>
-              <Row place='assets' id='agents' name='AGENTS.md' />
-              <Row place='assets' id='design' name='DESIGN.md' />
-              <Row place='assets' id='readme' name='README.md' />
-              <Row place='assets' id='logo' name='logo.svg' />
-            </Row>
-            <Row place='root' id='output' name='output' folder><Row place={'output' as 'root'} id='sample' name='button.svg' /></Row>
-            <Row place='root' id='agents' name='AGENTS.md' />
-            <Row place='root' id='design' name='DESIGN.md' />
-            <Row place='root' id='readme' name='README.md' />
-          </ul>
-        </li>
-      </ul>
+    <div class='tree' data-tree data-target=''>
+      <div class='row top'><span class='name'>design-system</span><button type='button' class='here' data-put='' hidden>Put here</button></div>
+      <ul role='list' data-list><li><span class='name'>assets/logo.svg</span></li></ul>
+      <template data-arrow><svg viewBox='0 0 12 12' width='12' height='12' aria-hidden='true'><path d='M4 2l4 4-4 4'></path></svg></template>
       <svg class='lines' aria-hidden='true'><path data-path pathLength='1'></path></svg>
     </div>
-    <div class='tray'>
-      {STEPS.map(({ question, pieces }, at) => (
-        <div data-pieces={at} hidden={at > 0}>
-          <h2 id={`question-${at}`}>{question}</h2>
-          <p class='hint mouse'>Choose one and drag it into the folder. Or select it, then choose where.</p>
-          <p class='hint touch'>Choose one, then choose where it goes.</p>
-          <ul role='list' aria-labelledby={`question-${at}`}>
+  </section>
+
+  <section class='tray' aria-label='To place'>
+    {STEPS.map(({ question, pieces }, at) => (
+      <div data-pieces={at} hidden={at > 0}>
+        <h2 id={`question-${at}`}>{question}</h2>
+        <p class='hint mouse'>Choose one. Drag it in, or select it and choose where.</p>
+        <p class='hint touch'>Choose one, then choose where it goes.</p>
+        <ul role='list' aria-labelledby={`question-${at}`}>
           {pieces.map(({ id, kind, name, about }) => (
             <li>
               <button type='button' class='piece' data-piece={id} data-of={at} aria-pressed='false'>
@@ -67,32 +57,59 @@ const isFirst = (key: string) => key === '0-start';
               </button>
             </li>
           ))}
-          </ul>
-        </div>
-      ))}
+        </ul>
+      </div>
+    ))}
+    <div data-pieces={STEPS.length} hidden>
+      <h2 id='question-end'>{FINISH.question}</h2>
+      <p class='hint'>Take one out, and see where the AI gets stuck.</p>
+      <ul role='list' aria-labelledby='question-end'>
+        {FINISH.missing.map(({ id, name }) => (
+          <li><button type='button' class='piece one-line' data-out={id}><span class='name'>{name}</span><span data-does>Take it out</span></button></li>
+        ))}
+      </ul>
     </div>
   </section>
 
   <section class='why' aria-label='What happened'>
-    {views.map(({ key, reply, best }) => (
+    {views.map(({ key, reply, again }) => (
       <div data-view={key} hidden={!isFirst(key)}>
         <h2 tabindex='-1'>{reply.lesson}</h2>
         <p>{reply.why}</p>
-        {!best && <p class='soft'>Try another one, or another place.</p>}
+        {again && <p class='soft'>Try another one, or another place.</p>}
       </div>
     ))}
     <button type='button' class='next' data-next hidden>Next step</button>
-    <p data-end hidden>The label still says “Submit”, though. That’s step 3, which isn’t built yet.</p>
+    <button type='button' class='plain' data-skip>Show me the finished folder</button>
+    <div class='ending' data-end hidden>
+      <button type='button' class='next' data-download>Download the folder</button>
+      <p class='hint'>With this example in it, to change to yours.</p>
+      <details>
+        <summary>Try it in your own AI tool</summary>
+        <p>Open the folder there, and ask:</p>
+        <p class='prompt' data-prompt>Read this folder. Tell me what it’s for, what you’d do first to review a page, and which files you’d open.</p>
+        <button type='button' class='small' data-copy>Copy</button>
+        <p>There’s a small CLAUDE.md in it too. It sends older versions of Claude Code to AGENTS.md.</p>
+      </details>
+      <details>
+        <summary>What about SKILL.md?</summary>
+        <p>It explains one job you want to use in many projects. CONTEXT.md explains a job that belongs to this folder. Claude Code looks for skills in .claude/skills, and Codex in .agents/skills.</p>
+      </details>
+      <details>
+        <summary>Do you need all of this?</summary>
+        <p>Not for something you’ll do twice. Start with AGENTS.md and DESIGN.md, and add the rest when you keep repeating yourself.</p>
+      </details>
+    </div>
   </section>
 
   <section class='text' aria-label='Open file' data-text>
     <p class='title name' data-file-name>No file open</p>
-    <div class='page'>
+    <div class='page' tabindex='0' role='group' aria-label='What’s in the file' data-page>
       <ol role='list' class='code' data-lines hidden></ol>
       <p class='note' data-added-note hidden>The marked lines are new.</p>
       <p class='note' data-picture='none'>What you place opens here, so you can read it. An .md file is plain text that people and AI can both read.</p>
       <div data-picture='logo' hidden><svg class='logo' viewBox='0 0 96 96' width='96' height='96' role='img' aria-label='A logo: a red circle with a cream half circle'><rect width='96' height='96' fill='#faf5ee'></rect><circle cx='48' cy='48' r='30' fill='#a63d24'></circle><path d='M18 48a30 30 0 0 0 60 0z' fill='#e9c9b0'></path></svg><p class='note'>The site’s logo</p></div>
-      <div data-picture='sample' hidden><span class='sample'>Book a class</span><p class='note'>A picture of a finished button</p></div>
+      <div data-picture='button' hidden><span class='sample'>Book a class</span><p class='note'>A picture of a finished button</p></div>
     </div>
   </section>
 
@@ -116,7 +133,7 @@ const isFirst = (key: string) => key === '0-start';
     --edge: 1.5px solid var(--ink);
     align-self: start;
     display: grid;
-    grid-template: 'intro files text chat' auto 'why files text chat' 1fr 'bar bar bar bar' auto / 18rem 19rem minmax(0, 1fr) 21.5rem;
+    grid-template: 'intro files text chat' auto 'why files text chat' 1fr 'why files tray chat' auto 'bar bar bar bar' auto / 18rem 19rem minmax(0, 1fr) 21.5rem;
     justify-self: start;
     width: 100%;
     max-width: 96rem;
@@ -246,6 +263,23 @@ const isFirst = (key: string) => key === '0-start';
     cursor: pointer;
   }
 
+  .ending details {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--hatch);
+  }
+
+  .ending summary {
+    cursor: pointer;
+  }
+
+  .folder .prompt {
+    margin-bottom: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--hatch);
+  }
+
   .next:hover {
     background: var(--ink-soft);
   }
@@ -264,8 +298,31 @@ const isFirst = (key: string) => key === '0-start';
     flex-direction: column;
   }
 
+  .plain {
+    display: block;
+    margin-top: 0.75rem;
+    padding: 0.25rem 0;
+    color: var(--ink-soft);
+    background: none;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .plain:hover {
+    color: var(--ink);
+  }
+
+  /* The open file scrolls inside its pane, so the question under it stays put. */
   .text {
     grid-area: text;
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    min-height: 100%;
   }
 
   .chat {
@@ -312,13 +369,119 @@ const isFirst = (key: string) => key === '0-start';
     padding: 0.625rem;
   }
 
-  .top {
+  /* The rows are made in the browser, so their styles reach in. */
+  .tree {
+    --row: 2rem;
+  }
+
+  @media (hover: none) {
+    .tree {
+      --row: 2.25rem;
+    }
+  }
+
+  .tree :global(ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tree :global(ul ul) {
+    margin-left: min(0.875rem, 15px);
+    padding-left: min(0.5rem, 9px);
+    border-left: 1px solid var(--hatch);
+  }
+
+  .tree :global(li) {
+    border-radius: 0.25rem;
+  }
+
+  .tree :global(.row) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto 1.75rem;
     gap: 0.25rem;
     align-items: center;
-    min-height: 2.25rem;
+    min-height: var(--row);
+  }
+
+  .top {
     padding-left: 0.375rem;
+  }
+
+  .tree :global(.open) {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--row);
+    padding: 0 0.375rem;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-radius: 0.25rem;
+    font: 1rem/1.4 var(--font-family-mono);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tree :global(.open[data-open]) {
+    padding-left: min(1.5rem, 26px);
+  }
+
+  .tree :global(.open .name) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tree :global(.open:hover) {
+    background: var(--solid);
+  }
+
+  .tree :global(.open[aria-pressed='true']) {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  .tree :global(.open svg) {
+    flex: none;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+  }
+
+  .tree :global([aria-expanded='true'] svg) {
+    transform: rotate(90deg);
+  }
+
+  .tree :global(.number) {
+    grid-column: 3;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    justify-self: center;
+    font: 500 0.875rem/1 var(--font-family-mono);
+  }
+
+  .tree :global(li:not([data-order='']) > .row > .number) {
+    color: var(--paper);
+    background: var(--accent);
+  }
+
+  .tree :global(li:not([data-order='']) > .row .name) {
+    font-weight: 500;
+  }
+
+  /* While something is being placed: where it can go, and where it would land. */
+  .tree :global(li[data-can]) {
+    outline: 1px dashed var(--hatch);
+    outline-offset: -1px;
+  }
+
+  .tree :global(li[data-over]) {
+    background: var(--solid);
+    outline: 1.5px solid var(--ink);
   }
 
   .tree:global([data-can]) {
@@ -346,7 +509,10 @@ const isFirst = (key: string) => key === '0-start';
   }
 
   .tray {
+    grid-area: tray;
+    min-width: 0;
     padding: 0.875rem 1rem 1rem;
+    border-left: var(--edge);
     border-top: 1px solid var(--hatch);
   }
 
@@ -359,7 +525,7 @@ const isFirst = (key: string) => key === '0-start';
   .piece {
     display: grid;
     width: 100%;
-    padding: 0.4375rem 0.75rem;
+    padding: 0.3125rem 0.75rem;
     color: var(--ink);
     background: var(--paper);
     border: 1px solid var(--ink);
@@ -368,6 +534,15 @@ const isFirst = (key: string) => key === '0-start';
     text-align: left;
     cursor: grab;
     user-select: none;
+  }
+
+  .piece.one-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    padding-block: 0.25rem;
+    cursor: pointer;
   }
 
   .piece .words {
@@ -460,7 +635,16 @@ const isFirst = (key: string) => key === '0-start';
   }
 
   .page {
+    position: relative;
+    flex: 1;
+    min-height: 0;
     padding: 0.75rem 1rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .page:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -3px;
   }
 
   .folder .code {
@@ -536,7 +720,7 @@ const isFirst = (key: string) => key === '0-start';
     }
 
     /* What you add settles into place. Its number stays still, because the line is measured from it. */
-    .folder:global([data-ready]) .tree :global(.open) {
+    .tree :global([data-new] > .row > .open) {
       animation: settle 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
 
@@ -549,10 +733,36 @@ const isFirst = (key: string) => key === '0-start';
     }
   }
 
+  /* At the end the question comes first, because the notes beside it are long. */
+  @media (min-width: 78.01rem) {
+    .folder:global([data-ended]) {
+      grid-template-areas: 'intro files tray chat' 'why files text chat' 'why files text chat' 'bar bar bar bar';
+    }
+
+    .folder:global([data-ended]) .tray {
+      border-top: 0;
+    }
+
+    .folder:global([data-ended]) .text {
+      border-top: 1px solid var(--hatch);
+    }
+  }
+
+  @media (max-width: 86rem) {
+    .folder {
+      grid-template-columns: 16rem 17rem minmax(0, 1fr) 20rem;
+    }
+
+    .intro,
+    .why {
+      padding-inline: 1.25rem;
+    }
+  }
+
   /* No room for four columns: the open file goes under the other two. */
   @media (max-width: 78rem) {
     .folder {
-      grid-template: 'intro files chat' auto 'why files chat' auto 'why text text' 1fr 'bar bar bar' auto / 15.5rem minmax(0, 1fr) minmax(0, 1fr);
+      grid-template: 'intro files chat' auto 'why files chat' 1fr 'why tray text' auto 'bar bar bar' auto / 15.5rem minmax(0, 1fr) minmax(0, 1fr);
     }
 
     .intro,
@@ -567,11 +777,12 @@ const isFirst = (key: string) => key === '0-start';
 
   @media (max-width: 60rem) {
     .folder {
-      grid-template: 'intro intro' auto 'files chat' auto 'files why' 1fr 'text text' auto 'bar bar' auto / minmax(0, 1fr) minmax(0, 1fr);
+      grid-template: 'intro intro' auto 'files chat' auto 'tray why' auto 'text text' auto 'bar bar' auto / minmax(0, 1fr) minmax(0, 1fr);
       min-height: 0;
     }
 
     .files,
+    .tray,
     .text {
       border-left: 0;
     }
@@ -579,6 +790,10 @@ const isFirst = (key: string) => key === '0-start';
     .files,
     .chat {
       border-top: var(--edge);
+    }
+
+    .text {
+      height: auto;
     }
 
     .why {
@@ -589,7 +804,7 @@ const isFirst = (key: string) => key === '0-start';
   /* One column: the AI, the files and the pieces, why, then the open file. */
   @media (max-width: 40rem) {
     .folder {
-      grid-template: 'intro' auto 'chat' auto 'files' auto 'why' auto 'text' auto 'bar' auto / minmax(0, 1fr);
+      grid-template: 'intro' auto 'chat' auto 'files' auto 'tray' auto 'why' auto 'text' auto 'bar' auto / minmax(0, 1fr);
       border-inline: 0;
     }
 
@@ -635,6 +850,11 @@ const isFirst = (key: string) => key === '0-start';
 
     .tree {
       padding: 0.375rem;
+    }
+
+    .folder :global(.here) {
+      padding-inline: 0.375rem;
+      white-space: normal;
     }
 
     .tree:global([data-can]) {

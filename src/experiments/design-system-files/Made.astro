@@ -1,35 +1,72 @@
 ---
-// What the AI made, beside the button it should look like.
+// What the AI made: a button beside the one you want, or the booking page and its notes.
 import type { Made } from './steps.ts';
 type Props = { made: Made };
 const { made } = Astro.props;
+const isButton = made === 'nothing' || made === 'blue' || made === 'red' || made === 'right';
+const look = made === 'right' ? 'red' : made;
+
+const fixed = made === 'fixed' || made === 'at-once';
+const NOTES = [
+  { rule: 'parts', text: 'The field has no label, only a hint that disappears.', from: 'field.md' },
+  { rule: 'design', text: 'This blue isn’t one of your colours.', from: 'DESIGN.md' },
+  { rule: 'parts', text: '“Submit” doesn’t say what happens. Try “Book a class”.', from: 'button.md' },
+];
+const notes = made.startsWith('notes') ? NOTES.filter(({ rule }) => made !== `notes-no-${rule}`) : [];
+const pin = (from: string) => notes.findIndex((note) => note.from === from) + 1;
+const under = { 'at-once': 'Your page, already changed. No notes to read.', lost: 'Your page. Nothing is fixed.', fixed: 'Your page, fixed note by note.' }[made as string] ?? 'Your page';
 ---
 
-<ul class='samples' role='list'>
-  <li>
-    <span class={`button ${made}`}>{made !== 'nothing' && 'Submit'}</span>
-    <span class='under'>{made === 'nothing' ? 'The AI made nothing' : 'The AI made this'}</span>
-  </li>
-  <li>
-    <span class='button red'>Book a class</span>
-    <span class='under'>You want this</span>
-  </li>
-</ul>
+{isButton ? (
+  <ul class='samples' role='list'>
+    <li>
+      <span class={`button ${look}`}>{made === 'right' ? 'Book a class' : made !== 'nothing' && 'Submit'}</span>
+      <span class='under'>{made === 'nothing' ? 'The AI made nothing' : 'The AI made this'}</span>
+    </li>
+    <li>
+      <span class='button red'>Book a class</span>
+      <span class='under'>You want this</span>
+    </li>
+  </ul>
+) : (
+  <>
+    <div class='samples page'>
+      <div role='img' aria-label={fixed ? 'A booking page with a labelled email field and a red button that says Book a class.' : 'A booking page with an email field that has no label, and a blue button that says Submit.'}>
+        <b>Yoga for beginners</b>
+        {fixed && <span class='label'>Your email</span>}
+        <span class='field'>{fixed ? 'name@example.com' : 'Your email'}{pin('field.md') > 0 && <i>{pin('field.md')}</i>}</span>
+        <span class={`button ${fixed ? 'red' : 'blue'}`}>{fixed ? 'Book a class' : 'Submit'}{pin('DESIGN.md') > 0 && <i class:list={{ first: pin('button.md') > 0 }}>{pin('DESIGN.md')}</i>}{pin('button.md') > 0 && <i>{pin('button.md')}</i>}</span>
+      </div>
+      <span class='under'>{under}</span>
+    </div>
+    {made === 'vague' && <ul class='notes' role='list'><li>“Looks clean and modern.”</li><li>“Maybe make the button stand out more.”</li></ul>}
+    {notes.length > 0 && (
+      <ol class='notes' role='list'>
+        {notes.map(({ text, from }, i) => <li data-note><i>{i + 1}</i><span>{text} <small>{from}</small></span></li>)}
+      </ol>
+    )}
+  </>
+)}
 
 <style>
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   /* Someone else's page, so it keeps its own colours in both themes. */
   .samples {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
     gap: 1rem;
-    margin: 0;
     padding: 1rem;
     color: #5b4f47;
     background: #faf5ee;
-    list-style: none;
   }
 
-  li {
+  .samples > li {
     display: grid;
     gap: 0.5rem;
     justify-items: start;
@@ -37,6 +74,7 @@ const { made } = Astro.props;
   }
 
   .button {
+    position: relative;
     display: grid;
     place-items: center;
     min-width: min(7rem, 100%);
@@ -65,5 +103,93 @@ const { made } = Astro.props;
 
   .under {
     font-size: 0.875rem;
+  }
+
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .page > div {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .page b {
+    color: #2b211b;
+    font-weight: 500;
+  }
+
+  .label {
+    margin-bottom: -0.25rem;
+    color: #2b211b;
+    font-size: 0.9375rem;
+  }
+
+  .field {
+    position: relative;
+    padding: 0.4375rem 0.75rem;
+    color: #75685f;
+    background: #fff;
+    border: 1px solid #8a7c72;
+    border-radius: 0.375rem;
+    overflow-wrap: anywhere;
+  }
+
+  .page .button {
+    min-height: 2.5rem;
+  }
+
+  .notes {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+  }
+
+  .notes li {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  ol.notes li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  small {
+    margin-left: 0.25rem;
+    color: var(--ink-soft);
+    font: 0.875rem/1.4 var(--font-family-mono);
+  }
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.125rem;
+    color: #fff;
+    background: #2b211b;
+    border-radius: 50%;
+    font: 500 0.75rem/1 var(--font-family-sans);
+  }
+
+  :global(:root[data-theme='dark']) .notes i {
+    color: #2b211b;
+    background: #faf5ee;
+  }
+
+  .page i {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    margin: 0;
+    box-shadow: 0 0 0 2px #fff;
+    translate: 0 -50%;
+  }
+
+  .page .first {
+    right: 2.125rem;
   }
 </style>

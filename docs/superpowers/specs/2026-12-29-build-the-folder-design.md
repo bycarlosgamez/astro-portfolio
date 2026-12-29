@@ -52,6 +52,7 @@ Points, badges, timers, characters, sound. A live AI. Uploading your own folder.
 - **Placing:** drag a piece into the folder, or select it and press "Put here" beside the folder you want. The second way is the one for touch and keyboards.
 - **Where matters from step 1.** The folder starts with `assets/` and a logo, which most designers already have, so there's a wrong place to put things.
 - **One clear question above the pieces,** and "Choose one" beside it. Carlos found step 1 unclear without it.
+- The question and its pieces sit under the open file, like the panel at the bottom of an editor. By step 6 the folder needs the full height.
 - One new piece at a time: placing another takes the last one out.
 - What you place opens in the middle. Any file can be opened to read it.
 - The notes stay outside the window, so explanations and controls are apart.

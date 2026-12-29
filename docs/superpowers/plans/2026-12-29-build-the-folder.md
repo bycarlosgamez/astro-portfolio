@@ -44,18 +44,20 @@ Produces: `State = { at; picks: (Placed | null)[] }`, `Placed = { piece, place }
 ## Task 2: steps 3 to 6
 
 Same data shape. `components/` closes to one row once its step is done, so the pieces stay on screen.
-- [ ] The Task 1 tests cover the new steps; a playthrough reaches the end
+- [x] The Task 1 tests cover the new steps; a playthrough reaches the end
 
 ## Task 3: the ending
 
 Brings back the reading order and "take it away" from `41ddd05`.
-- [ ] The walk reads the files in the order the design gives; each file taken out says where it gets stuck
-- [ ] "Show me the finished folder" goes straight there
+- [x] The walk reads the files in the order the design gives; each file taken out says where it gets stuck
+- [x] "Show me the finished folder" goes straight there
 
 ## Task 4: the download and the two notes
 
 `starter/` holds the real files; `zip(files: { path: string; text: string }[]): Uint8Array`.
-- [ ] Every link inside the files leads to a file; the zip opens with `unzip -t`; `DESIGN.md` passes its own linter
+- [x] Every link inside the files leads to a file; the zip opens with `unzip -t`
+
+**Decided while building:** the question and its pieces sit under the open file, so the folder has the full height. The tree is made in the browser from the list of paths. `DESIGN.md` is a simplified example, not Google's token format, so its linter doesn't apply and the page doesn't claim it does.
 
 ## Task 5: around it
 
