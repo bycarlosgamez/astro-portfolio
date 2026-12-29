@@ -1,0 +1,38 @@
+---
+// From the case study's background: one product had nine search boxes, each made by hand.
+// Their sizes and corners here are illustrative; the point is that no two match.
+const byHand = [
+  [1, 6, 130, 26, 3], [147, 1, 150, 34, 17], [313, 8, 112, 24, 0],
+  [1, 52, 160, 32, 8], [177, 55, 104, 26, 13], [297, 50, 143, 36, 4],
+  [1, 102, 112, 28, 14], [129, 99, 168, 34, 0], [313, 104, 127, 24, 6],
+];
+const shared = [1, 172, 300, 48, 12];
+const lens = ([x, y, , h]: number[]) => `M${x + 21} ${y + h / 2 + 3}l5 5`;
+---
+
+<svg
+  class='plan'
+  viewBox='0 0 600 226'
+  role='img'
+  aria-label='Above, nine search boxes made by hand, all different. Below, the one shared search field that replaces them.'
+>
+  <defs>
+    <pattern id='hatch-search' width='7' height='7' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'>
+      <path d='M0 0V7' stroke='var(--hatch)' stroke-width='1.5'></path>
+    </pattern>
+  </defs>
+  {[...byHand, shared].map((box) => {
+    const [x, y, width, height, rx] = box;
+    return (
+      <g>
+        <rect class='outline' {...{ x, y, width, height, rx }} fill={box === shared ? 'var(--solid)' : 'url(#hatch-search)'} />
+        <circle class='outline' cx={x + 17} cy={y + height / 2 - 1} r='5.5' fill={box === shared ? 'none' : 'var(--paper)'} />
+        <path class='outline' d={lens(box)} />
+      </g>
+    );
+  })}
+  <path class='helper' d='M297 1h165M297 133h165M301 172h161M301 220h161'></path>
+  <path class='measure' d='M456 1V133M456 172V220'></path>
+  <text class='size' x='470' y='72'>9 by hand</text>
+  <text class='size' x='470' y='201'>1 shared</text>
+</svg>

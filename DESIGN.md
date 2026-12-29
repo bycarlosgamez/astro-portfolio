@@ -9,7 +9,7 @@ colors:
   ring-steel: "#d1d5db"
   glass: "hsl(0 0% 100% / 0.05)"
   hairline: "hsl(0 0% 100% / 0.1)"
-  stamped-index: "hsl(0 0% 100% / 0.25)"
+  stamped-index: "hsl(0 0% 100% / 0.55)"
   underline-rest: "hsl(0 0% 100% / 0.35)"
   idle-text: "hsl(0 0% 100% / 0.55)"
   hover-text: "hsl(0 0% 100% / 0.8)"
@@ -95,11 +95,21 @@ components:
 
 # Design System: Carlos Gamez — Portfolio
 
+> **Changing look: working drawings.** Home uses a new look, and the other pages will follow. Where the two differ, a page whose body has the `drawing` class follows this note, and every other page follows the rest of this document. Tokens are in `src/styles/drawing.css`.
+>
+> - A drawing must explain something true, faster than its text. Sizes are real.
+> - Solid means chosen. Hatching means off the scale, or replaced. Dashes are helper lines.
+> - Slate blues throughout. `--accent` (teal) is the only bright colour, kept for special cases: measurements, and confirming that something worked.
+> - Square corners for raw values, rounded ones for components.
+> - Plex Sans for reading and titles. Plex Mono only for token names, sizes and the wordmark.
+> - Light by default, with a dark theme. No rings, glass, section numbers or uppercase labels.
+> - Things change when the visitor does something, and at once. Nothing moves by itself.
+
 ## Overview
 
 **Creative North Star: "The Night Workshop"**
 
-A maker's bench after dark. The room is deep slate, nearly black, and everything on the bench is lit in white at measured intensities: full white for what's in hand, a quarter-white for stamped index numbers, a tenth-white for the hairlines that mark out the work surface. Behind it all, dashed rings turn slowly like gears in a machine that has been running for hours: 80 to 350 seconds per revolution, never fast enough to demand attention.
+A maker's bench after dark. The room is deep slate, nearly black, and everything on the bench is lit in white at measured intensities: full white for what's in hand, just over half-white for stamped index numbers, a tenth-white for the hairlines that mark out the work surface. Behind it all, dashed rings turn slowly like gears in a machine that has been running for hours: 80 to 350 seconds per revolution, never fast enough to demand attention.
 
 The mood is **precise** and **mechanical**. Type behaves like stamped spec plates and part labels: condensed uppercase with wide tracking for section titles and navigation, monospace for readouts, metadata and the C∆RLOS wordmark. Every section carries a two-digit index (`00`, `01`, `02`, `03`), as if catalogued. Controls are instrument-panel quiet: state is expressed by raising or lowering white opacity and drawing or clearing an underline, not by color or motion flourishes.
 
@@ -108,7 +118,7 @@ Color is almost entirely withheld. The one hue in the system, a teal, exists as 
 **Key Characteristics:**
 - Deep slate void with white rendered in opacity tiers, not gray hexes
 - IBM Plex trio: Mono for readouts and the wordmark, Sans Condensed for stamped titles and nav, Sans for reading
-- Two-digit section indices (`01 Experiments`) in quarter-white
+- Two-digit section indices (`01 Experiments`) in 55% white
 - Slow, continuous mechanical rotation of dashed ring graphics on the home page
 - Flat surfaces; frosted glass only for floating chrome
 - Teal as a near-invisible signal, never a fill
@@ -133,7 +143,8 @@ Depth and state are expressed by stepping white's alpha, not by introducing new 
 - **Glass** (`glass`, 5%): frosted chrome background with `backdrop-filter: blur(1.5rem)`.
 - 4% / 6% / 8% / 12%: hover wash, current-item wash, mobile bar button rest / hover.
 - **Hairline** (`hairline`, 10%): dividers, card and image borders, meta separators.
-- **Stamped Index** (`stamped-index`, 25%): the two-digit numbers in section titles; inactive dot and number indicators.
+- **Quarter** (25%): inactive dot and number indicators.
+- **Stamped Index** (`stamped-index`, 55%): the two-digit numbers in section titles.
 - **Underline Rest** (`underline-rest`, 35%): resting underline on text links.
 - **Idle Text** (`idle-text`, 55%): unselected sidebar items and mobile nav items (≈5:1 on void).
 - **Hover Text** (`hover-text`, 80%): hover/focus on idle items.
@@ -143,7 +154,7 @@ Depth and state are expressed by stepping white's alpha, not by introducing new 
 
 **The Opacity Ladder Rule.** New states and surfaces step along the white-alpha ladder above. Don't introduce new gray hexes for text or borders.
 
-**The Readable Floor Rule.** Text a visitor must read never goes below 55% white (≈5:1 on void). The 10–35% steps are for hairlines, underlines and `aria-hidden` index numbers only.
+**The Readable Floor Rule.** Text a visitor must read never goes below 55% white (≈5:1 on void). That includes section index numbers, even though they are `aria-hidden`. The 10–35% steps are for hairlines, underlines and indicators only.
 
 ## Typography
 
@@ -158,7 +169,7 @@ Sizes are fluid tokens (`--text-200` … `--text-900`) that step up at 35em and 
 ### Hierarchy
 - **Display** (Mono 400, `min(clamp(5rem, 8vw + 1rem, 9.375rem), 25vw)`, line-height 1.1, uppercase; the 25vw cap keeps it inside narrow or text-enlarged viewports): the C∆RLOS wordmark only. Pulled left by `-0.13em` for optical alignment.
 - **Headline** (Mono 400, `--text-700`: 1.5 → 2.5 → 3.5rem, line-height 1.1): large readouts; also the orb CTA label at `--text-600` (1 → 1.5 → 2rem).
-- **Title** (Sans Condensed 400, `--text-500`: 1 → 1.25 → 1.75rem, uppercase, tracking 0.1em): numbered section titles. The index number is set in 700 weight at 25% white. Compact variant drops to `--text-300` with 0.05em tracking and truncates.
+- **Title** (Sans Condensed 400, `--text-500`: 1 → 1.25 → 1.75rem, uppercase, tracking 0.1em): numbered section titles. The index number is set in 700 weight at 55% white. Compact variant drops to `--text-300` with 0.05em tracking and truncates.
 - **Body** (Sans 400, `--text-400`: 0.9375 → 1rem, line-height 1.5): reading text, capped at 50ch in grid containers and 55ch in panels; 65ch for text-only pages.
 - **Nav** (Sans Condensed 400, uppercase, tracking 0.05em): primary navigation and sidebar items.
 - **Label** (Mono 400, `--text-200` 0.875rem, uppercase): metadata values, text links, mobile bar button, empty states.
@@ -166,7 +177,7 @@ Sizes are fluid tokens (`--text-200` … `--text-900`) that step up at 35em and 
 ### Named Rules
 **The Stamped Plate Rule.** Anything that names or indexes (section titles, nav, list items) is uppercase Condensed or Mono with positive tracking. Reading text is never uppercase.
 
-**The Catalogue Number Rule.** Top-level sections carry a two-digit index (`00`–`03`) at quarter-white, hidden from assistive tech (`aria-hidden`).
+**The Catalogue Number Rule.** Top-level sections carry a two-digit index (`00`–`03`) at 55% white, hidden from assistive tech (`aria-hidden`).
 
 ## Layout
 
@@ -223,7 +234,7 @@ Geometric and engineered. The defining shape is the **circle**: the logo (a circ
 
 ### Do:
 - **Do** express every state change by stepping white opacity or drawing an underline/left bar (rest 55% → hover 80% → active 100% for text; 25% → 50% → 100% for strokes and indicators).
-- **Do** prefix top-level section titles with a quarter-white two-digit index in Condensed bold.
+- **Do** prefix top-level section titles with a 55% white two-digit index in Condensed bold.
 - **Do** keep chrome on glass (`white / 0.05` + `blur(1.5rem)`) with the void/95% fallback, and keep content surfaces flat with 1px hairlines.
 - **Do** keep mechanical motion slow and linear (tens to hundreds of seconds per revolution) so it reads as ambient machinery, not animation.
 - **Do** set the name as **C∆RLOS** in Mono at display size; the ∆ is a fixed brand mark (it echoes the ∆ cut-out in the circular logo).

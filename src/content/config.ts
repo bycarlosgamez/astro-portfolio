@@ -3,12 +3,36 @@ import { glob } from 'astro/loaders';
 
 const projects = defineCollection({
   type: 'content',
-  schema: z.object({
-    title: z.string(),
-    subtitle: z.string(),
-    poster: z.string(),
-    order: z.number().int(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      subtitle: z.string(),
+      /** One concrete result, shown in lists beside the drawing; falls back to subtitle. */
+      finding: z.string().optional(),
+      /** Short meta description (search results); falls back to subtitle. */
+      description: z.string().max(160).optional(),
+      /** Only a draft may leave the poster out. */
+      poster: image().optional(),
+      posterAlt: z.string().min(1).optional(),
+      /** Narrower arrangement of the poster for phones. */
+      posterPhone: image().optional(),
+      posterCaption: z.string().optional(),
+      order: z.number().int(),
+      /** Drafts show up in `npm run dev` only; a build never includes them. */
+      draft: z.boolean().default(false),
+      role: z.string().optional(),
+      team: z.string().optional(),
+      timeline: z.string().optional(),
+      stack: z.string().optional(),
+      tldr: z
+        .array(z.object({ label: z.string(), text: z.string() }))
+        .max(5) // the result, then up to four points
+        .optional(),
+    })
+    .refine((data) => data.draft || (data.poster && data.posterAlt), {
+      message: 'poster and posterAlt are required unless this is a draft',
+      path: ['poster'],
+    }),
 });
 
 const experimentCategory = z.enum(['exper', 'design', 'develop', 'other']);

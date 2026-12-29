@@ -1,0 +1,235 @@
+/* Families, components and their parts, drawn as a tree. */
+.cs__article .cm {
+  margin-block: 2rem 2.5rem;
+}
+
+.cs__article .cm :is(ul, li, p):not(#_) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cm-family + .cm-family {
+  margin-top: 3rem;
+}
+
+.cs__article .cm h4:not([class]) {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.cm h4 span,
+.cm-name span {
+  font-size: var(--text-200);
+  font-weight: 400;
+  color: hsl(var(--color-light));
+}
+
+.cm-list {
+  display: grid;
+  align-items: start;
+  column-gap: 2rem;
+}
+
+.cm-item {
+  border-top: 1px solid hsl(var(--color-white) / 0.25);
+}
+
+.cs__article .cm .cm-name:not(#_) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.625rem;
+  padding: 0.625rem 0.25rem 0.625rem 1.5rem;
+}
+
+.cm summary {
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cm summary::-webkit-details-marker {
+  display: none;
+}
+
+.cm summary::before {
+  content: '';
+  position: absolute;
+  inset: 1.2rem auto auto 0.25rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+}
+
+.cm details[open] > summary::before {
+  rotate: 45deg;
+}
+
+.cm summary:hover {
+  background: hsl(var(--color-white) / 0.05);
+}
+
+.cm summary:focus-visible {
+  outline: 2px solid hsl(var(--color-white));
+  outline-offset: -2px;
+}
+
+.cm-body {
+  padding: 0.25rem 0 1.25rem 1.5rem;
+  font-size: var(--text-200);
+}
+
+/* One line down from the component, one branch to each part. */
+.cm-parts li {
+  position: relative;
+  padding: 0.25rem 0 0.25rem 1.5rem !important;
+}
+
+.cm-parts li::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-left: 1px solid hsl(var(--color-white) / 0.4);
+}
+
+.cm-parts li:last-child::before {
+  bottom: 50%;
+}
+
+.cm-parts li::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 0;
+  width: 1rem;
+  border-top: 1px solid hsl(var(--color-white) / 0.4);
+}
+
+.cs__article .cm .cm-uses:not(#_) {
+  margin-top: 0.875rem;
+  color: hsl(var(--color-light));
+}
+
+.cm-uses strong {
+  font-weight: 600;
+  color: hsl(var(--color-white));
+}
+
+.cm img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.cm-whole {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #eff2eb;
+}
+
+.cm-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 1rem;
+}
+
+.cs__article .cm .cm-whole + .cm-pieces:not(#_) {
+  position: relative;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid hsl(var(--color-white) / 0.4);
+}
+
+.cm-whole + .cm-pieces::before {
+  content: '';
+  position: absolute;
+  inset: -1.5rem auto auto 50%;
+  height: 1.5rem;
+  border-left: 1px solid hsl(var(--color-white) / 0.4);
+}
+
+.cs__article .cm .cm-pieces + .cm-parts:not(#_) {
+  margin-top: 1rem;
+}
+
+.cm-pieces li {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+}
+
+.cm-shot {
+  display: grid;
+  place-items: center;
+  justify-self: start;
+  min-width: 4.5rem;
+  min-height: 4.25rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eff2eb;
+}
+
+.cm-shot.is-white {
+  background: #fff;
+}
+
+/* The same form in a wide and a narrow window, at the same height. */
+.cs-responsive {
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 1.5rem;
+}
+
+.cs-responsive__shot {
+  position: relative;
+}
+
+.cs__article .cs-responsive :is(p, h4):not(#_) {
+  max-width: none;
+  margin: 0;
+}
+
+.cs__article .cs-responsive h4:not(#_) {
+  margin-top: 0.75rem;
+}
+
+.cs-responsive img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.cs-frame.is-zone {
+  border-width: 1px;
+  border-radius: 0;
+  background: hsl(var(--frame) / 0.25);
+}
+
+.cs-responsive section:last-child {
+  max-width: 16rem;
+}
+
+@media (min-width: 40em) {
+  .cm-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cm-item.is-featured {
+    grid-column: 1 / -1;
+  }
+
+  .cs-responsive {
+    grid-template-columns: 1.242fr 0.433fr;
+  }
+
+  .cs-responsive section:last-child {
+    max-width: none;
+  }
+}

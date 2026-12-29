@@ -1,55 +1,130 @@
 ---
+import { getEntry } from 'astro:content';
 import Main from '../layouts/Main.astro';
-import Background from '../components/Background.astro';
+import CarlosToken from '../components/CarlosToken.astro';
+import WorkRow from '../components/WorkRow.astro';
+
+const study = await getEntry('projects', 'design-system');
+const spacing = await getEntry('experiments', 'spacing');
+if (!study || !spacing?.data.published) throw new Error('Home links to work that is not published');
 ---
 
 <Main
   title='Carlos Gamez | Homepage'
-  bodyClass='home'
+  bodyClass='home drawing'
   description='Carlos Gamez is a Design Engineer focused on design systems and thoughtful interfaces.'
 >
-  <Background />
-  <main id='main' class='grid-container grid-container--home'>
-    <div class='flow'>
-      <h1 class='color-light text-500 uppercase font-condensed tracking-xl'>
-        Hey, I'm <span
-          class='text-900 color-white font-mono block'
-          style='margin-inline-start: -.13em;'
-          aria-hidden='true'>C∆RLOS</span
-        >
-        <span class='sr-only'>Carlos</span>
-      </h1>
-      <p>
-        I’m a Design Engineer focused on design systems and thoughtful interfaces. I design and build components, prototype interactions, and bring products to life through code, connecting visual design and frontend engineering, from the foundations of a system to the details people interact with.
-      </p>
-    </div>
-    <div>
-      <a
-        href='/experiments'
-        class='button-large uppercase font-mono color-dark text-600 bg-white'
-        >Explore</a
-      >
-    </div>
-  </main>
+  <div class='sheet'>
+    <main id='main'>
+      <div class='intro'>
+        <h1><span aria-hidden='true'>C∆RLOS</span><span class='sr-only'>Carlos</span></h1>
+        <div>
+          <p>
+            I’m a Design Engineer. I started out designing objects; now I design and build interfaces. I also build chairs and make music.
+          </p>
+          <a class='cta' href='/about'>About me and contact</a>
+        </div>
+      </div>
+      <CarlosToken />
+      <ul class='work' role='list'>
+        <WorkRow kind='Case study' slug='design-system' href='/projects/design-system' title={study.data.title} text={study.data.finding ?? study.data.subtitle} />
+        <WorkRow kind='Experiment' slug='spacing' href='/experiments/spacing' title={spacing.data.title} text={spacing.data.description} />
+      </ul>
+    </main>
+  </div>
 </Main>
 
 <style>
-  .grid-container--home {
-    position: relative;
+  /* On a computer the first screen always ends with the next title, so it's clear
+     the page goes on: these spaces shrink with the window's height. */
+  main {
+    --part-space: clamp(2.5rem, 20vh - 6.25rem, 5.5rem);
   }
 
-  @media (min-width: 45em) {
-    .grid-container--home {
-      padding-bottom: max(6rem, 20vh);
-      align-items: end;
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem 3rem;
+    align-items: end;
+    padding-block: clamp(1.25rem, 10vh - 3rem, 3.5rem) var(--part-space);
+  }
 
-      & > *:first-child {
-        grid-column: 2;
-      }
+  h1 {
+    margin-left: -0.06em;
+    font: 400 clamp(4.4rem, 11vw, 9.375rem)/0.8 var(--font-family-mono);
+    letter-spacing: -0.02em;
+  }
 
-      & > *:last-child {
-        grid-column: 3;
-      }
+  .intro p {
+    font-size: 1.1875rem;
+    text-wrap: pretty;
+  }
+
+  /* Most space between the parts, less inside them. */
+  .work {
+    --row-space: 6rem;
+    margin: var(--part-space) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .work > :global(li:first-child) {
+    padding-top: clamp(2rem, 20vh - 6.75rem, 6rem);
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.375rem;
+    margin-top: 1.75rem;
+    padding-inline: 1.625rem;
+    font-size: 1.1875rem;
+    font-weight: 500;
+    color: var(--paper);
+    background: var(--ink);
+    border-radius: 0.5rem;
+    text-decoration: none;
+  }
+
+  .cta:hover {
+    text-decoration: underline;
+  }
+
+  /* Small laptops */
+  @media (min-width: 44.01rem) and (max-height: 45rem) {
+    main {
+      --part-space: 1.75rem;
+    }
+
+    .cta {
+      margin-top: 1.25rem;
+    }
+
+    .work > :global(li:first-child) {
+      padding-top: 1.5rem;
+    }
+  }
+
+  @media (max-width: 44rem) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .intro {
+      padding-block: 2rem 4rem;
+    }
+
+    h1 {
+      font-size: min(22.5vw, 8rem);
+    }
+
+    .work {
+      --row-space: 4rem;
+      margin-top: 4.5rem;
+    }
+
+    .work > :global(li:first-child) {
+      padding-top: var(--row-space);
     }
   }
 </style>

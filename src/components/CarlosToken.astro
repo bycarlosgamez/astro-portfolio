@@ -1,0 +1,345 @@
+---
+// Drawn like the case study's token diagram: a value, a name, and the parts that use it.
+// The four rows line up with the four branches of the connector.
+const branches = [12.5, 37.5, 62.5, 87.5];
+---
+
+<figure data-token aria-label='What I am, what I work on, and where to see it'>
+  <a class='value' href='/about'><i></i><span class='name'>design/engineer</span></a>
+  <div class='axis'></div>
+  <a class='role' href='/projects'><span class='ring'></span><span class='name'>design.systems</span></a>
+  <svg class='branches' viewBox='0 0 100 100' preserveAspectRatio='none' aria-hidden='true'>
+    <path d={`M0 50H50M50 ${branches[0]}V${branches[3]}${branches.map((y) => `M50 ${y}H94`).join('')}`}></path>
+    {branches.map((y) => <path class='route' data-path d={`M0 50H50V${y}H94`} />)}
+    {branches.map((y) => <path class='pulse' d={`M0 50H50V${y}H94`} />)}
+  </svg>
+  <ul role='list'>
+    <li><span class='part'><a href='/projects/design-system'>Tokens and components</a></span><span>Case study</span></li>
+    <li><span class='part'><a href='/experiments/spacing'>Spacing checker</a></span><span>Experiment</span></li>
+    <li data-needs-js data-contact>
+      <span class='part'><button type='button' data-copy-email='carlos.gamez.glez@gmail.com'>Email</button></span>
+      <span role='status' data-copy-status>Contact</span>
+    </li>
+    <li data-needs-js>
+      <span class='part themes' role='group' aria-label='Theme'>
+        <button type='button' data-set-theme='light'>Light</button>
+        <button type='button' data-set-theme='dark'>Dark</button>
+      </span>
+      <span>Theme</span>
+    </li>
+  </ul>
+  <noscript><style is:inline>[data-needs-js] { visibility: hidden; }</style></noscript>
+</figure>
+
+<style>
+  /* Solid ink is kept for the main button. Here only the words you press are ink;
+     outlines, names and shapes stay slate so the drawing sits behind it. */
+  figure {
+    display: grid;
+    grid-template-columns: 9rem minmax(1.5rem, 1fr) 15rem minmax(4rem, 1.1fr) 25rem;
+    align-items: center;
+  }
+
+  .value,
+  .role {
+    position: relative;
+    display: block;
+    text-decoration: none;
+  }
+
+  .value i {
+    display: block;
+    width: 9rem;
+    height: 9rem;
+    background: var(--solid);
+  }
+
+  .ring {
+    display: block;
+    height: 5.5rem;
+    border: 3px solid var(--construction);
+    border-radius: 0.75rem;
+  }
+
+  .name {
+    position: absolute;
+    top: 100%;
+    margin-top: 0.75rem;
+    font: 400 0.9375rem/1.4 var(--font-family-mono);
+    white-space: nowrap;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .value:hover i {
+    background: var(--construction);
+  }
+
+  .role:hover .ring {
+    border-color: var(--ink-soft);
+  }
+
+  :is(.value, .role):hover .name {
+    color: var(--ink);
+    text-decoration-thickness: 2px;
+  }
+
+  .axis {
+    border-top: 1px dashed var(--construction);
+  }
+
+  .branches {
+    display: block;
+    align-self: stretch;
+    width: 100%;
+    height: 100%;
+  }
+
+  .branches path {
+    fill: none;
+    stroke: var(--construction);
+    stroke-dasharray: 4 4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Instant on purpose: a fade leaves the line half grey. */
+  .branches .route {
+    visibility: hidden;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: none;
+  }
+
+  /* On its own, one path at a time lights up: square, name, then one part.
+     Four seconds each. Pointing at anything stops it and shows that path instead. */
+  .branches .pulse {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 320;
+    stroke-dashoffset: 320;
+  }
+
+  .axis {
+    position: relative;
+  }
+
+  .axis::after {
+    content: '';
+    position: absolute;
+    inset: -1.5px 0 auto;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    figure:not(:has(:is(a, button):is(:hover, :focus-visible))) {
+      & .axis::after {
+        animation: axis 4s linear infinite;
+      }
+
+      & .ring {
+        animation: ring 4s linear infinite;
+      }
+
+      & .pulse {
+        animation: path 16s linear infinite backwards;
+      }
+
+      & .part:not(.themes) > *,
+      & .themes {
+        animation: part 16s linear infinite backwards;
+      }
+
+      & .pulse:nth-of-type(7),
+      & li:nth-child(2) .part > * {
+        animation-delay: 4s;
+      }
+
+      & .pulse:nth-of-type(8),
+      & li:nth-child(3) .part > * {
+        animation-delay: 8s;
+      }
+
+      & .pulse:nth-of-type(9),
+      & li:nth-child(4) .themes {
+        animation-delay: 12s;
+      }
+    }
+  }
+
+  @keyframes axis {
+    0% { transform: scaleX(0); opacity: 1; }
+    12%, 78% { transform: scaleX(1); opacity: 1; }
+    90%, 100% { transform: scaleX(1); opacity: 0; }
+  }
+
+  @keyframes ring {
+    0%, 12% { border-color: var(--construction); }
+    15%, 78% { border-color: var(--accent); }
+    90%, 100% { border-color: var(--construction); }
+  }
+
+  @keyframes path {
+    0%, 3.75% { stroke-dashoffset: 320; opacity: 1; }
+    9%, 19.5% { stroke-dashoffset: 0; opacity: 1; }
+    22.5%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+
+  @keyframes part {
+    0%, 8.5% { box-shadow: 0 0 0 1.5px transparent; }
+    9.5%, 19.5% { box-shadow: 0 0 0 1.5px var(--accent); }
+    22.5%, 100% { box-shadow: 0 0 0 1.5px transparent; }
+  }
+
+  figure:has(li:nth-child(1) :is(a, button):is(:hover, :focus-visible)) .route:nth-of-type(2),
+  figure:has(li:nth-child(2) :is(a, button):is(:hover, :focus-visible)) .route:nth-of-type(3),
+  figure:has(li:nth-child(3) :is(a, button):is(:hover, :focus-visible)) .route:nth-of-type(4),
+  figure:has(li:nth-child(4) :is(a, button):is(:hover, :focus-visible)) .route:nth-of-type(5),
+  figure:has(:is(.value, .role):is(:hover, :focus-visible)) .route {
+    visibility: visible;
+  }
+
+  figure:has(:is(.value, li a, li button):is(:hover, :focus-visible)) .axis {
+    border-top: 1.5px solid var(--ink);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 18.5rem 1fr;
+    gap: 0.9rem;
+    align-items: center;
+    height: 4.25rem;
+    color: var(--ink-soft);
+  }
+
+  .part {
+    display: flex;
+  }
+
+  .part :is(a, button) {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding-inline: 1rem;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--hatch);
+    border-radius: 0.5rem;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .part:not(.themes) :is(a, button):hover {
+    background: var(--solid);
+    border-color: var(--ink);
+  }
+
+  [data-copied] {
+    color: var(--accent);
+  }
+
+  .themes {
+    justify-self: start;
+    padding: 0.1875rem;
+    background: var(--solid);
+    border-radius: 0.6875rem;
+  }
+
+  .themes button {
+    border-color: transparent;
+  }
+
+  .themes button[aria-pressed='true'] {
+    background: var(--paper);
+  }
+
+  /* Small laptops: leaves room for the next title on the first screen. */
+  @media (min-width: 44.01rem) and (max-height: 45rem) {
+    li {
+      height: 3.5rem;
+    }
+  }
+
+  @media (max-width: 68rem) {
+    figure {
+      grid-template-columns: 7rem minmax(1.5rem, 1fr) 9rem minmax(3rem, 1fr) 20rem;
+    }
+
+    .value i {
+      width: 7rem;
+      height: 7rem;
+    }
+
+    li {
+      grid-template-columns: 13.75rem minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+  }
+
+  @media (max-width: 44rem) {
+    figure {
+      grid-template-columns: 7rem minmax(3rem, 1fr) minmax(0, 13rem);
+      row-gap: 3.25rem;
+    }
+
+    .branches {
+      display: none;
+    }
+
+    ul {
+      grid-column: 1 / -1;
+      padding-left: 1.25rem;
+      border-left: 1px dashed var(--construction);
+    }
+
+    li {
+      height: 4.5rem;
+    }
+  }
+
+  @media (max-width: 23.5rem) {
+    figure {
+      grid-template-columns: 7rem minmax(1.5rem, 1fr) 8rem;
+    }
+
+    li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+      height: auto;
+      padding-block: 0.6rem;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/copy-email';
+
+  const root = document.documentElement;
+  const themes = document.querySelectorAll<HTMLButtonElement>('[data-set-theme]');
+  const showTheme = () =>
+    themes.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.setTheme === root.dataset.theme)));
+
+  themes.forEach((button) =>
+    button.addEventListener('click', () => {
+      root.dataset.theme = button.dataset.setTheme;
+      showTheme();
+      try {
+        localStorage.setItem('theme', button.dataset.setTheme ?? 'light');
+      } catch {
+        // Storage can be blocked; the theme still changes for this visit.
+      }
+    }),
+  );
+  showTheme();
+</script>

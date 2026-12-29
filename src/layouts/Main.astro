@@ -1,7 +1,9 @@
 ---
 import HeaderPrimary from '../components/HeaderPrimary.astro';
+import HeaderDrawing from '../components/HeaderDrawing.astro';
 
 import '../styles/global.css';
+import '../styles/drawing.css';
 
 type NavSection = 'home' | 'experiments' | 'projects' | 'about';
 
@@ -35,6 +37,9 @@ const currentSection = bodyClass
   .split(/\s+/)
   .map((token) => bodyClassToNav[token])
   .find((section): section is NavSection => section !== undefined);
+
+// Pages move to the new look one at a time (see src/styles/drawing.css).
+const isDrawing = bodyClass.split(/\s+/).includes('drawing');
 ---
 
 <!doctype html>
@@ -48,6 +53,16 @@ const currentSection = bodyClass
 
     <title>{title}</title>
 
+    {
+      isDrawing && (
+        <script is:inline>
+          // Before first paint, so a saved dark theme never flashes light.
+          try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; }
+          catch { document.documentElement.dataset.theme = 'light'; }
+        </script>
+      )
+    }
+
     <link rel='preconnect' href='https://fonts.googleapis.com' />
     <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
     <link
@@ -58,7 +73,7 @@ const currentSection = bodyClass
   </head>
   <body class={bodyClass}>
     <a class='skip-link' href='#main'>Skip to content</a>
-    <HeaderPrimary currentSection={currentSection} />
+    {isDrawing ? <HeaderDrawing currentSection={currentSection} /> : <HeaderPrimary currentSection={currentSection} />}
     {
       isMarkdownPage ? (
         <main id='main' class='markdown-page flow'>

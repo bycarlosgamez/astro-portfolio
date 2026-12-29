@@ -1,0 +1,393 @@
+/* Parts used inside a case study's Markdown body. */
+
+.cs-answers,
+.cs-overview {
+  margin-block: 2rem;
+}
+
+.cs-answers dt,
+.cs-overview dt,
+.token-map__title {
+  font-weight: 600;
+}
+
+.cs-answers dd,
+.cs-overview dd {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.cs-answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 1.5rem 2rem;
+}
+
+.cs-answers dt {
+  margin-bottom: 0.5rem;
+}
+
+.cs-overview > div {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 0.875rem;
+  border-top: 1px solid hsl(var(--color-white) / 0.1);
+}
+
+.cs-overview > div:last-child {
+  border-bottom: 1px solid hsl(var(--color-white) / 0.1);
+}
+
+.cs-overview small {
+  font-size: var(--text-200);
+  color: hsl(var(--color-light));
+}
+
+.cs-overview small::before {
+  content: '(';
+}
+
+.cs-overview small::after {
+  content: ')';
+}
+
+/* An image with its parts framed and numbered, and a legend with the same numbers. */
+.cs-anatomy {
+  margin-block: 1.5rem 2.5rem;
+}
+
+.cs-anatomy__wide,
+.cs-anatomy__phone {
+  position: relative;
+}
+
+.cs-anatomy__wide {
+  display: none;
+}
+
+.cs-frame {
+  --frame: var(--color-slate-950);
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid hsl(var(--frame));
+  border-radius: 4px;
+}
+
+.cs-frame b {
+  position: absolute;
+  inset: -0.7rem -0.7rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: hsl(var(--frame));
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #fff;
+}
+
+.cs-frame.is-low b {
+  inset: auto 0.25rem 0.25rem auto;
+}
+
+.cs-frame.is-start b {
+  inset: -0.7rem auto auto -0.7rem;
+}
+
+.cs-frame.is-in b {
+  inset: 0.25rem 0.25rem auto auto;
+}
+
+.cs-frame.is-mid b {
+  inset: 50% auto auto calc(50% - 0.625rem);
+}
+
+.cs__article .cs-anatomy p:not([class]) {
+  max-width: none;
+}
+
+.cs__article .cs-anatomy ol:not([class]) {
+  counter-reset: part;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 0.75rem 2rem;
+  max-width: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-anatomy li {
+  counter-increment: part;
+  position: relative;
+  padding-inline-start: 2rem;
+  font-size: var(--text-200);
+  color: hsl(var(--color-light));
+}
+
+.cs-anatomy li::before {
+  content: counter(part);
+  position: absolute;
+  inset: 0.1em auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid hsl(var(--color-white) / 0.55);
+  border-radius: 50%;
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: hsl(var(--color-white));
+}
+
+.cs-anatomy li strong {
+  display: block;
+  font-size: var(--text-400);
+  font-weight: 600;
+  color: hsl(var(--color-white));
+}
+
+/* Variants and the component gallery: an image, a name, and why it exists. */
+.cs-variants,
+.cs-gallery {
+  display: grid;
+  gap: 2.5rem 2rem;
+  margin-block: 1.5rem 2.5rem;
+}
+
+.cs-variants {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
+
+.cs-variants--two,
+.cs-gallery {
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}
+
+.cs__article .cs-variants h5,
+.cs__article .cs-gallery h3:not([class]) {
+  margin: 0.875rem 0 0.375rem;
+  font-family: inherit;
+  font-size: var(--text-400);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: hsl(var(--color-white));
+}
+
+.cs__article :is(.cs-variants, .cs-gallery) p {
+  margin: 0;
+}
+
+.cs__article .cs-variants h5 ~ p,
+.cs__article .cs-gallery .cs-sub {
+  margin-top: 0.375rem;
+  font-size: var(--text-200);
+  color: hsl(var(--color-light));
+}
+
+.cs-variants p strong,
+.cs-overview dd strong {
+  font-weight: 600;
+  color: hsl(var(--color-white));
+}
+
+.cs-overview code,
+.cs-token code {
+  overflow-wrap: anywhere;
+}
+
+/* One token on one row: value, name, use, reason. */
+.cs-token {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 1.25rem 1.5rem;
+  margin-block: 2.5rem 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid hsl(var(--color-white) / 0.25);
+}
+
+.cs-token dt {
+  margin-bottom: 0.375rem;
+  font-size: var(--text-200);
+  color: hsl(var(--color-light));
+}
+
+.cs-token dd {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.cs-token i {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-end: 0.5rem;
+  border: 1px solid hsl(var(--color-white) / 0.35);
+  vertical-align: -0.3em;
+}
+
+/* Token map */
+.token-map {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 2.5rem 1rem;
+}
+
+.token-map svg {
+  display: none;
+}
+
+.cs__article .token-map .token-map__title {
+  margin: 0 0 0.75rem;
+}
+
+.cs__article .token-map ul {
+  display: grid;
+  gap: 0.75rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs__article .token-map .token-map__col li {
+  margin: 0;
+  border: 1px solid hsl(var(--color-white) / 0.25);
+  border-radius: 8px;
+  background: hsl(var(--color-dark));
+}
+
+.token-map li:not(:has(button)),
+.token-map button {
+  display: grid;
+  align-content: center;
+  gap: 0.125rem;
+  padding: 0.75rem 0.875rem;
+}
+
+.token-map button {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.token-map button:hover {
+  background: hsl(var(--color-white) / 0.04);
+}
+
+.cs__article .token-map .token-map__col li.is-on {
+  border-color: hsl(var(--color-white));
+}
+
+.token-map li:has(i) {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+
+.token-map i {
+  grid-row: span 2;
+  align-self: center;
+  aspect-ratio: 1;
+  border: 1px solid hsl(var(--color-white) / 0.35);
+  border-radius: 50%;
+}
+
+.token-map b {
+  font-family: var(--font-family-mono);
+  font-size: var(--text-200);
+  font-weight: 400;
+  letter-spacing: var(--tracking-sm);
+  overflow-wrap: anywhere;
+}
+
+.token-map span {
+  font-size: var(--text-200);
+  line-height: 1.35;
+  color: hsl(var(--color-light));
+  overflow-wrap: anywhere;
+}
+
+.cs__article .token-map .token-map__status {
+  max-width: none;
+  font-family: var(--font-family-mono);
+  font-size: var(--text-200);
+  letter-spacing: var(--tracking-sm);
+}
+
+/* Stacked: the result sits right under the tokens that change it. */
+@media (max-width: 39.99em) {
+  .token-map__status {
+    order: 1;
+  }
+
+  .token-map__col:nth-of-type(3) {
+    order: 2;
+  }
+}
+
+@media (min-width: 40em) {
+  .cs-overview > div {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .cs-overview--wide > div {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .cs-anatomy__wide {
+    display: block;
+  }
+
+  .cs-anatomy__phone {
+    display: none;
+  }
+
+  .token-map {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 6vw, 4rem);
+  }
+
+  .token-map__col {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .cs__article .token-map ul {
+    grid-auto-rows: 1fr;
+  }
+
+  .token-map svg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .token-map path {
+    fill: none;
+    stroke: hsl(var(--color-white) / 0.25);
+  }
+
+  .token-map path.is-on {
+    stroke: hsl(var(--color-white));
+    stroke-width: 2;
+  }
+
+  .token-map__status {
+    grid-column: 1 / -1;
+  }
+}

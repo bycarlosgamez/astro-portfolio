@@ -1,0 +1,59 @@
+---
+import SearchBoxes from './drawings/SearchBoxes.astro';
+import SpacingCard from './drawings/SpacingCard.astro';
+
+type Props = { href: string; title: string; text: string; slug: string; /** Says what it is, where kinds are mixed. */ kind?: string };
+const { href, title, text, slug, kind } = Astro.props;
+
+// Each piece gets a drawing that explains it. Without one, the slot is used (a picture).
+const Drawing = { 'design-system': SearchBoxes, spacing: SpacingCard }[slug];
+---
+
+<li>
+  <div>
+    <h2><a href={href}>{title}</a></h2>
+    {kind && <p class='kind'>{kind}</p>}
+    <p>{text}</p>
+    <slot name='facts' />
+  </div>
+  {Drawing ? <Drawing /> : <slot />}
+</li>
+
+<style>
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2rem 3rem;
+    align-items: center;
+    padding-block: var(--row-space, 3rem) var(--row-space, 4rem);
+    border-top: 1.5px solid var(--ink);
+  }
+
+  h2 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 40ch;
+    text-wrap: pretty;
+    color: var(--ink-soft);
+  }
+
+  .kind {
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  @media (max-width: 44rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--row-space, 2rem) var(--row-space, 3rem);
+    }
+  }
+</style>

@@ -311,7 +311,7 @@ select {
   letter-spacing: var(--tracking-2xl);
 
   & > span:first-child {
-    color: hsl(var(--color-white) / 0.25);
+    color: hsl(var(--color-white) / 0.55);
     margin-right: 0.5em;
     font-weight: 700;
   }
@@ -434,40 +434,18 @@ select {
   }
 }
 
-.home {
-  position: relative;
-
-  overflow: hidden;
-}
-
 body.experiments {
-  --experiment-sidebar-width: 0px;
-  --experiment-content-max: 48rem;
   --experiment-layout-gutter: 1rem;
-  --experiment-mobile-bar-height: 3.25rem;
-}
-
-/* The lab fills exactly the space under the header, whatever height the header
-   ends up at (text zoom, wrapping), instead of subtracting an estimated value. */
-body.experiments.experiments-index {
-  overflow: hidden;
-  height: 100dvh;
-  max-height: 100dvh;
-  grid-template-rows: min-content minmax(0, 1fr);
 }
 
 @media (min-width: 45em) {
   body.experiments {
-    --experiment-sidebar-width: min(16rem, 38vw);
-    --experiment-content-max: 40rem;
     --experiment-layout-gutter: clamp(1rem, 2vw, 1.5rem);
   }
 }
 
 @media (min-width: 63em) {
   body.experiments {
-    --experiment-sidebar-width: 20rem;
-    --experiment-content-max: 48rem;
     --experiment-layout-gutter: clamp(1rem, 3vw, 2rem);
   }
 }

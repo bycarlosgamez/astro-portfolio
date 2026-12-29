@@ -1,0 +1,43 @@
+---
+// The spacing checker's sample card: 18 px of padding and a 14 px gap, neither on its scale.
+const SCALE = 2.2;
+const [left, top, right, bottom] = [1, 1, 461, 225];
+const pad = 18 * SCALE;
+const gap = { y: 86, height: 14 * SCALE };
+const inner = { x: left + pad, y: top + pad, right: right - pad, bottom: bottom - pad };
+const gapEnd = gap.y + gap.height;
+---
+
+<svg
+  class='plan'
+  viewBox='0 0 600 226'
+  role='img'
+  aria-label='A card with its 18 pixel padding and 14 pixel gap hatched, because neither is on the spacing scale.'
+>
+  <defs>
+    <pattern id='hatch-card' width='7' height='7' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'>
+      <path d='M0 0V7' stroke='var(--hatch)' stroke-width='1.5'></path>
+    </pattern>
+  </defs>
+  <path
+    fill='url(#hatch-card)'
+    fill-rule='evenodd'
+    d={`M${left} ${top}H${right}V${bottom}H${left}ZM${inner.x} ${inner.y}V${inner.bottom}H${inner.right}V${inner.y}Z`}
+  ></path>
+  <rect fill='url(#hatch-card)' x={inner.x} y={gap.y} width={inner.right - inner.x} height={gap.height}></rect>
+  <path class='outline' fill='none' d={`M${left} ${top}H${right}V${bottom}H${left}Z`}></path>
+  <path
+    class='helper'
+    d={`M${inner.x} ${inner.y}H${inner.right}V${inner.bottom}H${inner.x}ZM${inner.x} ${gap.y}H${inner.right}M${inner.x} ${gapEnd}H${inner.right}`}
+  ></path>
+  <rect x={inner.x} y='56' width='200' height='14' fill='var(--ink)'></rect>
+  <rect x={inner.x} y='132' width='345' height='9' fill='var(--ink-soft)'></rect>
+  <rect x={inner.x} y='153' width='285' height='9' fill='var(--ink-soft)'></rect>
+  <path
+    class='helper'
+    d={`M${right} ${top}h22M${inner.right} ${inner.y}h${pad + 22}M${inner.right} ${gap.y}h${pad + 22}M${inner.right} ${gapEnd}h${pad + 22}`}
+  ></path>
+  <path class='measure' d={`M477 ${top}V${inner.y}M477 ${gap.y}V${gapEnd}`}></path>
+  <text class='size' x='491' y={(top + inner.y) / 2 + 5}>18 px</text>
+  <text class='size' x='491' y={(gap.y + gapEnd) / 2 + 5}>14 px</text>
+</svg>

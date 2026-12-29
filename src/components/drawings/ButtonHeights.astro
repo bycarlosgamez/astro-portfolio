@@ -1,0 +1,52 @@
+---
+// The Button comparison from the design system case study. Heights are the real ones, in px;
+// widths and corners are measured from the screenshot there.
+const SCALE = 2.2;
+const GAP = 8;
+const rows = [
+  { sizes: [[64, 38.8], [84, 40.5], [67, 42.3]], base: 97, replaced: true },
+  { sizes: [[64, 28], [84, 36], [73, 44]], base: 222, replaced: false },
+].map(({ sizes, base, replaced }) => {
+  let x = 1;
+  const buttons = sizes.map(([w, h]) => {
+    const button = { x, y: base - h * SCALE, width: w * SCALE, height: h * SCALE };
+    x += button.width + GAP;
+    return button;
+  });
+  const heights = sizes.map(([, h]) => h);
+  const [small, large] = [Math.min(...heights), Math.max(...heights)];
+  return {
+    base,
+    replaced,
+    buttons,
+    end: x - GAP,
+    top: base - large * SCALE,
+    bottom: base - small * SCALE,
+    difference: `${Number((large - small).toFixed(1))} px`,
+  };
+});
+---
+
+<svg
+  class='plan'
+  viewBox='0 0 600 226'
+  role='img'
+  aria-label='Button heights, to scale. Above, today: small and large differ by 3.5 pixels. Below, proposed: they differ by 16 pixels.'
+>
+  <defs>
+    <pattern id='hatch-buttons' width='7' height='7' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'>
+      <path d='M0 0V7' stroke='var(--hatch)' stroke-width='1.5'></path>
+    </pattern>
+  </defs>
+  {rows.map((row) => (
+    <g>
+      {row.buttons.map((button) => (
+        <rect class='outline' {...button} rx='13' fill={row.replaced ? 'url(#hatch-buttons)' : 'var(--solid)'} />
+      ))}
+      <path class='helper' d={`M${row.end} ${row.top}h22M${row.end} ${row.bottom}h22`} />
+      <path class='outline' d={`M0 ${row.base}H${row.end + 22}`} />
+      <path class='measure' d={`M${row.end + 16} ${row.top}V${row.bottom}`} />
+      <text class='size' x={row.end + 30} y={(row.top + row.bottom) / 2 + 5}>{row.difference}</text>
+    </g>
+  ))}
+</svg>

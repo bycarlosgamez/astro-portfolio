@@ -4,15 +4,12 @@ import { demoModules, demoPathForSlug, hasDemo } from '../../experiments/demo-re
 import Main from '../../layouts/Main.astro';
 
 export async function getStaticPaths() {
-  const entries = await getCollection(
-    'experiments',
-    ({ data }) => data.published === true && data.display === 'full-page',
-  );
+  const entries = await getCollection('experiments', ({ data }) => data.published);
 
   return entries.map((entry) => {
     if (!hasDemo(entry.id)) {
       throw new Error(
-        `[experiments] "${entry.id}" is published full-page but src/experiments/demos/${entry.id}.astro is missing.`,
+        `[experiments] "${entry.id}" is published but src/experiments/demos/${entry.id}.astro is missing.`,
       );
     }
     return {
@@ -31,10 +28,10 @@ const module = await load();
 const Demo = module.default;
 ---
 
-<Main title={`Carlos Gamez | ${title}`} bodyClass='experiments'>
+<Main title={`Carlos Gamez | ${title}`} bodyClass='experiments drawing wide'>
   <main id='main' class='experiment-detail'>
     <p class='experiment-detail__back'>
-      <a class='font-mono uppercase color-light' href='/experiments'>← Back to experiments</a>
+      <a href='/experiments'>All experiments</a>
     </p>
     <div class='experiment-detail__stage'>
       <Demo />
@@ -46,7 +43,7 @@ const Demo = module.default;
   .experiment-detail {
     padding-inline: var(--experiment-layout-gutter, 1rem);
     padding-block: 1.25rem 0;
-    min-height: calc(100dvh - clamp(5.5rem, 14vh, 9.5rem));
+    min-height: calc(100dvh - 6.25rem);
     display: flex;
     flex-direction: column;
     box-sizing: border-box;

@@ -1,0 +1,1035 @@
+[
+ {
+  "name": "Forms",
+  "components": [
+   {
+    "name": "Text field",
+    "status": "",
+    "parts": [
+     "Label",
+     "Input box",
+     "Start icon or text (optional)",
+     "End icon or text (optional)",
+     "Help text or error text"
+    ],
+    "uses": [
+     "Form control",
+     "Form helper text",
+     "Input adornment",
+     "Input label",
+     "Select"
+    ],
+    "pictures": [
+     [
+      "forms-label",
+      "Label"
+     ],
+     [
+      "forms-input-box",
+      "Input box"
+     ],
+     [
+      "forms-start-icon",
+      "Icon"
+     ],
+     [
+      "forms-help-text",
+      "Help text"
+     ],
+     [
+      "forms-error-text",
+      "Error text"
+     ]
+    ],
+    "whole": [
+     "whole-text-field",
+     "A text field with a label, an icon, a value and help text."
+    ]
+   },
+   {
+    "name": "Search field",
+    "status": "",
+    "parts": [
+     "Label (visible or for screen readers only)",
+     "Input box",
+     "Search icon",
+     "Clear button"
+    ],
+    "uses": [
+     "Icon button",
+     "Input adornment",
+     "Text field"
+    ],
+    "pictures": [
+     [
+      "forms-clear-button",
+      "Clear button"
+     ]
+    ]
+   },
+   {
+    "name": "Select",
+    "status": "",
+    "parts": [
+     "Input box",
+     "Arrow",
+     "Options menu",
+     "Menu option"
+    ],
+    "uses": [
+     "Menu",
+     "Menu item"
+    ],
+    "pictures": [
+     [
+      "forms-select-arrow",
+      "Arrow"
+     ],
+     [
+      "forms-menu-option",
+      "Menu option"
+     ]
+    ]
+   },
+   {
+    "name": "Filter bar",
+    "status": "",
+    "parts": [
+     "Search slot",
+     "Filters slot",
+     "Clear filters button",
+     "Actions slot",
+     "Result count"
+    ],
+    "uses": [
+     "Box",
+     "Button",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Form control",
+    "status": "",
+    "parts": [
+     "Groups a label, a control and its help text"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Form labels",
+    "status": "",
+    "parts": [
+     "Input label",
+     "Form label (group heading)",
+     "Control label (text beside a checkbox, radio or switch)",
+     "Form group",
+     "Help text"
+    ],
+    "uses": [
+     "Typography"
+    ]
+   },
+   {
+    "name": "Input adornment",
+    "status": "",
+    "parts": [
+     "Icon or text inside a field"
+    ],
+    "uses": [
+     "Typography"
+    ]
+   },
+   {
+    "name": "Checkbox",
+    "status": "",
+    "parts": [
+     "Box",
+     "Tick or dash",
+     "Hover area"
+    ],
+    "uses": [],
+    "pictures": [
+     [
+      "forms-checkbox",
+      "Checkbox"
+     ]
+    ]
+   },
+   {
+    "name": "Radio",
+    "status": "",
+    "parts": [
+     "Circle",
+     "Dot",
+     "Hover area",
+     "Radio group"
+    ],
+    "uses": [
+     "Form group"
+    ],
+    "pictures": [
+     [
+      "forms-radio",
+      "Radio"
+     ]
+    ]
+   },
+   {
+    "name": "Switch",
+    "status": "",
+    "parts": [
+     "Track",
+     "Thumb"
+    ],
+    "uses": [],
+    "pictures": [
+     [
+      "forms-switch",
+      "Switch"
+     ]
+    ]
+   },
+   {
+    "name": "Button",
+    "status": "",
+    "parts": [
+     "Label",
+     "Start icon",
+     "End icon",
+     "Loading spinner"
+    ],
+    "uses": [
+     "Circular progress"
+    ]
+   },
+   {
+    "name": "Icon button",
+    "status": "",
+    "parts": [
+     "Icon"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Autocomplete",
+    "status": "In review",
+    "parts": [
+     "Input box",
+     "Clear button",
+     "Arrow button",
+     "Options list",
+     "Option"
+    ],
+    "uses": [
+     "Icon button",
+     "Paper",
+     "Text field"
+    ]
+   },
+   {
+    "name": "Segmented control",
+    "status": "In review",
+    "parts": [
+     "Track",
+     "Segment",
+     "Selected segment"
+    ],
+    "uses": [
+     "Tooltip"
+    ]
+   },
+   {
+    "name": "Selectable card",
+    "status": "In review",
+    "parts": [
+     "Icon slot",
+     "Label",
+     "Check badge"
+    ],
+    "uses": [
+     "Box",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Chat composer",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   }
+  ]
+ },
+ {
+  "name": "Navigation",
+  "components": [
+   {
+    "name": "Navigation",
+    "status": "",
+    "parts": [
+     "Frame",
+     "Icon rail",
+     "Rail link",
+     "Rail action",
+     "Section icon",
+     "Rail divider",
+     "Rail footer",
+     "Page panel",
+     "Panel title",
+     "Page item",
+     "Group (heading or folding)",
+     "Pop-up menu",
+     "Show/hide panel button",
+     "Drawer on narrow windows",
+     "Page area"
+    ],
+    "uses": [
+     "Box",
+     "Collapse",
+     "Divider",
+     "Drawer",
+     "Icon button",
+     "List",
+     "List item",
+     "List item button",
+     "List item text",
+     "List subheader",
+     "Menu",
+     "Menu item",
+     "Tooltip",
+     "Typography"
+    ],
+    "pictures": [
+     [
+      "navigation-rail-icon-rest",
+      "Section icon"
+     ],
+     [
+      "navigation-rail-icon-active",
+      "Current section"
+     ],
+     [
+      "navigation-panel-title",
+      "Panel title"
+     ],
+     [
+      "navigation-page-item-rest",
+      "Page item"
+     ],
+     [
+      "navigation-page-item-active",
+      "Current page"
+     ],
+     [
+      "navigation-group-heading",
+      "Group heading"
+     ],
+     [
+      "navigation-show-hide-button",
+      "Show or hide the panel"
+     ],
+     [
+      "navigation-pop-up",
+      "Pop-up menu"
+     ]
+    ],
+    "whole": [
+     "whole-navigation",
+     "A rail of section icons with a panel of pages beside it."
+    ]
+   },
+   {
+    "name": "Page header",
+    "status": "",
+    "parts": [
+     "Back button",
+     "Title",
+     "Subtitle",
+     "Actions slot"
+    ],
+    "uses": [
+     "Box",
+     "Icon button",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Tabs",
+    "status": "",
+    "parts": [
+     "Tab",
+     "Active line"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Menu",
+    "status": "",
+    "parts": [
+     "Surface",
+     "Menu option"
+    ],
+    "uses": [
+     "List",
+     "Paper"
+    ]
+   },
+   {
+    "name": "Drawer",
+    "status": "In review",
+    "parts": [
+     "Surface",
+     "Backdrop"
+    ],
+    "uses": [
+     "Paper"
+    ]
+   },
+   {
+    "name": "Link",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Breadcrumbs",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Sidebar",
+    "status": "Retired",
+    "parts": [
+     "Logo slot",
+     "Page item",
+     "Accordion group",
+     "Trailing items",
+     "Bottom items",
+     "Collapse button"
+    ],
+    "uses": [
+     "Box",
+     "Collapse",
+     "Divider",
+     "Icon button",
+     "List",
+     "List item",
+     "List item button",
+     "List item icon",
+     "List item text",
+     "Tooltip",
+     "Typography"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Data",
+  "components": [
+   {
+    "name": "Data table",
+    "status": "",
+    "parts": [
+     "Header row",
+     "Sort label",
+     "Row (plain, warning, error)",
+     "Cell",
+     "Loading state",
+     "Empty state",
+     "Error state with retry button",
+     "Page count",
+     "Page buttons"
+    ],
+    "uses": [
+     "Box",
+     "Button",
+     "Circular progress",
+     "Empty state",
+     "Icon button",
+     "Paper",
+     "Table",
+     "Table body",
+     "Table cell",
+     "Table container",
+     "Table head",
+     "Table pagination",
+     "Table row",
+     "Table sort label"
+    ],
+    "pictures": [
+     [
+      "data-header-cell",
+      "Header cell"
+     ],
+     [
+      "data-sort-label",
+      "Sort label"
+     ],
+     [
+      "data-body-cell",
+      "Cell"
+     ],
+     [
+      "data-row-plain",
+      "Row"
+     ],
+     [
+      "data-row-warning",
+      "Warning row"
+     ],
+     [
+      "data-row-error",
+      "Error row"
+     ],
+     [
+      "data-page-count",
+      "Page count"
+     ],
+     [
+      "data-page-button-rest",
+      "Page button"
+     ],
+     [
+      "data-page-button-current",
+      "Current page"
+     ],
+     [
+      "data-status-chip",
+      "Status chip, added by the app"
+     ],
+     [
+      "data-row-menu-button",
+      "Row menu, added by the app"
+     ],
+     [
+      "data-empty-state",
+      "Empty state"
+     ]
+    ],
+    "whole": [
+     "whole-data-table",
+     "A table of projects with a sorted column, status chips, a warning row, an error row and page buttons."
+    ]
+   },
+   {
+    "name": "Table",
+    "status": "",
+    "parts": [
+     "Table container",
+     "Table head",
+     "Table body",
+     "Table row",
+     "Table cell",
+     "Table sort label",
+     "Table pagination"
+    ],
+    "uses": [
+     "Button",
+     "Icon button",
+     "Select"
+    ]
+   },
+   {
+    "name": "Chip",
+    "status": "",
+    "parts": [
+     "Label",
+     "Icon",
+     "Delete button"
+    ],
+    "uses": []
+   },
+   {
+    "name": "List",
+    "status": "",
+    "parts": [
+     "List item",
+     "List item button",
+     "List item icon",
+     "List item text"
+    ],
+    "uses": [
+     "Typography"
+    ]
+   },
+   {
+    "name": "List subheader",
+    "status": "",
+    "parts": [
+     "Heading text"
+    ],
+    "uses": [
+     "Box"
+    ]
+   },
+   {
+    "name": "Typography",
+    "status": "",
+    "parts": [
+     "Text styles"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Avatar",
+    "status": "",
+    "parts": [
+     "Initials, icon or picture"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Divider",
+    "status": "",
+    "parts": [
+     "Line"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Tooltip",
+    "status": "",
+    "parts": [
+     "Bubble",
+     "Arrow"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Timeline",
+    "status": "",
+    "parts": [
+     "Timeline item",
+     "Separator",
+     "Dot",
+     "Connector",
+     "Content",
+     "Opposite content"
+    ],
+    "uses": [
+     "Typography"
+    ]
+   },
+   {
+    "name": "Logo",
+    "status": "",
+    "parts": [
+     "Tile",
+     "Mark"
+    ],
+    "uses": [
+     "Box"
+    ]
+   },
+   {
+    "name": "Activity timeline",
+    "status": "In review",
+    "parts": [
+     "Time",
+     "Dot and line",
+     "Title",
+     "Person",
+     "Detail",
+     "Note",
+     "List of changes"
+    ],
+    "uses": [
+     "Timeline",
+     "Timeline connector",
+     "Timeline content",
+     "Timeline dot",
+     "Timeline item",
+     "Timeline opposite content",
+     "Timeline separator",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Info table",
+    "status": "In review",
+    "parts": [
+     "Title",
+     "Row icon",
+     "Row label",
+     "Row value"
+    ],
+    "uses": [
+     "Box",
+     "Divider",
+     "Paper",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Chat message",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Change preview",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Source links",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   }
+  ]
+ },
+ {
+  "name": "Feedback",
+  "components": [
+   {
+    "name": "Alert",
+    "status": "",
+    "parts": [
+     "Icon",
+     "Title",
+     "Message",
+     "Close button or action"
+    ],
+    "uses": [
+     "Icon button",
+     "Paper",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Dialog",
+    "status": "",
+    "parts": [
+     "Backdrop",
+     "Surface",
+     "Title",
+     "Close button",
+     "Content",
+     "Content text",
+     "Actions"
+    ],
+    "uses": [
+     "Icon button",
+     "Paper",
+     "Typography",
+     "Box"
+    ]
+   },
+   {
+    "name": "Confirm dialog",
+    "status": "",
+    "parts": [
+     "Title",
+     "Content",
+     "Cancel button",
+     "Confirm button"
+    ],
+    "uses": [
+     "Button",
+     "Dialog",
+     "Dialog actions",
+     "Dialog content",
+     "Dialog title"
+    ]
+   },
+   {
+    "name": "Empty state",
+    "status": "",
+    "parts": [
+     "Icon tile",
+     "Title",
+     "Description",
+     "Actions slot"
+    ],
+    "uses": [
+     "Box",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Circular progress",
+    "status": "",
+    "parts": [
+     "Ring"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Snackbar",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Linear progress",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Action handoff",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Job progress",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Undo toast",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Assistant empty state",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   }
+  ]
+ },
+ {
+  "name": "Surfaces",
+  "components": [
+   {
+    "name": "Paper",
+    "status": "",
+    "parts": [
+     "Surface"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Chart card",
+    "status": "",
+    "parts": [
+     "Title",
+     "Chart area",
+     "Loading state",
+     "Empty state",
+     "Error state with retry button"
+    ],
+    "uses": [
+     "Alert",
+     "Box",
+     "Button",
+     "Circular progress",
+     "Paper",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Widget card",
+    "status": "In review",
+    "parts": [
+     "Title",
+     "Value",
+     "Status dot and label"
+    ],
+    "uses": [
+     "Box",
+     "Divider",
+     "Paper",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Info card",
+    "status": "In review",
+    "parts": [
+     "Avatar",
+     "Name",
+     "Subtitle"
+    ],
+    "uses": [
+     "Avatar",
+     "Box",
+     "Paper",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Assistant panel",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Result card",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Fact card",
+    "status": "Designed, not built",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Donut widget card",
+    "status": "Retired",
+    "parts": [
+     "Title",
+     "Donut chart",
+     "Total",
+     "Legend"
+    ],
+    "uses": [
+     "Box",
+     "Paper",
+     "Typography"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Layout",
+  "components": [
+   {
+    "name": "Box",
+    "status": "",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Grid",
+    "status": "",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Stack",
+    "status": "",
+    "parts": [],
+    "uses": []
+   },
+   {
+    "name": "Collapse",
+    "status": "",
+    "parts": [],
+    "uses": []
+   }
+  ]
+ },
+ {
+  "name": "Product kits",
+  "components": [
+   {
+    "name": "Entity card",
+    "status": "",
+    "parts": [
+     "Type mark",
+     "Title",
+     "Secondary text",
+     "Status chip",
+     "Enter column"
+    ],
+    "uses": [
+     "Avatar",
+     "Box",
+     "Chip",
+     "Paper",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Ghost card",
+    "status": "",
+    "parts": [
+     "Placeholder text",
+     "Drop state"
+    ],
+    "uses": [
+     "Box",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Shelf tile",
+    "status": "",
+    "parts": [
+     "Type strip",
+     "Title",
+     "Badge",
+     "Secondary text"
+    ],
+    "uses": [
+     "Box",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Canvas controls",
+    "status": "",
+    "parts": [
+     "Zoom out",
+     "Zoom level",
+     "Zoom in",
+     "Fit to screen",
+     "Minimap button",
+     "Minimap slot"
+    ],
+    "uses": [
+     "Box",
+     "Button",
+     "Divider",
+     "Icon button",
+     "Paper",
+     "Tooltip"
+    ]
+   },
+   {
+    "name": "Side panel",
+    "status": "",
+    "parts": [
+     "Title",
+     "Actions row (expand, close)",
+     "Scrolling body"
+    ],
+    "uses": [
+     "Box",
+     "Icon button",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Table example",
+    "status": "",
+    "parts": [
+     "Filter bar",
+     "Table",
+     "Row menu"
+    ],
+    "uses": []
+   },
+   {
+    "name": "Scenario card",
+    "status": "In review",
+    "parts": [
+     "Date",
+     "Title",
+     "Priority tag",
+     "Tags"
+    ],
+    "uses": [
+     "Box",
+     "Paper",
+     "Typography"
+    ]
+   },
+   {
+    "name": "Older table",
+    "status": "Retired",
+    "parts": [],
+    "uses": []
+   }
+  ]
+ }
+]

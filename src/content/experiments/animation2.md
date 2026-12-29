@@ -5,7 +5,7 @@ category: exper
 display: inline
 published: false
 featured: false
-sidebarOrder: 1
+sidebarOrder: 2
 meta:
   - label: 'Library'
     value: 'GSAP'

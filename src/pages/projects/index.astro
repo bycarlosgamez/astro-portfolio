@@ -1,6 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Main from '../../layouts/Main.astro';
+import WorkRow from '../../components/WorkRow.astro';
+import Circles from '../../components/Circles.astro';
+import { getProjects } from '../../utils/projects';
+
+const projects = (await getProjects()).sort(
+  (a, b) => a.data.order - b.data.order,
+);
 
 // Only send visitors to Experiments when there is something there;
 // otherwise both empty pages would point at each other.
@@ -11,57 +19,62 @@ const hasExperiments =
 
 <Main
   title='Carlos Gamez | Projects'
-  bodyClass='projects'
+  bodyClass='projects drawing'
   description='Selected projects and case studies by Carlos Gamez, Design Engineer.'
 >
-  <main id='main' class='projects-soon flow'>
-    <h1 class='numbered-title numbered-title--compact projects-soon__section-title'>
-      <span aria-hidden='true'>02</span>Selected projects
-    </h1>
-    <p class='projects-soon__lead text-700 font-condensed uppercase tracking-lg'>
-      Coming soon
-    </p>
-    <p class='color-light'>
-      Case studies are in progress.{' '}
-      {
-        hasExperiments ? (
-          <>
-            In the meantime, explore{' '}
-            <a class='font-mono uppercase' href='/experiments'>experiments</a>.
-          </>
-        ) : (
-          <>
-            In the meantime, read{' '}
-            <a class='font-mono uppercase' href='/about'>about me</a> or get in
-            touch.
-          </>
-        )
-      }
-    </p>
+  <main id='main' class='sheet'>
+    <h1 class='page-title'>Projects</h1>
+    {
+      projects.length > 0 ? (
+        <ul role='list'>
+          {projects.map(({ slug, data }) => (
+            <WorkRow slug={slug} href={`/projects/${slug}`} title={data.title} text={data.finding ?? data.subtitle}>
+              <dl slot='facts'>
+                {data.role && <><dt>Role</dt><dd>{data.role}</dd></>}
+                {data.team && <><dt>Team</dt><dd>{data.team}</dd></>}
+              </dl>
+              {data.poster && <Image src={data.poster} alt='' widths={[480, 960]} sizes='(min-width: 44rem) 40rem, 100vw' />}
+            </WorkRow>
+          ))}
+        </ul>
+      ) : (
+        <p>
+          Case studies are in progress. In the meantime,{' '}
+          {hasExperiments ? <a href='/experiments'>try an experiment</a> : <a href='/about'>read about me</a>}.
+        </p>
+      )
+    }
   </main>
+  <Circles kind='layers' />
 </Main>
 
 <style>
-  .projects-soon {
-    text-align: start;
-    padding-inline: var(--experiment-layout-gutter, 1rem);
-    padding-block: 2rem 4rem;
-    max-width: 65ch;
-    margin-inline: auto;
-    box-sizing: border-box;
+  main {
+    padding-block: 1.75rem 4rem;
   }
 
-  .projects-soon__section-title {
-    margin: 0 0 1.75rem;
-    color: hsl(var(--color-white));
+  ul {
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .projects-soon__section-title > span:first-child {
-    color: hsl(var(--color-white) / 0.25);
+  main > p {
+    margin-top: 1.5rem;
   }
 
-  .projects-soon__lead {
-    margin: 0 0 1rem;
-    color: hsl(var(--color-white));
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1.25rem;
+    margin: 1.5rem 0 0;
+  }
+
+  dt {
+    color: var(--ink-soft);
+  }
+
+  dd {
+    margin: 0;
   }
 </style>

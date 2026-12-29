@@ -1,281 +1,105 @@
 ---
 import Main from '../../layouts/Main.astro';
+import Circles from '../../components/Circles.astro';
 ---
 
 <Main
   title='Carlos Gamez | About'
-  bodyClass='about'
+  bodyClass='about drawing'
   description='About Carlos Gamez, a Design Engineer working across design systems, interaction design, and frontend development.'
 >
-  <main id='main' class='grid-container grid-container--about flow'>
-    <h1 class='numbered-title numbered-title--compact about-title'>
-      <span aria-hidden='true'>03</span>About
-    </h1>
-    <section class='about-contact' aria-labelledby='about-contact-title'>
-      <h2 id='about-contact-title' class='about-contact__title color-light'>
-        Get in touch
-      </h2>
-      <ul class='about-contact__links' role='list'>
+  <main id='main' class='sheet'>
+    <h1 class='page-title'>About</h1>
+    <section aria-labelledby='contact' data-contact>
+      <h2 id='contact'>Get in touch</h2>
+      <ul role='list'>
         <li>
-          <button
-            type='button'
-            class='about-contact__link about-contact__copy font-mono uppercase'
-            data-email='carlos.gamez.glez@gmail.com'
-          >
-            <span class='about-contact__copy-label'>Email</span>
-          </button>
-          
+          <button type='button' data-copy-email='carlos.gamez.glez@gmail.com'>Email</button>
+          <span role='status' data-copy-status></span>
         </li>
-        <li>
-          <a
-            class='about-contact__link font-mono uppercase'
-            href='https://www.linkedin.com/in/bycarlosgamez'
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            LinkedIn ↗<span class='sr-only'> (opens in new tab)</span>
-          </a>
-        </li>
-        <li>
-          <a
-            class='about-contact__link font-mono uppercase'
-            href='https://github.com/bycarlosgamez'
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            GitHub ↗<span class='sr-only'> (opens in new tab)</span>
-          </a>
-        </li>
+        <li><a href='https://www.linkedin.com/in/bycarlosgamez' target='_blank' rel='noopener noreferrer'>LinkedIn<span class='sr-only'> (opens in new tab)</span></a></li>
+        <li><a href='https://github.com/bycarlosgamez' target='_blank' rel='noopener noreferrer'>GitHub<span class='sr-only'> (opens in new tab)</span></a></li>
       </ul>
-      <p class='copy-toast font-mono uppercase' role='status' aria-live='polite' data-copy-status></p>
     </section>
-    <p class='p-1'>I started out designing objects. Now I design and build interfaces, and the habits came with me.</p>
-
-    <p class='p-2'>
-      After studying industrial design, I spent several years as a product designer before moving into code, first as a UX engineer and then as a design technologist. Today I work as a Design Engineer across design systems, interaction design, and frontend development. I care about how an interface looks, how it behaves, and how it’s built, and I like carrying an idea through all three: a component system, a prototype that settles a question, or the details of a product people already use.
-    </p>
-
-    <p class='p-3'>
-      Outside of work, I make music and design and build chairs. A chair has to look right, hold weight, and be comfortable to sit in, which is a lot like an interface. In both, a joint that’s slightly off or a mix that’s slightly muddy affects the whole piece, and getting it right comes from small adjustments, close listening, and working within constraints.
-    </p>
-
-    <p class='p-4'>
-      I also spend a lot of time outside with my four huskies, two of them rescues. They bring plenty of chaos and give me a good reason to step away from the screen.
-    </p>
-
-    <p class='p-5'>
-      Across all of these things, I’m drawn to the process of turning an idea into something you can use, hear, or hold.
-    </p>
-
+    <div class='story'>
+      <p>I started out designing objects. Now I design and build interfaces, and the habits came with me.</p>
+      <p>After studying industrial design, I spent several years as a product designer before moving into code, first as a UX engineer and then as a design technologist. Today I work as a Design Engineer across design systems, interaction design, and frontend development. I care about how an interface looks, how it behaves, and how it’s built, and I like carrying an idea through all three: a component system, a prototype that settles a question, or the details of a product people already use.</p>
+      <p>Outside of work, I make music and design and build chairs. A chair has to look right, hold weight, and be comfortable to sit in, which is a lot like an interface. In both, a joint that’s slightly off or a mix that’s slightly muddy affects the whole piece, and getting it right comes from small adjustments, close listening, and working within constraints.</p>
+      <p>I also spend a lot of time outside with my four huskies, two of them rescues. They bring plenty of chaos and give me a good reason to step away from the screen.</p>
+      <p>Across all of these things, I’m drawn to the process of turning an idea into something you can use, hear, or hold.</p>
+    </div>
   </main>
+  <Circles kind='record' />
 </Main>
 
 <style>
-  .grid-container--about {
-    --flow-space: 2rem;
-    text-align: start;
-    justify-items: start;
-    /* Rows hug their content at every width; without this they stretch on tall viewports. */
-    align-content: start;
-    max-width: 40rem;
-    margin-inline: auto;
-    grid-template-areas:
-      'title'
-      'contact'
-      'p1'
-      'p2'
-      'p3'
-      'p4'
-      'p5';
-
-    & .about-title {
-      grid-area: title;
-      justify-self: start;
-      margin-block-end: 0.5rem;
-    }
-
-    & .p-1 {
-      grid-area: p1;
-    }
-
-    & .p-2 {
-      grid-area: p2;
-    }
-
-    & .p-3 {
-      grid-area: p3;
-    }
-
-    & .p-4 {
-      grid-area: p4;
-    }
-
-    & .p-5 {
-      grid-area: p5;
-    }
-
-    & p {
-      max-width: 65ch;
-    }
-
-    & .about-contact {
-      grid-area: contact;
-      justify-self: stretch;
-      /* First thing under the title, so the way to get in touch is seen before anything else. */
-      /* The next paragraph's 2rem flow space supplies the gap below. */
-      margin-block: 1rem 0;
-      padding-block: 1.5rem;
-      border-block: 1px solid hsl(var(--color-white) / 0.1);
-    }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: 2rem 3rem;
+    align-items: start;
+    padding-block: 1.75rem 5rem;
   }
 
-  .about-contact__title {
-    margin: 0;
-    font-size: var(--text-400);
-    font-weight: 400;
+  .story {
+    grid-area: 1 / 2 / 3;
+    max-width: 62ch;
   }
 
-  .about-contact__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-    margin: 1rem 0 0;
+  .story p + p {
+    margin-top: 1.5rem;
+  }
+
+  .story p:first-child {
+    margin-bottom: 2rem;
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: inherit;
+    color: var(--ink-soft);
+  }
+
+  ul {
+    margin: 0.25rem 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .about-contact__link {
-    color: hsl(var(--color-white));
-    font-size: var(--text-200);
-    text-decoration: none;
-    border-bottom: 0.15rem solid hsl(var(--color-white) / 0.35);
-    padding-bottom: 0.15rem;
-  }
-
-  .about-contact__link:hover,
-  .about-contact__link:focus-visible {
-    border-color: hsl(var(--color-white));
-  }
-
-  .about-contact__copy {
+  section :is(a, button) {
+    display: inline-block;
+    padding: 0.5rem 0;
+    color: var(--ink);
     background: none;
-    border-inline: 0;
-    border-block-start: 0;
-    border-radius: 0;
-    margin: 0;
-    padding-inline: 0;
-    line-height: inherit;
+    border: 0;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.25em;
     cursor: pointer;
   }
 
-  .about-contact__copy[data-copied] {
-    border-color: hsl(var(--color-accent));
+  section :is(a, button):hover {
+    text-decoration-thickness: 2px;
   }
 
-  /* Chrome-level glass, like the nav; the teal dot is the one pilot light. */
-  .copy-toast {
-    position: fixed;
-    z-index: 1500;
-    inset-block-end: max(1.5rem, env(safe-area-inset-bottom));
-    inset-inline-start: 50%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0.75rem 1.25rem;
-    max-width: calc(100vw - 2rem);
-    color: hsl(var(--color-white));
-    font-size: var(--text-200);
-    letter-spacing: 0.05em;
-    white-space: nowrap;
-    background: hsl(var(--color-dark) / 0.95);
-    border: 1px solid hsl(var(--color-white) / 0.1);
-    border-radius: 0.5rem;
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(-50%, 0.5rem);
-    transition:
-      opacity 200ms ease-out,
-      transform 200ms ease-out;
-
-    &::before {
-      content: '';
-      flex-shrink: 0;
-      width: 0.5rem;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: hsl(var(--color-accent));
-    }
-
-    &:empty {
-      padding: 0;
-      border: 0;
-    }
-
-    &[data-visible] {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
+  [data-copy-status] {
+    margin-left: 0.75rem;
+    color: var(--accent);
   }
 
-  @supports (backdrop-filter: blur(1.5rem)) {
-    .copy-toast {
-      background: hsl(var(--color-white) / 0.05);
-      backdrop-filter: blur(1.5rem);
+  @media (max-width: 44rem) {
+    main {
+      grid-template-columns: minmax(0, 1fr);
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .copy-toast {
-      transition: none;
-      transform: translate(-50%, 0);
-    }
-  }
-
-  @media (min-width: 45em) {
-    .grid-container--about {
-      justify-items: start;
-      align-content: start;
-      grid-template-areas:
-        '. title title .'
-        '. contact contact .'
-        '. p1 p1 .'
-        '. p2 p2 .'
-        '. p3 p3 .'
-        '. p4 p4 .'
-        '. p5 p5 .';
+    .story {
+      grid-area: auto;
     }
   }
 </style>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('.about-contact__copy');
-  const label = button?.querySelector<HTMLElement>('.about-contact__copy-label');
-  const status = document.querySelector<HTMLElement>('[data-copy-status]');
-  let hideTimer: number | undefined;
-
-  button?.addEventListener('click', async () => {
-    const email = button.dataset.email ?? '';
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch {
-      // No clipboard access (old browser, insecure context): fall back to the mail app.
-      window.location.href = `mailto:${email}`;
-      return;
-    }
-    if (label) label.textContent = 'Email copied';
-    button.setAttribute('data-copied', '');
-    if (!status) return;
-    // Clear first so a repeat click is announced (and shown) again.
-    window.clearTimeout(hideTimer);
-    status.removeAttribute('data-visible');
-    status.textContent = '';
-    requestAnimationFrame(() => {
-      status.textContent = 'Email copied to clipboard';
-      status.setAttribute('data-visible', '');
-      hideTimer = window.setTimeout(() => {
-        status.removeAttribute('data-visible');
-      }, 2500);
-    });
-  });
+  import '../../scripts/copy-email';
 </script>

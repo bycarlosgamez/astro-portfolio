@@ -1,0 +1,640 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import { getImage } from 'astro:assets';
+import Main from './Main.astro';
+import ButtonHeights from '../components/drawings/ButtonHeights.astro';
+import { buildFigures } from '../utils/case-study-figures';
+import { tokenStructure } from '../utils/token-structure';
+import '../styles/case-study-parts.css';
+import { componentMap } from '../utils/component-map';
+import '../styles/token-structure.css';
+import '../styles/component-map.css';
+import '../styles/component-variants.css';
+import '../styles/component-use.css';
+
+type Props = {
+  entry: CollectionEntry<'projects'>;
+  headings: MarkdownHeading[];
+};
+
+const { entry, headings } = Astro.props;
+const {
+  title,
+  subtitle,
+  description,
+  poster,
+  posterAlt,
+  posterPhone,
+  posterCaption,
+  role,
+  team,
+  timeline,
+  stack,
+  tldr,
+} = entry.data;
+
+const chapters = headings.filter((h) => h.depth === 2);
+const meta = [
+  ['Role', role],
+  ['Team', team],
+  ['Timeline', timeline],
+  ['Tools', stack],
+].filter((row): row is [string, string] => Boolean(row[1]));
+const hero =
+  poster &&
+  (await getImage({
+    src: poster,
+    widths: [640, 1024, poster.width].filter((w) => w <= poster.width),
+  }));
+const heroPhone = posterPhone && (await getImage({ src: posterPhone }));
+const body = buildFigures(await Astro.slots.render('default'))
+  .replace(/<div data-tokens(="")?><\/div>/, tokenStructure)
+  .replace(/<div data-components(="")?><\/div>/, componentMap)
+  // On a phone the index scrolls away, so every chapter ends with a way back.
+  .replace(
+    /(?<!^\s*)<h2/g,
+    '<p class="cs-back"><a href="#chapters">Back to chapters</a></p>$&',
+  );
+---
+
+<Main
+  title={`Carlos Gamez | ${title}`}
+  bodyClass='case-study drawing'
+  description={description ?? subtitle}
+>
+  <main id='main' class='cs'>
+    <header class='cs__header'>
+      <h1 class='page-title cs__title'>{title}</h1>
+      <div class='cs__intro'>
+      <p class='cs__subtitle'>{subtitle}</p>
+
+      {
+        meta.length > 0 && (
+          <dl class='cs__meta'>
+            {meta.map(([term, value]) => (
+              <div>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+      </div>
+
+      {
+        tldr && tldr.length > 0 && (
+          <section class='cs__tldr' aria-labelledby='in-short'>
+            <h2 id='in-short'>In short</h2>
+            <ul>
+              {tldr.map(({ label, text }) => (
+                <li>
+                  <strong>{label}</strong>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        poster && hero && (
+          <figure class='cs__hero'>
+            <a href={poster.src}>
+              <picture>
+                {
+                  heroPhone && posterPhone && (
+                    <source
+                      media='(max-width: 39.99em)'
+                      srcset={heroPhone.src}
+                      width={posterPhone.width}
+                      height={posterPhone.height}
+                    />
+                  )
+                }
+                <img
+                  src={hero.src}
+                  srcset={hero.srcSet.attribute}
+                  sizes={`(min-width: 72rem) ${poster.width}px, 100vw`}
+                  width={poster.width}
+                  height={poster.height}
+                  alt={posterAlt}
+                  fetchpriority='high'
+                />
+              </picture>
+            </a>
+            {posterCaption && <figcaption>{posterCaption}</figcaption>}
+          </figure>
+        )
+      }
+    </header>
+
+    <div class='cs__body'>
+      {
+        chapters.length > 0 && (
+          <nav class='cs__index' id='chapters' aria-label='Chapters'>
+            <p class='cs__index-label'>Chapters</p>
+            <ol>
+              {chapters.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+
+      <article class='cs__article flow'>
+        {
+          body.split(/<div data-button-heights(?:="")?><\/div>/).map((part, i) => (
+            <>
+              {i > 0 && (
+                <div class='cs__drawing'>
+                  <ButtonHeights />
+                </div>
+              )}
+              <Fragment set:html={part} />
+            </>
+          ))
+        }
+      </article>
+    </div>
+
+    <p class='cs__end'>
+      If you’d like to talk about this work, my contact details are on the <a
+        href='/about'>About page</a
+      >.
+    </p>
+
+    <p class='cs__back'>
+      <a href='/projects'>Back to projects</a>
+    </p>
+  </main>
+</Main>
+
+<script>
+  import '../scripts/token-map';
+  import '../scripts/token-structure';
+
+  // Marks the chapter being read. Without JS the index is still a list of links.
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>('.cs__index a'),
+  ];
+  const chapters = links.flatMap((link) => {
+    const heading = document.getElementById(
+      decodeURIComponent(link.hash.slice(1)),
+    );
+    return heading ? [{ link, heading }] : [];
+  });
+
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const atEnd =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 2;
+    // Low enough to be read as current, but above the end of a short chapter.
+    const line = Math.min(window.innerHeight * 0.3, 200);
+    const current = atEnd
+      ? chapters.at(-1)
+      : chapters.findLast((c) => c.heading.getBoundingClientRect().top <= line);
+    for (const { link } of chapters) {
+      if (link === current?.link) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  if (chapters.length > 0) {
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    update();
+  }
+</script>
+
+<style>
+  .cs {
+    --cs-max: 73rem;
+    /* Reading size and measure: 56ch in Plex Sans is about 75 characters. */
+    --text-400: 1.0625rem;
+    font-size: var(--text-400);
+    --cs-measure: 56ch;
+    width: 100%;
+    max-width: var(--cs-max);
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+    padding-block: 2rem 4rem;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  .cs__header {
+    display: grid;
+    gap: 2.5rem 4rem;
+    margin-bottom: 4rem;
+  }
+
+  .cs__title {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cs__subtitle {
+    max-width: 34ch;
+    font-size: 1.25rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .cs__meta {
+    display: grid;
+    gap: 0.375rem;
+    margin: 1.75rem 0 0;
+  }
+
+  .cs__meta > div {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .cs__meta dt {
+    color: var(--ink-soft);
+  }
+
+  .cs__meta dd {
+    margin: 0;
+  }
+
+  .cs__tldr {
+    display: grid;
+    gap: 1.25rem 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .cs__hero img {
+    display: block;
+    /* Never upscale past the capture's own width. */
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .cs__hero figcaption {
+    max-width: var(--cs-measure);
+    margin-top: 0.75rem;
+    font-size: var(--text-200);
+    color: hsl(var(--color-light));
+    text-wrap: pretty;
+  }
+
+  .cs__hero a,
+  .cs__article :global(figure > a) {
+    display: inline-block;
+    max-width: 100%;
+    cursor: zoom-in;
+  }
+
+  .cs__tldr h2 {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .cs__tldr ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1.5rem 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cs__tldr li {
+    max-width: var(--cs-measure);
+    text-wrap: pretty;
+  }
+
+  /* The result comes first, and larger. */
+  .cs__tldr li:first-child {
+    grid-column: 1 / -1;
+    font-size: 1.25rem;
+    line-height: 1.45;
+  }
+
+  .cs__tldr strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  .cs__body {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .cs__index ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .cs__index-label {
+    color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+  }
+
+  .cs__index a {
+    display: block;
+    padding-block: 0.625rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .cs__index a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .cs__index a[aria-current] {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .cs__article {
+    min-width: 0;
+    --flow-space: 1.25rem;
+  }
+
+  .cs__article :global(p),
+  .cs__article :global(ul),
+  .cs__article :global(ol),
+  .cs__article :global(blockquote) {
+    max-width: var(--cs-measure);
+    text-wrap: pretty;
+  }
+
+  .cs__article :global(li) {
+    text-wrap: pretty;
+  }
+
+  .cs__article :global(ul > li + li) {
+    margin-top: 0.5rem;
+  }
+
+  .cs__article :global(h2) {
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    margin-top: 5rem;
+    padding-top: 1.75rem;
+    border-top: 1.5px solid var(--ink);
+    scroll-margin-top: 1.5rem;
+  }
+
+  .cs__drawing {
+    max-width: 37.5rem;
+    margin-block: 2rem;
+  }
+
+  .cs__article :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .cs__article :global(h3) {
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-top: 3.5rem;
+  }
+
+  .cs__article :global(h4) {
+    font-size: var(--text-400);
+    font-weight: 600;
+    margin-top: 2.25rem;
+  }
+
+  .cs__article :global(code) {
+    font-family: var(--font-family-mono);
+    font-size: 0.9375em;
+  }
+
+  .cs__article :global(a) {
+    color: hsl(var(--color-white));
+    text-decoration-color: hsl(var(--color-white) / 0.35);
+    text-underline-offset: 0.2em;
+  }
+
+  .cs__article :global(img) {
+    display: block;
+    /* The width attribute (natural size) applies; never upscale, shrink to fit. */
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .cs__article :global(figure) {
+    margin-block: 2.5rem;
+  }
+
+  /* A figure may carry a second arrangement of its image for phones. */
+  .cs__article :global(.cs-wide) {
+    display: none;
+  }
+
+  .cs__article :global(figcaption) {
+    max-width: var(--cs-measure);
+    margin-top: 0.75rem;
+    text-wrap: pretty;
+    font-size: var(--text-200);
+    color: hsl(var(--color-light));
+  }
+
+  .cs__article :global(pre) {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: var(--text-200);
+    border: 1px solid hsl(var(--color-white) / 0.1);
+  }
+
+  .cs__article :global(pre:focus-visible) {
+    outline-offset: 2px;
+  }
+
+  /* Diagrams written as HTML in the Markdown body */
+  .cs__article :global(.cs-diagram) {
+    margin-block: 2rem;
+  }
+
+  .cs__article :global(.cs-diagram ol) {
+    display: grid;
+    /* Two columns on a phone, one when the text is enlarged. */
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    gap: 2rem 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: none;
+    counter-reset: step;
+  }
+
+  .cs__article :global(.cs-diagram li) {
+    counter-increment: step;
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    margin: 0;
+    padding: 1.75rem 1.5rem 0 0;
+  }
+
+  /* A square for each step, on one dashed line, like the token drawing. */
+  .cs__article :global(.cs-diagram li::after) {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--ink);
+  }
+
+  .cs__article :global(.cs-diagram li:not(:last-child)) {
+    background: repeating-linear-gradient(90deg, var(--construction) 0 4px, transparent 4px 8px) 0 0.375rem / 100% 1px no-repeat;
+  }
+
+  .cs__article :global(.cs-diagram li::before) {
+    content: counter(step);
+    font-family: var(--font-family-mono);
+    font-size: var(--text-200);
+    color: hsl(var(--color-light));
+  }
+
+  .cs__article :global(.cs-diagram strong) {
+    font-weight: 600;
+  }
+
+  .cs__article :global(.cs-diagram span) {
+    font-size: var(--text-200);
+    color: hsl(var(--color-light));
+  }
+
+  /* Only scrolls when enlarged text makes the table wider than the screen. */
+  .cs__article :global(.cs-table) {
+    overflow-x: auto;
+  }
+
+  .cs__article :global(table) {
+    width: 100%;
+    max-width: 65ch;
+    border-collapse: collapse;
+    font-size: var(--text-200);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cs__article :global(th),
+  .cs__article :global(td) {
+    text-align: start;
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    border-bottom: 1px solid hsl(var(--color-white) / 0.25);
+  }
+
+  .cs__article :global(th) {
+    color: hsl(var(--color-light));
+    font-weight: 400;
+  }
+
+  .cs__article :global(td:not(:first-child)),
+  .cs__article :global(th:not(:first-child)) {
+    white-space: nowrap;
+  }
+
+  .cs__end {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid hsl(var(--color-white) / 0.1);
+  }
+
+  .cs__end a {
+    color: hsl(var(--color-white));
+    text-decoration-color: hsl(var(--color-white) / 0.35);
+    text-underline-offset: 0.2em;
+  }
+
+  .cs__back {
+    margin-top: 1rem;
+  }
+
+  .cs__back a {
+    display: inline-block;
+    padding-block: 0.75rem;
+  }
+
+  @media (min-width: 40em) {
+    .cs__article :global(.cs-diagram ol) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cs__article :global(.cs-wide) {
+      display: inline-block;
+    }
+
+    .cs__article :global(.cs-back) {
+      display: none;
+    }
+
+    .cs__article :global(.cs-phone) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .cs__header {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+    .cs__tldr,
+    .cs__hero {
+      grid-column: 1 / -1;
+    }
+
+    .cs__tldr {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+
+    .cs__body {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .cs__index {
+      position: sticky;
+      top: 1.5rem;
+    }
+
+    .cs__index a {
+      padding-block: 0.35rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.cs)) {
+      scroll-behavior: smooth;
+    }
+  }
+</style>

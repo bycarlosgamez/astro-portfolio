@@ -1,0 +1,356 @@
+---
+---
+
+<div class='canvas' data-canvas>
+  <h1 class='sr-only'>Canvas</h1>
+  <noscript><p class='canvas__noscript'>This experiment needs JavaScript to run.</p></noscript>
+  <div
+    class='canvas__stage'
+    data-stage
+    tabindex='0'
+    role='application'
+    aria-label='Design canvas'
+    aria-describedby='canvas-hint'
+  >
+    <div class='canvas__layer' data-layer></div>
+    <div class='canvas__overlay' data-overlay></div>
+  </div>
+  <p id='canvas-hint' class='sr-only'>
+    Press N for the next object and the arrow keys to move it. The Help button lists every key.
+  </p>
+  <p class='sr-only' role='status' data-live></p>
+  <div class='canvas__bar font-mono'>
+    <p class='canvas__status' data-status></p>
+    <div class='canvas__tools' role='group' aria-label='Canvas controls'>
+      <button type='button' data-action='undo'>Undo</button>
+      <button type='button' data-action='redo'>Redo</button>
+      <button type='button' data-action='zoomOut' aria-label='Zoom out'>−</button>
+      <button type='button' data-action='zoomReset'>
+        <span class='sr-only'>Zoom to 100%, now </span><span data-zoom>100%</span>
+      </button>
+      <button type='button' data-action='zoomIn' aria-label='Zoom in'>+</button>
+      <button type='button' data-action='fit'>Fit</button>
+      <button type='button' data-action='add'>Add 500</button>
+      <button type='button' data-action='reset'>Reset</button>
+      <button type='button' data-action='help'>Help</button>
+    </div>
+  </div>
+  <dialog class='canvas__help' data-help aria-labelledby='canvas-help-title'>
+    <h2 id='canvas-help-title' tabindex='-1' autofocus>How it works</h2>
+    <p>Take the chair apart. Drag a part to move it, or its handles to resize it. Edges and centres snap together.</p>
+    <dl>
+      {
+        [
+          ['Scroll, or Space + drag', 'Pan'],
+          ['Pinch, or Ctrl/Cmd + scroll', 'Zoom'],
+          ['One finger / two fingers', 'Pan empty space / zoom'],
+          ['Shift + click', 'Add to the selection'],
+          ['Alt while dragging', 'Turn snapping off'],
+          ['N / P', 'Next / previous part, with Shift to add'],
+          ['Arrows', 'Move by 1, with Shift by 10'],
+          ['Alt + arrows', 'Resize by 1, with Shift by 10'],
+          ['Delete', 'Delete the selection'],
+          ['Ctrl/Cmd + A', 'Select all'],
+          ['Ctrl/Cmd + Z', 'Undo, with Shift to redo'],
+          ['+ / − / 0 / 1', 'Zoom in, out, 100%, fit'],
+          ['Escape', 'Cancel a drag, or clear the selection'],
+        ].map(([keys, result]) => (
+          <div>
+            <dt class='font-mono'>{keys}</dt>
+            <dd>{result}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <button type='button' class='font-mono' data-action='close-help'>Close</button>
+  </dialog>
+</div>
+
+<style>
+  .canvas {
+    align-self: start;
+    justify-self: stretch;
+    /* What's left of the screen under the header and back link. */
+    height: calc(100dvh - 11.75rem);
+    display: flex;
+    flex-direction: column;
+    min-height: 26rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid hsl(var(--color-white) / 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* The controls take more rows on a phone. */
+  @media (max-width: 35rem) {
+    .canvas {
+      min-height: 30rem;
+    }
+  }
+
+  .canvas__stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    contain: strict;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    background: hsl(var(--color-slate-950));
+  }
+
+  /* Inside the edge, because the frame around it clips. */
+  .canvas__stage:focus-visible {
+    outline: 2px solid hsl(var(--color-white));
+    outline-offset: -2px;
+  }
+
+  .canvas__stage:global([data-space]) {
+    cursor: grab;
+  }
+
+  .canvas__layer {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+  }
+
+  .canvas__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Created in view.ts, so they carry no scoped class. */
+  .canvas__layer :global([data-object]) {
+    position: absolute;
+    contain: strict;
+    /* At least 3:1 against the stage, as are the two lighter tones. */
+    background: hsl(215 20% 41%);
+  }
+
+  /* Neighbouring parts need to read as separate pieces. */
+  .canvas__layer :global([data-object]:nth-child(3n)) {
+    background: hsl(var(--color-slate-500));
+  }
+
+  .canvas__layer :global([data-object='seat']) {
+    background: hsl(var(--color-slate-400));
+  }
+
+  .canvas__layer :global([data-object][data-selected]) {
+    background: hsl(var(--color-slate-200));
+  }
+
+  .canvas__overlay :global(> *) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+  }
+
+  .canvas__overlay :global([hidden]) {
+    display: none;
+  }
+
+  .canvas__overlay :global([data-outline]) {
+    border: 1px solid hsl(var(--color-white));
+  }
+
+  .canvas__overlay :global([data-hover]) {
+    border: 1px solid hsl(var(--color-white) / 0.55);
+  }
+
+  .canvas__overlay :global([data-bounds]),
+  .canvas__overlay :global([data-box]) {
+    border: 1px dashed hsl(var(--color-white) / 0.55);
+  }
+
+  .canvas__overlay :global([data-box]) {
+    background: hsl(var(--color-white) / 0.05);
+  }
+
+  .canvas__overlay :global([data-guide='x']) {
+    width: 1px;
+    height: 100%;
+    background: hsl(var(--color-teal-500));
+  }
+
+  .canvas__overlay :global([data-guide='y']) {
+    width: 100%;
+    height: 1px;
+    background: hsl(var(--color-teal-500));
+  }
+
+  /* A handle is a point. ::before is what you see; ::after is what you can grab, pushed
+     outwards so that small objects can still be grabbed in the middle. */
+  .canvas__overlay :global([data-handle]) {
+    --grab: 24px;
+    --out: 6px;
+    --dx: 0px;
+    --dy: 0px;
+    pointer-events: auto;
+  }
+
+  @media (pointer: coarse) {
+    .canvas__overlay :global([data-handle]) {
+      --grab: var(--handle-touch);
+      --out: 9px;
+    }
+  }
+
+  .canvas__overlay :global([data-handle]::before),
+  .canvas__overlay :global([data-handle]::after) {
+    content: '';
+    position: absolute;
+  }
+
+  .canvas__overlay :global([data-handle]::before) {
+    width: var(--handle);
+    height: var(--handle);
+    margin: calc(var(--handle) / -2);
+    background: hsl(var(--color-slate-950));
+    border: 1px solid hsl(var(--color-white));
+    box-sizing: border-box;
+  }
+
+  .canvas__overlay :global([data-handle]::after) {
+    width: var(--grab);
+    height: var(--grab);
+    margin: calc(var(--grab) / -2 + var(--dy)) 0 0 calc(var(--grab) / -2 + var(--dx));
+  }
+
+  .canvas__overlay :global([data-handle*='n']) { --dy: calc(var(--out) * -1); }
+  .canvas__overlay :global([data-handle*='s']) { --dy: var(--out); }
+  .canvas__overlay :global([data-handle*='w']) { --dx: calc(var(--out) * -1); }
+  .canvas__overlay :global([data-handle*='e']) { --dx: var(--out); }
+  .canvas__overlay :global([data-handle='n']),
+  .canvas__overlay :global([data-handle='s']) { cursor: ns-resize; }
+  .canvas__overlay :global([data-handle='e']),
+  .canvas__overlay :global([data-handle='w']) { cursor: ew-resize; }
+  .canvas__overlay :global([data-handle='nw']),
+  .canvas__overlay :global([data-handle='se']) { cursor: nwse-resize; }
+  .canvas__overlay :global([data-handle='ne']),
+  .canvas__overlay :global([data-handle='sw']) { cursor: nesw-resize; }
+
+  .canvas__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    border-top: 1px solid hsl(var(--color-white) / 0.1);
+    font-size: var(--text-200);
+  }
+
+  .canvas__status {
+    /* Room for the longest reading, so the bar never changes height. */
+    min-width: min(32ch, 100%);
+    margin: 0;
+    padding-block: 0.5rem;
+    color: hsl(var(--color-white) / 0.55);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .canvas__tools {
+    display: flex;
+    flex-wrap: wrap;
+    /* Lines the button text up with the status when the bar wraps. */
+    margin-left: -0.625rem;
+  }
+
+  .canvas button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+    border: 0;
+    background: none;
+    color: hsl(var(--color-white));
+    font-size: var(--text-200);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .canvas button:hover {
+    background: hsl(var(--color-white) / 0.06);
+  }
+
+  .canvas button:focus-visible {
+    outline: 2px solid hsl(var(--color-white));
+    outline-offset: -2px;
+  }
+
+  .canvas button[aria-disabled='true'] {
+    color: hsl(var(--color-white) / 0.55);
+    background: none;
+    cursor: default;
+  }
+
+  .canvas__noscript {
+    padding: 1rem;
+  }
+
+  .canvas__help {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 1.5rem;
+    overflow-y: auto;
+    border: 1px solid hsl(var(--color-white) / 0.1);
+    border-radius: 8px;
+    background: hsl(var(--color-slate-900));
+    color: hsl(var(--color-white));
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .canvas__help::backdrop {
+    background: hsl(var(--color-slate-950) / 0.7);
+  }
+
+  /* It takes focus only so that the dialog opens, and is read, from the top. */
+  .canvas__help h2:focus {
+    outline: none;
+  }
+
+  .canvas__help h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .canvas__help dl {
+    margin: 1rem 0;
+  }
+
+  .canvas__help dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.375rem;
+    border-top: 1px solid hsl(var(--color-white) / 0.1);
+  }
+
+  .canvas__help dt {
+    font-size: var(--text-200);
+    line-height: 1.7;
+  }
+
+  .canvas__help dd {
+    margin: 0;
+  }
+
+  .canvas__help button {
+    margin-left: -0.625rem;
+  }
+</style>
+
+<script>
+  import { mountCanvas } from '../canvas/main.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-canvas]');
+  if (root) mountCanvas(root);
+</script>

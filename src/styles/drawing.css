@@ -1,0 +1,134 @@
+/* The "working drawings" look. Pages join by adding the
+   `drawing` class to their body. Until then their styles come from global.css. */
+
+:root {
+  --paper: hsl(var(--color-slate-100));
+  --ink: hsl(var(--color-slate-950));
+  --ink-soft: hsl(var(--color-slate-600));
+  --construction: hsl(var(--color-slate-400)); /* dashed helper lines */
+  --solid: hsl(var(--color-slate-300)); /* the chosen version */
+  --hatch: hsl(var(--color-slate-500)); /* off the scale, or replaced */
+  --accent: hsl(var(--color-teal-700)); /* special cases: measurements, and "it worked" */
+}
+
+:root[data-theme='dark'] {
+  --paper: hsl(var(--color-slate-950));
+  --ink: hsl(var(--color-slate-50));
+  --ink-soft: hsl(var(--color-slate-400));
+  --construction: hsl(var(--color-slate-600));
+  --solid: hsl(var(--color-slate-800));
+  --hatch: hsl(var(--color-slate-500));
+  --accent: hsl(var(--color-teal-400));
+}
+
+/* Styles written for the old dark look use these names. Pointing them at the
+   theme lets those styles work on both grounds. */
+body.drawing {
+  --color-white: var(--color-slate-950);
+  --color-dark: var(--color-slate-100);
+  --color-light: var(--color-slate-600);
+  --color-accent: var(--color-teal-700);
+}
+
+:root[data-theme='dark'] body.drawing {
+  --color-white: var(--color-slate-50);
+  --color-dark: var(--color-slate-950);
+  --color-light: var(--color-slate-400);
+  --color-accent: var(--color-teal-400);
+}
+
+body.drawing {
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 1.0625rem;
+}
+
+:root[data-theme='dark'] body.drawing {
+  color-scheme: dark;
+}
+
+.drawing ::selection {
+  color: var(--paper);
+  background: var(--accent);
+}
+
+.drawing :focus-visible {
+  outline-color: var(--ink);
+}
+
+.drawing a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.drawing a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.drawing .skip-link {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.page-title {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 73rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Full-width tools: the header lines up with them. */
+.wide .sheet {
+  max-width: none;
+  padding-inline: var(--experiment-layout-gutter);
+}
+
+/* Shared by the SVG drawings */
+.plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.plan .outline {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.plan .helper {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-dasharray: 4 4;
+}
+
+.plan .measure {
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.plan .size {
+  fill: var(--accent);
+  font: 400 15px var(--font-family-mono);
+}
+
+/* SVG text is painted with fill, so the selection needs its own. */
+.plan .size::selection {
+  fill: var(--paper);
+}
+
+/* The drawing shrinks on phones; its numbers shouldn't. */
+@media (max-width: 44rem) {
+  .plan .size {
+    font-size: 22px;
+  }
+}

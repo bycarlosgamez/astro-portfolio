@@ -1,0 +1,81 @@
+---
+type Props = { currentSection?: string };
+const { currentSection } = Astro.props;
+const items = [
+  { id: 'projects', href: '/projects', label: 'Projects' },
+  { id: 'experiments', href: '/experiments', label: 'Experiments' },
+  { id: 'about', href: '/about', label: 'About' },
+];
+---
+
+<header class='sheet'>
+  <a class='logo' href='/' aria-label='Carlos Gamez, home'>
+    <svg viewBox='0 0 48 48' width='44' height='44' fill='currentColor' aria-hidden='true'>
+      <path d='M24 0a24 24 0 1 1 0 48 24 24 0 0 1 0-48Zm-1.75 7.5L12 35.5h24L25.75 7.5h-3.5Z' fill-rule='evenodd'></path>
+    </svg>
+  </a>
+  <nav aria-label='Main'>
+    {items.map(({ id, href, label }) => (
+      <a href={href} aria-current={id === currentSection ? 'page' : undefined}>{label}</a>
+    ))}
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.75rem;
+  }
+
+  /* A thin accent line from the logo to the menu. */
+  @media (min-width: 45em) {
+    header::before {
+      content: '';
+      flex: 1;
+      order: 1;
+      height: 1px;
+      margin-inline: 1.5rem 2.25rem;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    nav {
+      order: 2;
+    }
+  }
+
+  .logo {
+    display: block;
+    border-radius: 50%;
+  }
+
+  .logo svg {
+    display: block;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(1rem, 3vw, 2.25rem);
+  }
+
+  nav a {
+    padding-block: 0.5rem;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 23.5rem) {
+    nav {
+      gap: 0 0.8rem;
+      font-size: 1rem;
+    }
+  }
+</style>
