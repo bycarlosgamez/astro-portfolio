@@ -1,6 +1,6 @@
 # Build the folder: design
 
-**Status:** written on 2026-12-29, waiting for Carlos to approve it. Working title for the page: "Build a folder an AI can follow".
+**Status:** written on 2026-12-29, approved by Carlos the same day. The page is called "Build a folder an AI can follow".
 
 Replaces `2026-12-29-follow-request-design.md`. That version explained a finished folder. In this one you build it, one step at a time.
 
@@ -104,7 +104,7 @@ Then you can **take any file out and see where it gets stuck**. By now the folde
 
 ## Look and behaviour
 
-- The same frame and look as now. Notes on the left: title, one sentence, and the six steps with the current one marked. On the sheet: the folder, and beside it what the AI made, with the three choices under it.
+- The same frame and look as now. Notes on the left: title, one sentence, and the six steps with the current one marked. On the sheet: the folder with the three choices under it, and beside them what the AI made and why. The button you want stays in view next to the AI's, so the goal is always clear.
 - Teal only for the line and its numbers. The best choice isn't marked with green, or a wrong one with red: the result and the words say it.
 - Short movements only: the file settling into the folder, the line drawing itself. With reduced motion they simply appear.
 - You can go back to any finished step, start again, or press "Show me the finished folder", which goes straight to the ending.

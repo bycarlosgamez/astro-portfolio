@@ -1,26 +1,31 @@
-import { FILES, type FileId, type Request } from './files.ts';
+import { STEPS, type Option, type RowId } from './steps.ts';
 
-const fileOf = (id: FileId) => FILES.find((file) => file.id === id)!;
+/** The step on screen, and what was chosen in each one. */
+export type State = { at: number; picks: (string | null)[] };
+export type View = { key: string; rows: RowId[]; extra: RowId | null; read: RowId[]; done: boolean };
 
-/** What gets read, in order: files the tool looks for by itself, and files that something it read points to. */
-export function readFiles({ path }: Request, away: FileId | null): FileId[] {
-  const read: FileId[] = [];
-  for (const { file } of path) {
-    if (file === away) continue;
-    if (fileOf(file).byItself || read.some((id) => fileOf(id).pointsTo.includes(file))) read.push(file);
-  }
-  return read;
+export const START: State = { at: 0, picks: STEPS.map(() => null) };
+
+const picked = ({ picks }: State, at: number): Option | undefined => STEPS[at]?.options.find(({ id }) => id === picks[at]);
+const isDone = (state: State, at: number) => Boolean(picked(state, at)?.best);
+
+/** A step opens when every step before it has its best choice. */
+export const isOpen = (state: State, at: number) => at < STEPS.length && STEPS.slice(0, at).every((_, i) => isDone(state, i));
+
+export const choose = (state: State, id: string): State => ({ ...state, picks: state.picks.map((pick, i) => (i === state.at ? id : pick)) });
+
+export const go = (state: State, at: number): State => (isOpen(state, at) ? { ...state, at } : state);
+
+export function viewOf(state: State): View {
+  const option = picked(state, state.at);
+  // What the earlier steps left in the folder, and what this one adds.
+  const rows = [...STEPS.slice(0, state.at).map((_, i) => picked(state, i)), option].flatMap((one) => one?.adds ?? []);
+  const before = state.at > 0 ? picked(state, state.at - 1)!.read : [];
+  return {
+    key: `${state.at}-${option?.id ?? 'start'}`,
+    rows,
+    extra: option?.extra ?? null,
+    read: option?.read ?? before,
+    done: isDone(state, state.at),
+  };
 }
-
-/** The last file read before this one that points to it. Null when the tool finds it by itself. */
-export function foundThrough({ path }: Request, file: FileId): FileId | null {
-  if (fileOf(file).byItself) return null;
-  const at = path.findIndex((step) => step.file === file);
-  // A file this request doesn't need is still listed in the entry file.
-  if (at < 0) return 'agents';
-  return path.slice(0, at).map((step) => step.file).filter((id) => fileOf(id).pointsTo.includes(file)).at(-1)!;
-}
-
-/** Taking away a file this request doesn't need changes nothing. */
-export const resultKey = ({ path }: Request, away: FileId | null): FileId | 'all' =>
-  path.some(({ file }) => file === away) ? away! : 'all';

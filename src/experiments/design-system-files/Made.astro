@@ -1,0 +1,69 @@
+---
+// What the AI made, beside the button it should look like.
+import type { Result } from './steps.ts';
+type Props = { result: Result };
+const { made } = Astro.props.result;
+---
+
+<ul class='samples' role='list'>
+  <li>
+    <span class={`button ${made}`}>{made !== 'nothing' && 'Submit'}</span>
+    <span class='under'>{made === 'nothing' ? 'The AI made nothing' : 'The AI made this'}</span>
+  </li>
+  <li>
+    <span class='button red'>Book a class</span>
+    <span class='under'>You want this</span>
+  </li>
+</ul>
+
+<style>
+  /* Someone else's page, so it keeps its own colours in both themes. */
+  .samples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 1.25rem;
+    color: #5b4f47;
+    background: #faf5ee;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .button {
+    display: grid;
+    place-items: center;
+    min-width: min(8rem, 100%);
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+  }
+
+  .red {
+    color: #fff;
+    background: #a63d24;
+    border-radius: 0.5rem;
+    font-weight: 500;
+  }
+
+  .blue {
+    color: #fff;
+    background: #2563eb;
+    border-radius: 2px;
+    font-family: Arial, sans-serif;
+    font-size: 0.9375rem;
+  }
+
+  .nothing {
+    border: 1px dashed #8a7c72;
+  }
+
+  .under {
+    font-size: 0.875rem;
+  }
+</style>

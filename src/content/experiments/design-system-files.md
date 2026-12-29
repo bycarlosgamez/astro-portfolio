@@ -1,6 +1,6 @@
 ---
-title: 'How AI reads a design system'
-description: 'Which files an AI opens when you ask for a button, what each one is for, and what goes wrong without it.'
+title: 'Build a folder an AI can follow'
+description: 'Build the folder for a design system one piece at a time, and see what each file changes for an AI.'
 category: design
 display: full-page
 published: true
