@@ -1,6 +1,7 @@
 ---
 import Made from '../design-system-files/Made.astro';
-import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
+import PageMade from '../design-system-files/PageMade.astro';
+import { STEPS, WORDS } from '../design-system-files/lesson.ts';
 ---
 
 <div class='folder' data-folder data-opening>
@@ -40,11 +41,14 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
       <button type='button' class='solid' data-next hidden></button>
     </div>
     <div class='finish' data-end hidden>
-      <button type='button' class='solid' data-download>Download your folder</button>
+      <div class='pair'>
+        <button type='button' class='solid' data-download>Download your folder</button>
+        <button type='button' class='outlined' data-more>Build a whole page</button>
+      </div>
       <h3>Then try it for real</h3>
       <ol class='after'>
         <li>Unzip it, and open the folder in your AI tool, like Claude Code or Codex.</li>
-        <li>Ask it the same question: “Make a button for our site.”</li>
+        <li>Ask it the same question: “<span data-question></span>”</li>
         <li>Change the colour, the words and the rules to yours.</li>
       </ol>
       <h3>Already have a project?</h3>
@@ -101,11 +105,12 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
     <div class='body'>
       <button type='button' class='solid' data-open-folder hidden></button>
       <div data-chat>
-      <p><span class='who'>You</span> {QUESTION}</p>
+      <p><span class='who'>You</span> <span data-question>{STEPS[0]!.ask}</span></p>
       <button type='button' class='solid' data-ask hidden></button>
       <div data-answer hidden>
         <p class='says'><span class='who'>AI</span> <span data-says></span></p>
         {(['nothing', 'blue', 'red', 'right'] as const).map((made) => <div data-made={made} hidden><Made made={made} /></div>)}
+        {(['page-typed', 'page-tokens'] as const).map((made) => <div data-made={made} hidden><PageMade named={made === 'page-tokens'} /></div>)}
       </div>
       </div>
     </div>
@@ -409,6 +414,28 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
     background: var(--ink-soft);
   }
 
+  /* Something you can do, beside the next thing to do. */
+  .outlined {
+    min-height: 2.75rem;
+    padding: 0.375rem 1.125rem;
+    color: var(--ink);
+    background: none;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .outlined:hover {
+    background: var(--solid);
+  }
+
+  .finish .pair {
+    gap: 0.75rem;
+    margin-top: 0;
+  }
+
   .plain {
     display: block;
     min-height: 2rem;
@@ -679,7 +706,12 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
   .code :global(li) {
     min-height: 1.7em;
     padding-inline: 0.625rem;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .code :global([data-old]) {
+    color: var(--ink-soft);
   }
 
   .code :global([data-added]) {
@@ -696,7 +728,7 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
     border-top: 1px dashed var(--hatch);
   }
 
-  .code :global([data-waiting]:last-child) {
+  .code :global([data-waiting]:not(:has(+ [data-waiting]))) {
     border-bottom: 1px dashed var(--hatch);
   }
 

@@ -1,16 +1,18 @@
 import type { Made } from './steps.ts';
 
-/** What the AI says and makes, and what there is to learn from it. */
+/** What the AI says and makes, and what there is to learn from it. Without a `next`, it's a good place to stop. */
 export type Answer = { made: Made; says: string; read: string[]; lesson: string; why: string; next?: string };
 export type Action = { title: string; why: string } & (
   | { kind: 'ask'; answer: Answer }
   | { kind: 'open' }
   /** `inside` is the folder it goes in. Without one, it's the project folder, or a file at the top. `because` is why its name matters. */
   | { kind: 'folder' | 'file'; name: string; because: string; inside?: string }
-  | { kind: 'lines'; file: string; lines: string[] }
+  /** `instead` is the line that the first new one takes the place of. */
+  | { kind: 'lines'; file: string; lines: string[]; instead?: string }
 );
 
-export const QUESTION = 'Make a button for our site.';
+const BUTTON = 'Make a button for our site.';
+const PAGE = 'Build our booking page.';
 
 export const WORDS: { word: string; means: string; plain?: true }[] = [
   { word: 'AI agent', plain: true, means: 'An AI that opens files and does the work, like Claude Code or Codex.' },
@@ -20,9 +22,10 @@ export const WORDS: { word: string; means: string; plain?: true }[] = [
   { word: 'DESIGN.md', means: 'Says how everything looks, like colours, type and spacing.' },
 ];
 
-export const STEPS: { name: string; actions: Action[] }[] = [
+/** `ask` is what you ask the AI, all through the step. */
+export const STEPS: { name: string; ask: string; actions: Action[] }[] = [
   {
-    name: 'Give the AI a place to start',
+    name: 'Give the AI a place to start', ask: BUTTON,
     actions: [
       {
         kind: 'ask', title: 'Ask for a button',
@@ -65,7 +68,7 @@ export const STEPS: { name: string; actions: Action[] }[] = [
     ],
   },
   {
-    name: 'Tell it your colours',
+    name: 'Tell it your colours', ask: BUTTON,
     actions: [
       {
         kind: 'file', name: 'DESIGN.md', title: 'Make a file for how things look',
@@ -103,7 +106,7 @@ export const STEPS: { name: string; actions: Action[] }[] = [
     ],
   },
   {
-    name: 'Give each part its own rules',
+    name: 'Give each part its own rules', ask: BUTTON,
     actions: [
       {
         kind: 'folder', name: 'components', inside: '', title: 'Make a folder for the parts',
@@ -134,6 +137,47 @@ export const STEPS: { name: string; actions: Action[] }[] = [
       },
     ],
   },
+  {
+    name: 'Keep each value in one place', ask: PAGE,
+    actions: [
+      {
+        kind: 'ask', title: 'Ask for a whole page',
+        why: 'One button works. Now a bigger job in the same folder: the page where people book a class.',
+        answer: {
+          made: 'page-typed', read: ['AGENTS.md', 'DESIGN.md', 'components/button.md'], says: 'Here’s the page. I typed your red into it, and picked the spaces myself.',
+          lesson: 'Close, but the spaces are guesses',
+          why: 'Nothing says how big a space is, so the next page may get other ones. And if your red changes, you have to find every place it was typed.',
+          next: 'Next: name your values',
+        },
+      },
+      {
+        kind: 'lines', file: 'DESIGN.md', instead: 'Main: #a63d24', lines: ['Main: --color-main'], title: 'Give the red a name',
+        why: 'A value with a name is called a token. DESIGN.md keeps the name, and what it’s for. The value moves to a file of its own, soon.',
+      },
+      {
+        kind: 'lines', file: 'DESIGN.md', lines: ['', '## Space', 'Inside a part: --space-small', 'Between parts: --space-large', '', 'Values: tokens.css'], title: 'Name the spaces too',
+        why: 'Two sizes are enough to start, each with a place to use it. The last line says which file has the values.',
+      },
+      {
+        kind: 'file', name: 'tokens.css', title: 'Make the file for the values',
+        because: 'DESIGN.md points to this exact name.',
+        why: 'This one ends in .css, not .md. That’s the code that styles a page, so your site can use the values directly.',
+      },
+      {
+        kind: 'lines', file: 'tokens.css', lines: [':root {', '  --color-main: #a63d24;', '  --space-small: 8px;', '  --space-large: 24px;', '}'], title: 'Give each name its value',
+        why: 'The name is on the left, the value on the right. If your team has variables in Figma, use the same names here.',
+      },
+      {
+        kind: 'ask', title: 'Ask for the page again',
+        why: 'The same question. Now the values have names.',
+        answer: {
+          made: 'page-tokens', read: ['AGENTS.md', 'DESIGN.md', 'tokens.css', 'components/button.md'], says: 'Here’s the page. DESIGN.md sent me to tokens.css, so I used your names.',
+          lesson: 'Now the page uses your values',
+          why: 'Change the red in tokens.css, and every page that uses its name changes too. Already have a file with tokens? Keep it, and point to it from DESIGN.md.',
+        },
+      },
+    ],
+  },
 ];
 
 export const ACTIONS = STEPS.flatMap(({ actions }, step) => actions.map((action) => ({ ...action, step })));
@@ -142,6 +186,8 @@ export const ACTIONS = STEPS.flatMap(({ actions }, step) => actions.map((action)
 export type State = { at: number; answered: boolean; folder: string };
 export const START: State = { at: 0, answered: false, folder: '' };
 export const actionOf = (state: State) => ACTIONS[state.at]!;
+/** A place to stop, with something to download. The last one is the end. */
+export const isStop = (state: State) => { const action = actionOf(state); return state.answered && action.kind === 'ask' && !action.answer.next; };
 export const isEnd = ({ at, answered }: State) => answered && at === ACTIONS.length - 1;
 
 export const isFirstFolder = (action: Action) => action.kind === 'folder' && action.inside === undefined;
@@ -155,8 +201,9 @@ export function nameProblem(action: Action, typed: string): string {
   if (name.startsWith('.')) return 'Start with a letter. A dot at the start hides it.';
   // The first folder can have any name. The others are named in the files.
   if (isFirstFolder(action) || name === action.name) return '';
-  if (name.toLowerCase() === action.name.toLowerCase()) return `Nearly. Use ${action.kind === 'folder' || action.inside ? 'small' : 'capital'} letters: ${action.name}`;
-  if (action.kind === 'file' && `${name}.md`.toLowerCase() === action.name.toLowerCase()) return `Nearly. Add .md at the end: ${action.name}`;
+  if (name.toLowerCase() === action.name.toLowerCase()) return `Nearly. Use ${action.name === action.name.toLowerCase() ? 'small' : 'capital'} letters: ${action.name}`;
+  const ending = action.name.slice(action.name.lastIndexOf('.'));
+  if (action.kind === 'file' && `${name}${ending}`.toLowerCase() === action.name.toLowerCase()) return `Nearly. Add ${ending} at the end: ${action.name}`;
   return `The name matters here. Type ${action.name}`;
 }
 
@@ -192,7 +239,10 @@ export function viewOf(state: State): View {
     }
     if (action.kind === 'lines') {
       // The lines from just before are marked.
-      files.find(({ path }) => path === action.file)!.lines.push(...action.lines.map((text) => ({ text, added: i === state.at - 1 && Boolean(text) })));
+      const { lines } = files.find(({ path }) => path === action.file)!;
+      const added = action.lines.map((text) => ({ text, added: i === state.at - 1 && Boolean(text) }));
+      if (action.instead) lines.splice(lines.findIndex(({ text }) => text === action.instead), 1, added.shift()!);
+      lines.push(...added);
     }
     if (action.kind === 'ask') answer = action.answer;
   });

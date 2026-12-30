@@ -1,4 +1,4 @@
-import { act, ACTIONS, actionOf, back, filesToTake, isEnd, isFirstFolder, nameProblem, next, START, STEPS, viewOf } from './lesson.ts';
+import { act, ACTIONS, actionOf, back, filesToTake, isEnd, isFirstFolder, isStop, nameProblem, next, START, STEPS, viewOf } from './lesson.ts';
 import { zip } from './zip.ts';
 
 export function mountFolder(root: HTMLElement) {
@@ -21,14 +21,18 @@ export function mountFolder(root: HTMLElement) {
     const action = actionOf(state);
     if (action.kind === 'ask') return ['In the AI panel, press ', bold(askLabel()), '.'];
     if (action.kind === 'open') return ['In the AI panel, press ', bold(openLabel()), '.'];
-    if (action.kind === 'lines') return ['In ', code(action.file), ', press ', bold(addLabel(action.lines)), '.'];
+    if (action.kind === 'lines') return ['In ', code(action.file), ', press ', bold(addLabel(action)), '.'];
     const make = action.kind === 'folder' ? 'New folder' : 'New file';
     const where = isFirstFolder(action) ? ['In ', code('Documents'), ', press '] : ['In ', code(action.inside || state.folder), ', press '];
     return [...where, bold(make), isFirstFolder(action) ? ' and give it a name, like:' : ' and name it exactly:'];
   };
-  const addLabel = (lines: string[]) => (lines.filter(Boolean).length === 1 ? 'Add this line' : 'Add these lines');
+  const addLabel = ({ lines, instead }: { lines: string[]; instead?: string }) => (instead ? 'Change this line' : lines.filter(Boolean).length === 1 ? 'Add this line' : 'Add these lines');
   const openLabel = () => `Open ${state.folder}`;
-  const askLabel = () => (state.at === 0 ? 'Ask the AI' : 'Ask again');
+  const stepNow = () => (actionOf(state) as (typeof ACTIONS)[number]).step;
+  const question = () => STEPS[stepNow()]!.ask;
+  /** The first time for each question. */
+  const isNewQuestion = () => ACTIONS.findIndex(({ step }) => STEPS[step]!.ask === question()) === state.at;
+  const askLabel = () => (isNewQuestion() ? 'Ask the AI' : 'Ask again');
 
   const renderCoach = () => {
     const action = actionOf(state);
@@ -46,12 +50,16 @@ export function mountFolder(root: HTMLElement) {
     const go = find('[data-next]');
     go.hidden = !answer?.next;
     go.textContent = answer?.next ?? '';
-    find('[data-end]').hidden = !isEnd(state);
+    find('[data-end]').hidden = !isStop(state);
+    find('[data-more]').hidden = isEnd(state);
+    for (const one of all('[data-question]')) one.textContent = question();
     find('[data-again]').hidden = state.at === 0 && !state.answered;
     find('[data-back]').hidden = state.at === 0 && !state.answered;
 
-    const { step } = action as (typeof ACTIONS)[number];
-    find('[data-step-name]').textContent = `Step ${step + 1} of ${STEPS.length}: ${STEPS[step]!.name}`;
+    const step = stepNow();
+    // Part 2 is extra, so part 1 doesn't count it.
+    const steps = STEPS.filter(({ ask }) => step >= STEPS.findIndex((one) => one.ask === ask)).length;
+    find('[data-step-name]').textContent = `Step ${step + 1} of ${steps}: ${STEPS[step]!.name}`;
     const first = ACTIONS.findIndex((one) => one.step === step);
     find('[data-actions]').replaceChildren(...STEPS[step]!.actions.map(({ title }, i) => {
       const at = first + i;
@@ -125,17 +133,27 @@ export function mountFolder(root: HTMLElement) {
     root.toggleAttribute('data-has-file', Boolean(file));
     if (!file) return;
     find('[data-file-name]').textContent = file.path;
-    const waiting = action.kind === 'lines' && !state.answered && action.file === file.path ? action.lines : [];
+    const change = action.kind === 'lines' && action.file === file.path ? action : null;
+    const waiting = change ? [...change.lines] : [];
     const line = (text: string, kind: string) => {
       const item = document.createElement('li');
       if (kind) item.dataset[kind] = '';
       item.textContent = text;
       return item;
     };
-    find('[data-lines]').replaceChildren(...file.lines.map(({ text, added }) => line(text, added ? 'added' : '')), ...waiting.map((text) => line(text, 'waiting')));
-    find('[data-add]').hidden = !waiting.length;
-    find('[data-add]').textContent = addLabel(waiting);
-    find('[data-blank]').hidden = Boolean(file.lines.length || waiting.length);
+    find('[data-lines]').replaceChildren(
+      ...file.lines.flatMap(({ text, added }) => {
+        if (!change?.instead || text !== change.instead) return [line(text, added ? 'added' : '')];
+        // The old line is crossed out, with the new one under it.
+        const old = line('', 'old');
+        old.append(Object.assign(document.createElement('del'), { textContent: text }));
+        return [old, line(waiting.shift()!, 'waiting')];
+      }),
+      ...waiting.map((text) => line(text, 'waiting')),
+    );
+    find('[data-add]').hidden = !change;
+    if (change) find('[data-add]').textContent = addLabel(change);
+    find('[data-blank]').hidden = Boolean(file.lines.length || change);
   };
 
   const renderAi = () => {
@@ -215,7 +233,7 @@ export function mountFolder(root: HTMLElement) {
     find('[data-create]').focus();
   });
   for (const button of all('[data-add], [data-ask], [data-open-folder]')) button.addEventListener('click', () => show(act(state)));
-  find('[data-next]').addEventListener('click', () => show(next(state)));
+  for (const button of all('[data-next], [data-more]')) button.addEventListener('click', () => show(next(state)));
   find('[data-back]').addEventListener('click', () => show(back(state)));
   for (const button of all('[data-start]')) button.addEventListener('click', () => show(state));
   find('[data-again]').addEventListener('click', () => show(START));

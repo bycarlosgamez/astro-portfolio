@@ -32,9 +32,9 @@ Part 1, "Get your button right":
 
 The ending has the download (what you made, with your name for the folder, plus a one-line `CLAUDE.md`) and three lines on trying it in a real AI tool. Files are shown in the order you made them, so the numbers read 1, 2, 3 from top to bottom. A folder is connected before it's filled, so lines you add always stay on screen for a moment.
 
-Part 2, optional, "Give it a bigger job": numbered folders, `CONTEXT.md`, `output`. Not built. Questions like "What if I put it here?" come after a step, never before.
+Part 2, optional: a whole page. See `2026-12-30-whole-page-design.md`. Questions like "What if I put it here?" come after a step, never before.
 
 ## Try it first
 
 Before publishing, someone new to this should be able to say what `AGENTS.md` is for without help.
-`steps.ts`, `state.ts`, `texts.ts` and `download.ts` hold the material for part 2. The page doesn't use them yet.
+`steps.ts`, `state.ts`, `texts.ts` and `download.ts` hold the older idea for part 2. The page doesn't use them.

@@ -40,6 +40,8 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
   });
   /** What to press for each action, in order. A name is typed and created. */
   const WAY = ['[data-ask]', '[data-next]', 'my-site', '[data-open-folder]', 'AGENTS.md', '[data-add]', '[data-ask]', '[data-next]', 'DESIGN.md', '[data-add]', '[data-ask]', '[data-next]', '[data-add]', '[data-ask]', '[data-next]', 'components', '[data-add]', 'button.md', '[data-add]', '[data-ask]'];
+  /** Part 2, from the end of part 1. */
+  const MORE = ['[data-more]', '[data-ask]', '[data-next]', '[data-add]', '[data-add]', 'tokens.css', '[data-add]', '[data-ask]'];
   const doIt = async (one) => {
     if (one.startsWith('[')) return click(one);
     await click('[data-new]');
@@ -58,7 +60,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
 
   await check('use: every moment has exactly one solid button, and it ends with the right button', async () => {
     const answers = [];
-    for (const [i, one] of WAY.entries()) {
+    for (const [i, one] of [...WAY, ...MORE].entries()) {
       const before = await read();
       assert.equal(before.solid.length, 1, `before ${i} (${one}): ${before.solid}`);
       await doIt(one);
@@ -69,11 +71,12 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       const add = await inPage(() => { const el = document.querySelector('[data-add]'); return el.checkVisibility() && { label: el.textContent, todo: document.querySelector('[data-todo]').textContent }; });
       if (add) assert.ok(add.todo.includes(`press ${add.label}.`), 'the instructions and the button say the same');
     }
-    assert.deepEqual(answers, [['nothing', []], ['blue', ['1']], ['blue', ['1']], ['red', ['1', '2']], ['right', ['1', '2', '3']]]);
+    assert.deepEqual(answers, [['nothing', []], ['blue', ['1']], ['blue', ['1']], ['red', ['1', '2']], ['right', ['1', '2', '3']], ['page-typed', ['1', '2', '3']], ['page-tokens', ['1', '2', '3', '4']]]);
     const now = await read();
-    assert.deepEqual([now.files, now.solid, now.done], [['AGENTS.md', 'DESIGN.md', 'button.md'], ['Download your folder'], 5]);
+    assert.deepEqual([now.files, now.solid, now.done], [['AGENTS.md', 'DESIGN.md', 'tokens.css', 'button.md'], ['Download your folder'], 5]);
     await click("[data-open='DESIGN.md']");
-    assert.match((await read()).lines.join(), /#a63d24/);
+    assert.match((await read()).lines.join(), /Main: --color-main/);
+    assert.equal(await inPage(() => document.querySelector('[data-more]').checkVisibility()), false);
     await click('[data-back]');
     assert.deepEqual([(await read()).solid, (await read()).made], [['Ask again'], undefined]);
   });
@@ -104,10 +107,40 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.deepEqual([(await read()).title, (await read()).files], ['Ask for a button', []]);
   });
 
+  await check('use: part 2 is a choice, asks a new question, and crosses out the line that goes', async () => {
+    await load(1280, 780);
+    await click('[data-start]');
+    for (const one of WAY) await doIt(one);
+    const step = () => inPage(() => document.querySelector('[data-step-name]').textContent);
+    const asked = () => inPage(() => document.querySelector('.chat [data-question]').textContent);
+    assert.deepEqual([await step(), await asked()], ['Step 3 of 3: Give each part its own rules', 'Make a button for our site.']);
+    await click('[data-more]');
+    assert.deepEqual([await step(), await asked(), (await read()).solid], ['Step 4 of 4: Keep each value in one place', 'Build our booking page.', ['Ask the AI']]);
+    for (const one of MORE.slice(1, 3)) await doIt(one);
+    const old = () => inPage(() => [...document.querySelectorAll('[data-lines] del')].map((el) => [el.textContent, el.parentElement.nextElementSibling.textContent]));
+    assert.deepEqual([await old(), (await read()).solid], [[['Main: #a63d24', 'Main: --color-main']], ['Change this line']]);
+    await click('[data-add]');
+    assert.deepEqual([await old(), (await read()).solid], [[], ['Add these lines']]);
+    assert.ok((await read()).marked.includes('Main: --color-main'), 'what changed stays on screen');
+  });
+
+  await check('use: the measures are beside the page the AI made, each in line with its space', async () => {
+    for (const [width, height] of [[1280, 780], [320, 700]]) {
+      await load(width, height);
+      for (const one of ['[data-start]', ...WAY, ...MORE]) await doIt(one);
+      const rows = await inPage(() => [...document.querySelectorAll("[data-made='page-tokens'] code")].map((code) => {
+        const [a, b] = [code, code.previousElementSibling].map((el) => el.getBoundingClientRect());
+        return { apart: a.left - b.right, off: Math.abs(a.top + a.height / 2 - b.top - b.height / 2) };
+      }));
+      assert.equal(rows.length, 4);
+      for (const { apart, off } of rows) assert.ok(apart > 0 && off < 2, `${width}: ${apart} apart, ${off} off`);
+    }
+  });
+
   await check('use: a name that has to be exact stands out, in the instructions and beside the field', async () => {
     await load(1280, 780);
     await click('[data-start]');
-    for (const one of WAY) {
+    for (const one of [...WAY, ...MORE]) {
       if (one.startsWith('[')) { await doIt(one); continue; }
       await click('[data-new]');
       const { name, size, body, rule } = await inPage(() => {
@@ -171,7 +204,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     await check(`${width}${large ? 'large' : ''}: nothing is cut, and the thing to press is on screen`, async () => {
       await load(width, height, { touch: width < 700 });
       if (large) await evaluate(`document.documentElement.style.fontSize = '200%'`);
-      for (const one of ['', '[data-start]', ...WAY]) {
+      for (const one of ['', '[data-start]', ...WAY, ...MORE]) {
         if (one) await doIt(one);
         await sleep(350);
         const found = await inPage(() => {

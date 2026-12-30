@@ -4,16 +4,18 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { act, ACTIONS, actionOf, back, filesToTake, isEnd, nameProblem, next, START, viewOf, type State } from '../../src/experiments/design-system-files/lesson.ts';
+import { act, ACTIONS, actionOf, back, filesToTake, isEnd, isStop, nameProblem, next, START, viewOf, type State } from '../../src/experiments/design-system-files/lesson.ts';
 import { zip } from '../../src/experiments/design-system-files/zip.ts';
 
 const nameFor = (state: State) => { const action = actionOf(state); return 'name' in action ? action.name : ''; };
 const forward = (state: State) => (state.answered ? next(state) : act(state, nameFor(state)));
 const all = () => { const states = [START]; while (!isEnd(states.at(-1)!)) states.push(forward(states.at(-1)!)); return states; };
 
-test('it goes from nothing to the right button', () => {
+test('it goes from nothing to the right button, then to a page with your values', () => {
   const answers = all().filter(({ answered }) => answered).map((state) => [viewOf(state).answer!.made, viewOf(state).read]);
-  assert.deepEqual(answers, [['nothing', []], ['blue', ['AGENTS.md']], ['blue', ['AGENTS.md']], ['red', ['AGENTS.md', 'DESIGN.md']], ['right', ['AGENTS.md', 'DESIGN.md', 'components/button.md']]]);
+  assert.deepEqual(answers, [['nothing', []], ['blue', ['AGENTS.md']], ['blue', ['AGENTS.md']], ['red', ['AGENTS.md', 'DESIGN.md']], ['right', ['AGENTS.md', 'DESIGN.md', 'components/button.md']],
+    ['page-typed', ['AGENTS.md', 'DESIGN.md', 'components/button.md']], ['page-tokens', ['AGENTS.md', 'DESIGN.md', 'tokens.css', 'components/button.md']]]);
+  assert.deepEqual(all().filter(isStop).map((state) => viewOf(state).answer!.made), ['right', 'page-tokens']);
 });
 
 test('going back undoes exactly one thing, all the way to the start', () => {
@@ -29,8 +31,9 @@ test('the AI only opens files that exist and that something points to', () => {
     read.forEach((path, i) => {
       const file = files.find((one) => one.path === path)!;
       assert.ok(file);
-      // AGENTS.md gives the name of the file, or of the folder it's in.
-      if (i) assert.ok(files[0]!.lines.some(({ text }) => text.endsWith(file.inside ? `${file.inside}/` : file.name)));
+      // A file it opened before gives the name of the file, or of the folder it's in.
+      const before = files.filter((one) => read.slice(0, i).includes(one.path)).flatMap(({ lines }) => lines);
+      if (i) assert.ok(before.some(({ text }) => text.endsWith(file.inside ? `${file.inside}/` : file.name)));
     });
   }
 });
@@ -58,8 +61,21 @@ test('names: the first folder is yours, the others are not', () => {
 test('only the lines you just added are marked, and an old answer goes before you ask again', () => {
   const states = all();
   const marked = states.map((state) => viewOf(state).files.flatMap(({ lines }) => lines.filter(({ added }) => added).map(({ text }) => text)));
-  assert.equal(marked.filter((lines) => lines.length).length, 9);
+  assert.equal(marked.filter((lines) => lines.length).length, 13);
   for (const state of states) if (actionOf(state).kind === 'ask' && !state.answered) assert.equal(viewOf(state).answer, null);
+});
+
+test('a value is only written once, and every name that is used exists', () => {
+  const text = (state: State, path: string) => viewOf(state).files.find((one) => one.path === path)!.lines.map(({ text }) => text).join('\n');
+  const end = all().at(-1)!;
+  const everything = viewOf(end).files.map(({ path }) => text(end, path)).join('\n');
+  assert.equal(everything.split('#a63d24').length, 2);
+  const names = [...text(end, 'tokens.css').matchAll(/(--[\w-]+):/g)].map(([, name]) => name);
+  assert.deepEqual([...new Set(text(end, 'DESIGN.md').match(/--[\w-]+/g))].sort(), names.sort());
+  assert.match(text(end, 'DESIGN.md'), /^## Colors\nMain: --color-main\nFor the one thing/);
+  const tokens = ACTIONS.find((action) => 'name' in action && action.name === 'tokens.css')!;
+  assert.match(nameProblem(tokens, 'Tokens.css'), /small letters/);
+  assert.match(nameProblem(tokens, 'tokens'), /Add \.css/);
 });
 
 test('the download is what you made, in a folder with your name for it', () => {
@@ -68,7 +84,7 @@ test('the download is what you made, in a folder with your name for it', () => {
   const file = join(mkdtempSync(join(tmpdir(), 'folder-')), 'folder.zip');
   writeFileSync(file, zip(filesToTake(state)));
   assert.match(execFileSync('unzip', ['-t', file], { encoding: 'utf8' }), /No errors detected/);
-  assert.deepEqual(filesToTake(state).map(({ path }) => path), ['AGENTS.md', 'DESIGN.md', 'components/button.md', 'CLAUDE.md'].map((path) => `Mi diseño/${path}`));
+  assert.deepEqual(filesToTake(state).map(({ path }) => path), ['AGENTS.md', 'DESIGN.md', 'components/button.md', 'tokens.css', 'CLAUDE.md'].map((path) => `Mi diseño/${path}`));
   const words = (path: string) => filesToTake(state).find((one) => one.path.endsWith(path))!.text;
   assert.match(words('AGENTS.md'), /## Where things are\n- How things look: DESIGN\.md\n- How to use each part: components\/\n$/);
   assert.match(execFileSync('unzip', ['-p', file, '*/button.md'], { encoding: 'utf8' }), /“Book a class”, not “Submit”/);
