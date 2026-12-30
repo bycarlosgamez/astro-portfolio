@@ -1,0 +1,30 @@
+---
+// "How motion works in CSS": where a menu is at equal moments, with ease-out.
+import { momentsOf } from '../../experiments/motion/lesson.ts';
+const moments = momentsOf({ ms: 240, ease: 'ease-out', moves: true, less: false }).map(({ ms, done }) => ({ x: 1 + ms * 1.75, y: 8 + done * 120, done }));
+const line = moments.map(({ x, y }, i) => `${i ? 'L' : 'M'}${x + 24} ${y}`).join('');
+---
+
+<svg class='plan' viewBox='0 0 600 226' role='img' aria-label='Seven little menus from left to right, going down in big steps first and small ones at the end, joined by a line. Under them, 240 milliseconds.'>
+  <path class='helper' d='M1 8H560M1 128H560'></path>
+  {moments.map(({ x, y, done }, i) => (
+    <>
+      <rect x={x} y={y} width='48' height='60' rx='6' fill='var(--solid)' fill-opacity={done} />
+      <rect class:list={['outline', { first: !i }]} x={x} y={y} width='48' height='60' rx='6' fill='none' />
+    </>
+  ))}
+  <path class='measure' fill='none' d={line}></path>
+  <path class='measure' d='M25 204H445'></path>
+  <text class='size' x='460' y='210'>240ms</text>
+  <text class='size' x='510' y='100'>ease-out</text>
+</svg>
+
+<style>
+  .first {
+    stroke-dasharray: 4 4;
+  }
+
+  .size {
+    font: 400 17px var(--font-family-mono);
+  }
+</style>

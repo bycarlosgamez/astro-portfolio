@@ -53,4 +53,4 @@ Step 4, 30 December 2026, one run each in Claude Code, asking for the booking pa
 
 ## Status
 
-All six steps are built. Not published. Someone new to this still has to try it.
+All six steps are built. Published 30 December 2026. Someone new to this still has to try it.
