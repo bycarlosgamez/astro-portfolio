@@ -52,8 +52,20 @@ export function mountMotion(root: HTMLElement) {
       const item = make('li');
       if (isNew) item.dataset.new = '';
       if (String(parts[0]).startsWith('/*')) item.className = 'note';
-      // A word like ease-out stays in one piece on a narrow screen.
-      item.append(...parts.flatMap((part) => (typeof part === 'string' ? part.split(/(\S+-\S+)/).map((piece) => (/\S-\S/.test(piece) ? make('span', 'whole', piece) : piece)) : [field(part.value)])));
+      let plain = '';
+      // A word like ease-out; stays in one piece on a narrow screen.
+      const flush = () => {
+        item.append(...plain.split(/(\S+-\S+)/).map((piece) => (/\S-\S/.test(piece) ? make('span', 'whole', piece) : piece)));
+        plain = '';
+      };
+      for (const part of parts) {
+        if (typeof part === 'string') plain += part;
+        else {
+          flush();
+          item.append(field(part.value));
+        }
+      }
+      flush();
       return item;
     }));
     text('[data-hint]', level?.hint ?? '');
