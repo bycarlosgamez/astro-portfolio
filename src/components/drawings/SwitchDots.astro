@@ -20,4 +20,10 @@ const dots = dotsOf(FINISHED).map(({ x }) => 58 + x * 1.75);
   .size {
     font: 400 17px var(--font-family-mono);
   }
+
+  @media (max-width: 44rem) {
+    .size {
+      font-size: 22px;
+    }
+  }
 </style>

@@ -6,7 +6,8 @@ import WorkRow from '../components/WorkRow.astro';
 
 const study = await getEntry('projects', 'design-system');
 const files = await getEntry('experiments', 'design-system-files');
-if (!study || !files?.data.published) throw new Error('Home links to work that is not published');
+const motion = await getEntry('experiments', 'how-motion-works-in-css');
+if (!study || !files?.data.published || !motion?.data.published) throw new Error('Home links to work that is not published');
 ---
 
 <Main
@@ -29,6 +30,7 @@ if (!study || !files?.data.published) throw new Error('Home links to work that i
       <ul class='work' role='list'>
         <WorkRow kind='Case study' slug='design-system' href='/projects/design-system' title={study.data.title} text={study.data.finding ?? study.data.subtitle} />
         <WorkRow kind='Experiment' slug='design-system-files' href='/experiments/design-system-files' title={files.data.title} text={files.data.description} />
+        <WorkRow kind='Experiment' slug='how-motion-works-in-css' href='/experiments/how-motion-works-in-css' title={motion.data.title} text={motion.data.description} />
       </ul>
     </main>
   </div>

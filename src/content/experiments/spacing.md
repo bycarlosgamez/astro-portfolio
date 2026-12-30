@@ -4,8 +4,7 @@ description: 'Find the padding and gaps in a component that don’t match your s
 category: develop
 display: full-page
 thumbnail: '/images/spacing.webp'
-published: true
-featured: true
+published: false
 sidebarOrder: 2
 meta:
   - label: 'Library'

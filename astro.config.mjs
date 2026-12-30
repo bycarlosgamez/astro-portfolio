@@ -13,5 +13,6 @@ export default defineConfig({
     '/case-studies/form-redesign': '/projects',
     '/projects/form-redesign': '/projects',
     '/experiments/all': '/experiments',
+    '/experiments/spacing': '/experiments',
   },
 });
