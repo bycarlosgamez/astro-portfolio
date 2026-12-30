@@ -73,7 +73,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
 
   await check('every part of the token goes somewhere real', async () => {
     const paths = await inPage(() => [...document.querySelectorAll('[data-token] a')].map((a) => a.pathname));
-    assert.deepEqual(paths, ['/about', '/projects', '/projects/design-system', '/experiments/spacing']);
+    assert.deepEqual(paths, ['/about', '/projects', '/projects/design-system', '/experiments/design-system-files']);
     for (const path of paths) assert.equal(await evaluate(`fetch(${JSON.stringify(path)}).then((r) => r.status)`), 200, path);
   });
 
@@ -208,7 +208,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
   });
 
   await check('lists lead to the work', async () => {
-    for (const [page, paths] of [['/projects', ['/projects/design-system']], ['/experiments', ['/experiments/design-system-files', '/experiments/spacing']], ['/', ['/projects/design-system', '/experiments/design-system-files', '/experiments/spacing']]]) {
+    for (const [page, paths] of [['/projects', ['/projects/design-system']], ['/experiments', ['/experiments/design-system-files', '/experiments/spacing']], ['/', ['/projects/design-system', '/experiments/design-system-files']]]) {
       await go(page);
       const links = await inPage(() => [...document.querySelectorAll('main h2 a')].map((a) => a.pathname));
       assert.deepEqual(links, paths);
