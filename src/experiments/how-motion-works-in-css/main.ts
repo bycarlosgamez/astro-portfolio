@@ -52,7 +52,8 @@ export function mountMotion(root: HTMLElement) {
       const item = make('li');
       if (isNew) item.dataset.new = '';
       if (String(parts[0]).startsWith('/*')) item.className = 'note';
-      item.append(...parts.map((part) => (typeof part === 'string' ? part : field(part.value))));
+      // A word like ease-out stays in one piece on a narrow screen.
+      item.append(...parts.flatMap((part) => (typeof part === 'string' ? part.split(/(\S+-\S+)/).map((piece) => (/\S-\S/.test(piece) ? make('span', 'whole', piece) : piece)) : [field(part.value)])));
       return item;
     }));
     text('[data-hint]', level?.hint ?? '');
@@ -116,7 +117,7 @@ export function mountMotion(root: HTMLElement) {
   const renderDots = () => {
     show('.dots', hasDots());
     show('[data-dots-help]', hasDots() || Boolean(gauge()));
-    text('[data-dots-help]', gauge()?.help ?? 'The dots show where the knob was every 50 ms. Big gaps are fast, small gaps are slow.');
+    text('[data-dots-help]', gauge()?.help ?? 'The dots show where the knob was every 50ms. Big gaps are fast, small gaps are slow.');
     show('.gauge, [data-measured]', Boolean(gauge()));
     for (const [side, lane] of Object.entries(lanes)) {
       lane.querySelector('.dots')!.replaceChildren(...dotsOf(settingsOf(side)).map(({ ms, x }) => {
@@ -159,7 +160,7 @@ export function mountMotion(root: HTMLElement) {
 
   /** What to press now, and what happened. */
   const renderDoing = () => {
-    root.toggleAttribute('data-fresh', !state.watched && !playing);
+    root.toggleAttribute('data-fresh', state.at !== LAST && !state.watched && !playing);
     const level = levelOf(state);
     const solved = matches(state) && !state.problem && state.watched && !playing;
     const { tried } = state;

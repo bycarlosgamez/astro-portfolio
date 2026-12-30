@@ -232,4 +232,4 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
   assert.deepEqual(errors, []);
   if (failed) throw new Error(`${failed} failed`);
   console.log('all passed');
-}, { path: '/experiments/motion', ready: '[data-motion][data-ready]' });
+}, { path: '/experiments/how-motion-works-in-css', ready: '[data-motion][data-ready]' });

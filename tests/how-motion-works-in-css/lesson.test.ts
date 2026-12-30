@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, LEVELS, matches, open, progress, scoped, START, textOf, understand, yours } from '../../src/experiments/motion/lesson.ts';
+import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, LEVELS, matches, open, progress, scoped, START, textOf, understand, yours } from '../../src/experiments/how-motion-works-in-css/lesson.ts';
 
 test('every level starts wrong, and says what is different for every word it lists', () => {
   LEVELS.forEach(({ key, words = {} }, i) => {

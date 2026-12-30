@@ -1,5 +1,5 @@
 ---
-import { LEVELS } from '../motion/lesson.ts';
+import { LEVELS } from '../how-motion-works-in-css/lesson.ts';
 const RECAP = [
   ['translate', 'where it is, off and on'],
   ['transition', 'what changes little by little'],
@@ -11,9 +11,11 @@ const RECAP = [
 
 <div class='motion' data-motion>
   <section class='coach' aria-label='About this level'>
-    <h1>How motion works in CSS</h1>
-    <div class='now'>
+    <div class='title'>
+      <h1>How motion works in CSS</h1>
       <p class='soft' data-count hidden></p>
+    </div>
+    <div class='now'>
       <h2 tabindex='-1' data-title>Learn to make things move, with code</h2>
       <p data-why></p>
       <dl data-recap hidden>{RECAP.map(([word, what]) => <div><dt>{word}</dt><dd>{what}</dd></div>)}</dl>
@@ -155,7 +157,11 @@ const RECAP = [
     padding: 1.25rem 1.5rem;
   }
 
-  .motion h1 {
+  .coach > .title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
     padding: 0.75rem 1.5rem;
     border-bottom: 1px solid var(--hatch);
   }
@@ -519,6 +525,11 @@ const RECAP = [
     overflow-wrap: anywhere;
   }
 
+  .lines :global(.whole) {
+    display: inline-block;
+    max-width: 100%;
+  }
+
   .lines :global(.note) {
     color: var(--ink-soft);
   }
@@ -652,7 +663,7 @@ const RECAP = [
     }
 
     .coach > *,
-    .motion h1 {
+    .coach > .title {
       padding-inline: 0;
     }
 
@@ -677,6 +688,14 @@ const RECAP = [
       line-height: 1.5;
     }
 
+    .lines {
+      font-size: 0.875rem;
+    }
+
+    .lines :global(li) {
+      padding-inline: 0.25rem;
+    }
+
     /* Keeps the first button on a small screen. The measures come when it plays. */
     .motion:global([data-fresh]) :is(.dots, .gauge, [data-dots-help]) {
       display: none;
@@ -685,6 +704,6 @@ const RECAP = [
 </style>
 
 <script>
-  import { mountMotion } from '../motion/main.ts';
+  import { mountMotion } from '../how-motion-works-in-css/main.ts';
   document.querySelectorAll<HTMLElement>('[data-motion]').forEach(mountMotion);
 </script>

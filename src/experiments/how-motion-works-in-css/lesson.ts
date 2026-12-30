@@ -34,7 +34,7 @@ export const LEVELS: Level[] = [
     why: 'The code has two parts: where the knob is when the switch is off, and where it is when it’s on. px means pixels, the tiny squares that make up your screen.',
     saw: 'The goal ends on the right. Yours stays on the left.',
     hint: 'How far did the goal go? Count the steps on its ruler. Then write the number and px together, like 50px.',
-    gauge: { kind: 'ruler', step: 50, lines: 4, names: [0, 100], unit: 'px', help: 'The rulers show how far each knob went. Each step is 50px.' },
+    gauge: { kind: 'ruler', step: 50, lines: 4, names: [0, 100], unit: 'px', help: 'The rulers show how far each knob goes. Each step is 50px.' },
     learned: 'You write where it starts and where it ends. Here, it ends 200 pixels to the right.',
   },
   {
@@ -50,7 +50,7 @@ export const LEVELS: Level[] = [
     why: 'The number says how long the slide takes. ms means milliseconds, and 1000ms is one second.',
     saw: 'The goal arrives first. Yours is still on its way.',
     hint: 'How long did the goal take? Count the steps its bar filled. Then write the number and ms together, like 500ms.',
-    gauge: { kind: 'time', step: 100, lines: 10, names: [0, 500], unit: 'ms', help: 'The bars show how long each one took. Each step is 100ms.' },
+    gauge: { kind: 'time', step: 100, lines: 10, names: [0, 500], unit: 'ms', help: 'The bars show how long each one takes. Each step is 100ms.' },
     learned: '300ms is less than a third of a second. You can follow it with your eyes, and you don’t have to wait.',
   },
   {
