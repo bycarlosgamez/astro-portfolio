@@ -1,14 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { codeFor, cssFor, dotsOf, FINISHED, goal, LAST, LEVELS, matches, open, progress, scoped, START, textOf, yours } from '../../src/experiments/motion/lesson.ts';
+import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, LEVELS, matches, open, progress, scoped, START, textOf, understand, yours } from '../../src/experiments/motion/lesson.ts';
 
-test('every level starts wrong, has one right answer, and explains every wrong one', () => {
-  LEVELS.forEach(({ key, options }, i) => {
+test('every level starts wrong, and says what is different for every word it lists', () => {
+  LEVELS.forEach(({ key, words = {} }, i) => {
     const state = open(i + 1);
-    assert.ok(state.pick in options && !matches(state), key);
-    assert.deepEqual(Object.keys(options).filter((pick) => matches({ ...state, pick })), [FINISHED[key]]);
-    for (const [pick, says] of Object.entries(options)) assert.equal(Boolean(says), pick !== FINISHED[key], pick);
+    assert.ok(!matches(state) && difference(key, state.pick), key);
+    if (LEVELS[i]!.words) assert.ok(FINISHED[key] in words);
+    for (const word of Object.keys(words)) {
+      assert.deepEqual(understand(key, word), { value: word });
+      if (word !== FINISHED[key]) assert.ok(difference(key, word), word);
+    }
+    assert.deepEqual(understand(key, FINISHED[key]), { value: FINISHED[key] });
   });
+});
+
+test('what people write is read kindly, and never gets into the page as anything else', () => {
+  const value = (key: 'end' | 'what' | 'ms' | 'ease' | 'less', text: string) => { const read = understand(key, text); return 'value' in read ? read.value : null; };
+  assert.deepEqual([value('end', ' 200PX; '), value('ms', '0.3s'), value('ms', '.3s'), value('ease', 'Ease-Out'), value('less', 'none;')], ['200px', '300ms', '300ms', 'ease-out', 'none']);
+  for (const [key, text, says] of [['end', '', /empty/], ['end', '200', /Add px.*200px/], ['end', '200 px', /space/], ['end', '50%', /Use px/], ['ms', '300', /Add ms/], ['ms', '-5ms', /less than 0/], ['ms', '99999ms', /long wait/], ['ease', 'easeout', /spelling/], ['what', 'transalte', /spelling/]] as const) {
+    const read = understand(key, text);
+    assert.ok('problem' in read && says.test(read.problem), `${key} ${text}: ${JSON.stringify(read)}`);
+  }
+  for (const key of ['end', 'what', 'ms', 'ease', 'less'] as const) for (const text of ['0px} body{display:none', 'url(x)', 'none}*{}', '1px;color:red', '</style><script>', 'constructor', 'toString']) assert.equal(value(key, text), null, `${key} ${text}`);
 });
 
 test('a level changes one value, and the answer is where the next level starts', () => {
@@ -54,5 +68,7 @@ test('the dots show the speed', () => {
   assert.deepEqual(gaps('ease-out'), [...gaps('ease-out')].sort((a, b) => b - a));
   assert.deepEqual(gaps('ease-in'), [...gaps('ease-in')].sort((a, b) => a - b));
   assert.equal(dotsOf({ ...FINISHED, what: 'opacity' }).length, 2);
+  assert.deepEqual(dotsOf({ ...FINISHED, ms: '120ms' }).map(({ ms }) => ms), [0, 50, 100, 120]);
+  assert.deepEqual(dotsOf({ ...FINISHED, ms: '0ms' }).map(({ x }) => x), [200]);
   assert.ok(progress('ease-out', 0.25) > 0.35);
 });

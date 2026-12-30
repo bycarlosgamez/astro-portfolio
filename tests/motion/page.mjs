@@ -22,12 +22,14 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
   const read = () => inPage(() => {
     const text = (selector) => [...document.querySelectorAll(selector)].filter((el) => el.checkVisibility()).map((el) => el.textContent.trim()).filter(Boolean);
     const x = (side) => { const el = document.querySelector(`[data-side='${side}'] .knob`); return Math.round(el.getBoundingClientRect().left - el.parentElement.getBoundingClientRect().left - 4); };
-    return { title: text('[data-title]')[0], solid: text('.solid'), choices: text('.choice'), mark: text('mark')[0], saw: text('[data-saw]')[0], verdict: text('[data-verdict]')[0], code: [...document.querySelectorAll('[data-code] li')].map((el) => el.textContent).join('\n'), at: [x('goal'), x('yours')] };
+    return { title: text('[data-title]')[0], solid: text('.solid'), box: [...document.querySelectorAll('[data-code] input')].filter((el) => el.checkVisibility()).map((el) => el.value)[0], saw: text('[data-saw]')[0], verdict: text('[data-verdict]')[0], code: [...document.querySelectorAll('[data-code] li')].map((el) => el.textContent).join('\n'), at: [x('goal'), x('yours')] };
   });
-  const watch = async () => { await click('[data-play]'); await until(() => document.querySelector('[data-start], .choice') && [...document.querySelectorAll('[data-start], .choice')].some((el) => el.checkVisibility()), 'the next thing'); await until(() => document.querySelector('[data-saw]').textContent || document.querySelector('[data-start]').checkVisibility(), 'what you saw'); };
-  const pick = async (value) => { await click('.choice', value); await until(() => document.querySelector('[data-verdict]').textContent, 'the answer'); };
+  const watch = async () => { await click('[data-play]'); await until(() => [...document.querySelectorAll('[data-start], [data-try]')].some((el) => el.checkVisibility()), 'the next thing'); await until(() => document.querySelector('[data-saw]').textContent || document.querySelector('[data-start]').checkVisibility(), 'what you saw'); };
+  const type = (value) => inPage((value) => { const input = document.querySelector('[data-code] input'); input.value = value; input.dispatchEvent(new Event('input')); }, value);
+  const tryIt = async (value) => { await type(value); await click('[data-try]'); };
+  const pick = async (value) => { await tryIt(value); await until(() => document.querySelector('[data-verdict]').textContent, 'the answer'); };
   const RIGHT = ['200px', 'translate', '300ms', 'ease-out', 'none'];
-  const WRONG = ['100px', 'color', '100ms', 'ease-in', 'translate 100ms'];
+  const WRONG = ['100px', 'color', '100ms', 'ease-in', '100ms'];
   const begin = async () => { await watch(); await click('[data-start]'); };
   await calm(false);
 
@@ -39,20 +41,20 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     await click('[data-start]');
     for (let i = 0; i < 5; i++) {
       let now = await read();
-      assert.deepEqual([now.solid, now.choices, now.saw, now.verdict], [['Play both'], [], undefined, undefined], `level ${i + 1} starts with only watching`);
+      assert.deepEqual([now.solid, now.box, now.saw, now.verdict], [['Play both'], undefined, undefined, undefined], `level ${i + 1} starts with only watching`);
       assert.equal(await inPage(() => document.activeElement.hasAttribute('data-title')), true);
       await watch();
       now = await read();
-      assert.deepEqual([now.solid, now.choices.length, now.verdict], [[], 3, undefined]);
+      assert.deepEqual([now.solid, Boolean(now.box), now.verdict], [['Try it'], true, undefined]);
       assert.ok(now.saw);
       await pick(WRONG[i]);
       now = await read();
       assert.match(now.verdict, /^Not yet\./);
-      assert.deepEqual([now.solid, now.mark], [[], WRONG[i]]);
+      assert.deepEqual([now.solid, now.box], [['Try it'], WRONG[i]]);
       await pick(RIGHT[i]);
       now = await read();
       assert.match(now.verdict, /^It matches\./);
-      assert.deepEqual([now.solid.length, now.mark, now.at[0] === now.at[1]], [1, RIGHT[i], true]);
+      assert.deepEqual([now.solid.length, now.box, now.at[0] === now.at[1]], [1, RIGHT[i], true]);
       await click('[data-next]');
     }
     const now = await read();
@@ -91,16 +93,34 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       assert.ok(Math.max(...apart) < 1, `${ease}: ${apart}`);
     }
     await click('[data-next]');
-    assert.deepEqual([await style('goal'), (await style('yours')).split(' ').slice(0, 2).join(' ')], ['none 0s ease', 'translate 0.3s']);
+    assert.deepEqual([await style('goal'), await style('yours')], ['none 0s ease', 'all 0.3s ease']);
+  });
+
+  await check('use: what the browser would not understand is explained, and nothing plays', async () => {
+    await load(1280, 780);
+    await begin(); await watch();
+    for (const [written, says] of [['200', /^Check the box\. Add px/], ['', /empty/], ['banana', /needs a number/]]) {
+      await tryIt(written);
+      const now = await read();
+      assert.match(now.verdict, says);
+      assert.deepEqual([now.solid, now.at], [['Try it'], [200, 0]]);
+      assert.equal(await inPage(() => document.activeElement.getAttribute('aria-invalid')), 'true');
+    }
+    await pick('900px');
+    assert.match((await read()).verdict, /too far/);
+    assert.equal(await inPage(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await click('[data-answer]');
+    await until(() => document.querySelector('[data-next]').checkVisibility(), 'the answer');
+    assert.equal((await read()).box, '200px');
   });
 
   await check('use: changing your mind while it plays never shows an old answer', async () => {
     await load(1280, 780);
     await begin(); await watch();
-    await click('.choice', '200px'); await click('.choice', '100px');
+    await tryIt('200px'); await tryIt('100px');
     await sleep(900);
-    assert.match((await read()).verdict, /^Not yet\. Yours stops halfway/);
-    assert.deepEqual((await read()).solid, []);
+    assert.match((await read()).verdict, /^Not yet\. Yours stops too early/);
+    assert.deepEqual((await read()).solid, ['Try it']);
     await click('[data-play]'); await click('[data-back]');
     await sleep(900);
     assert.deepEqual((await read()).solid, ['Play']);
@@ -116,7 +136,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.deepEqual((await read()).solid, ['Back to level 1']);
     await click('[data-return]');
     const now = await read();
-    assert.deepEqual([now.title, now.mark], ['Move the knob to the other side', '100px']);
+    assert.deepEqual([now.title, now.box], ['Move the knob to the other side', '100px']);
     assert.match(now.verdict, /^Not yet/);
   });
 
@@ -128,7 +148,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       await watch();
       const seen = await inPage(() => ['goal', 'yours'].map((side) => [...document.querySelectorAll(`[data-side='${side}'] .dot`)].filter((el) => el.checkVisibility()).length));
       if (i > 0 && i < 4) assert.ok(seen[0] > 2, `level ${i + 1}: ${seen}`);
-      await click('.choice', RIGHT[i]);
+      await tryIt(RIGHT[i]);
       await sleep(380);
       // Level 5 pretends for everyone, so its goal is no movement at all.
       assert.equal(await inPage(() => [...document.querySelectorAll('.knob')].flatMap((el) => el.getAnimations()).length), 0, `level ${i + 1}`);
@@ -140,12 +160,12 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
 
   await check('more: it can all be done by keyboard', async () => {
     await load(1280, 780);
-    const reach = async (selector, text) => { for (let n = 0; n < 40; n++) { if (await inPage((selector, text) => document.activeElement.matches(selector) && (!text || document.activeElement.textContent === text), selector, text ?? null)) { await press('Enter', 13); return; } await press('Tab', 9); } throw new Error(`can't reach ${selector} ${text ?? ''}`); };
+    const reach = async (selector, text, enter = true) => { for (let n = 0; n < 40; n++) { if (await inPage((selector, text) => document.activeElement.matches(selector) && (!text || document.activeElement.textContent === text), selector, text ?? null)) { if (enter) await press('Enter', 13); return; } await press('Tab', 9); } throw new Error(`can't reach ${selector} ${text ?? ''}`); };
     await reach('[data-play]'); await until(() => document.querySelector('[data-start]').checkVisibility(), 'start');
     await reach('[data-start]');
     for (const right of RIGHT) {
       await reach('[data-play]'); await until(() => document.querySelector('[data-saw]').textContent, 'watched');
-      await reach('.choice', right); await until(() => document.querySelector('[data-next]').checkVisibility(), 'next');
+      await reach('[data-code] input', null, false); await send('Input.insertText', { text: right }); await press('Enter', 13); await until(() => document.querySelector('[data-next]').checkVisibility(), 'next');
       await reach('[data-next]');
     }
     assert.equal((await read()).title, 'You made it move well');
@@ -156,7 +176,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       await load(width, height, { touch: width < 700 });
       if (large) await evaluate(`document.documentElement.style.fontSize = '200%'`);
       const fits = async (what, selector) => {
-        await sleep(350); // the scroll
+        for (let last = -1, n = 0; n < 30; n++) { const y = await inPage(() => scrollY); if (y === last) break; last = y; await sleep(120); }
         const cut = await inPage(() => [...document.querySelectorAll('.motion *:not(svg *, .sr-only)')].filter((el) => el.checkVisibility() && el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1).map((el) => el.className || el.tagName).concat(document.documentElement.scrollWidth > innerWidth ? 'page' : []));
         assert.deepEqual(cut, [], what);
         if (large) return;
@@ -168,10 +188,11 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       for (let i = 0; i < 5; i++) {
         await fits(`level ${i + 1}`, '[data-play]');
         await watch();
-        await fits(`level ${i + 1}, watched`, '.choice');
+        await fits(`level ${i + 1}, watched`, '[data-code] input, [data-try]');
         // Both switches are on screen when they move, so you see what a value does.
-        await click('.choice', RIGHT[i]);
-        await fits(`level ${i + 1}, moving`, '.track');
+        await tryIt(RIGHT[i]);
+        const seen = await evaluate(`new Promise((done) => { const look = () => { const lanes = [...document.querySelectorAll('.lane')]; if (!lanes.every((el) => el.classList.contains('on'))) return setTimeout(look, 10); done(lanes.map((el) => { const { top, bottom } = el.querySelector('.track').getBoundingClientRect(); return [Math.round(top), Math.round(bottom)]; })); }; look(); })`);
+        if (!large) assert.ok(seen.every(([top, bottom]) => top >= 0 && bottom <= height), `level ${i + 1}, moving: the switches at ${JSON.stringify(seen)}`);
         await until(() => document.querySelector('[data-verdict]').textContent, 'the answer');
         await fits(`level ${i + 1}, matched`, '[data-next]');
         await click('[data-next]');

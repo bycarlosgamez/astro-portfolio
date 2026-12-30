@@ -55,17 +55,24 @@ const RECAP = [
       <p role='status' data-saw></p>
     </div>
 
-    <div class='step' data-change hidden>
+    <form class='step' data-change novalidate hidden>
       <h3><span class='number' data-number>2</span><span data-ask></span></h3>
       <div class='edit'>
-        <ol role='list' class='lines' data-code></ol>
+        <div class='help' data-help>
+          <p id='motion-hint' data-hint></p>
+          <dl data-words></dl>
+        </div>
+        <div class='write'>
+          <ol role='list' class='lines' data-code></ol>
+          <button type='submit' class='solid' data-try>Try it</button>
+        </div>
         <div class='answer'>
-          <div class='choices' role='group' data-options></div>
-          <p role='status' data-verdict></p>
+          <p role='status' id='motion-verdict' data-verdict></p>
+          <button type='button' class='plain' data-answer hidden>Show me the answer</button>
           <button type='button' class='solid' data-next hidden></button>
         </div>
       </div>
-    </div>
+    </form>
     <div class='row next'>
       <button type='button' class='solid' data-start hidden>Start level 1</button>
       <button type='button' class='solid' data-return hidden></button>
@@ -240,8 +247,7 @@ const RECAP = [
 
   /* One of these at a time: the next thing to press. */
   .solid,
-  .outlined,
-  .choices :global(.choice) {
+  .outlined {
     scroll-margin: 1.5rem;
     min-height: 2.75rem;
     padding: 0.375rem 1.125rem;
@@ -263,8 +269,7 @@ const RECAP = [
     background: var(--ink-soft);
   }
 
-  .outlined:hover,
-  .choices :global(.choice:hover) {
+  .outlined:hover {
     background: var(--solid);
   }
 
@@ -368,6 +373,11 @@ const RECAP = [
     }
   }
 
+  /* A knob that goes too far leaves the switch, not the page. */
+  .lane > div {
+    overflow-x: clip;
+  }
+
   .dots {
     position: relative;
     height: 0.875rem;
@@ -400,11 +410,29 @@ const RECAP = [
   .edit {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas: 'write help' 'write answer';
+    grid-template-rows: auto 1fr;
     gap: 1rem 2rem;
   }
 
+  .write {
+    grid-area: write;
+  }
+
+  .help {
+    grid-area: help;
+  }
+
+  .answer {
+    grid-area: answer;
+  }
+
   .motion:global([data-at='6']) .edit {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: 'write' / minmax(0, 1fr);
+  }
+
+  .motion:global([data-at='6']) .answer {
+    display: none;
   }
 
   .lines {
@@ -433,34 +461,58 @@ const RECAP = [
     color: var(--ink);
   }
 
-  /* The one part to change */
-  .lines :global(mark) {
-    padding: 0.125rem 0.25rem;
-    color: var(--paper);
-    background: var(--accent);
-  }
-
-  .choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    scroll-margin: 6rem;
-  }
-
-  .choices :global(.choice) {
-    padding-inline: 0.875rem;
-    font-family: var(--font-family-mono);
+  /* The one part to write */
+  .lines :global(input) {
+    box-sizing: content-box;
+    max-width: calc(100% - 0.75rem - 4px);
+    padding: 0.125rem 0.375rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid var(--accent);
+    border-radius: 0;
+    font: inherit;
     font-size: 1rem;
   }
 
-  .choices :global(.choice[aria-pressed='true']) {
-    color: var(--paper);
-    background: var(--accent);
-    border-color: var(--accent);
+  .lines :global(input[aria-invalid]) {
+    border-style: dashed;
   }
 
-  .answer > :not(.choices) {
+  .write .solid,
+  .write .outlined {
     margin-top: 1rem;
+  }
+
+  .help dl {
+    margin-top: 0.75rem;
+  }
+
+  .help dl:empty {
+    display: none;
+  }
+
+  .help dl :global(div) {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    padding-block: 0.375rem;
+    border-top: 1px solid var(--construction);
+  }
+
+  .help dl :global(dt) {
+    flex: 0 0 min(8.5rem, 100%);
+    overflow-wrap: anywhere;
+    font-family: var(--font-family-mono);
+  }
+
+  .help dl :global(dd) {
+    flex: 1 1 8rem;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .answer > :not([data-verdict]) {
+    margin-top: 0.75rem;
   }
 
   [data-verdict] :global(svg) {
@@ -488,12 +540,7 @@ const RECAP = [
     }
 
     .edit {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* The values stay close to the switches, so you see what they do. */
-    .answer {
-      order: -1;
+      grid-template: 'help' 'write' 'answer' / minmax(0, 1fr);
     }
   }
 

@@ -1,4 +1,4 @@
-import { codeFor, cssFor, dotsOf, FINISHED, goal, LAST, LEVELS, levelOf, matches, open, scoped, START, yours, type State } from './lesson.ts';
+import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, LEVELS, levelOf, matches, open, scoped, START, understand, yours, type State } from './lesson.ts';
 
 export function mountMotion(root: HTMLElement) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -52,20 +52,58 @@ export function mountMotion(root: HTMLElement) {
       const item = make('li');
       if (isNew) item.dataset.new = '';
       if (String(parts[0]).startsWith('/*')) item.className = 'note';
-      item.append(...parts.map((part) => (typeof part === 'string' ? part : make('mark', '', part.value))));
+      item.append(...parts.map((part) => (typeof part === 'string' ? part : field(part.value))));
       return item;
     }));
-    find('[data-options]').replaceChildren(...Object.keys(level?.options ?? {}).map((value) => {
-      const button = Object.assign(make('button', 'choice', value) as HTMLButtonElement, { type: 'button' });
-      button.setAttribute('aria-pressed', String(value === state.pick));
-      button.addEventListener('click', () => {
-        state = { ...state, pick: value, tried: true };
-        renderCode();
-        [...find('[data-options]').children].forEach((one) => { if (one.textContent === value) (one as HTMLElement).focus({ preventScroll: true }); });
-        run();
-      });
-      return button;
+    text('[data-hint]', level?.hint ?? '');
+    find('[data-words]').replaceChildren(...Object.entries(level?.words ?? {}).map(([word, means]) => {
+      const row = make('div');
+      row.append(make('dt', '', word), make('dd', '', means));
+      return row;
     }));
+    setRunning();
+  };
+
+  /** The one part of the code you write yourself. It starts with the value it has now. */
+  const field = (value: string) => {
+    const input = Object.assign(document.createElement('input'), { type: 'text', value, autocomplete: 'off', spellcheck: false });
+    input.setAttribute('autocapitalize', 'off');
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('aria-label', `The code to change: ${levelOf(state)!.name.toLowerCase()}`);
+    input.setAttribute('aria-describedby', 'motion-hint motion-verdict');
+    const fit = () => { input.style.width = `${Math.max(input.value.length, 4) + 1}ch`; };
+    input.addEventListener('input', fit);
+    input.addEventListener('focus', () => input.select());
+    fit();
+    return input;
+  };
+  const write = (written: string) => {
+    const level = levelOf(state)!;
+    const input = find<HTMLInputElement>('[data-code] input');
+    const read = understand(level.key, written);
+    const { problem, ...rest } = state;
+    if ('problem' in read) {
+      play++;
+      playing = false;
+      state = { ...rest, tried: true, problem: read.problem };
+      input.setAttribute('aria-invalid', 'true');
+      input.focus({ preventScroll: true });
+      renderDoing();
+      return;
+    }
+    state = { ...rest, pick: read.value, tried: true };
+    input.value = read.value;
+    input.dispatchEvent(new Event('input'));
+    input.removeAttribute('aria-invalid');
+    // Closes the keyboard on a phone, so the switches can be seen.
+    if (matchMedia('(pointer: coarse)').matches) input.blur();
+    setRunning();
+    run();
+  };
+
+  const setRunning = () => {
+    const level = levelOf(state);
+    const at = state.at || LAST;
     // On the start page and at the end, the other switch has its own code.
     const other = isLevel() ? state.at : LAST;
     running.textContent = [scoped(cssFor(other, goal(state)), 'goal', level?.calm), scoped(cssFor(at, yours(state)), 'yours', level?.calm)].join('\n');
@@ -91,7 +129,7 @@ export function mountMotion(root: HTMLElement) {
   /** What to press now, and what happened. */
   const renderDoing = () => {
     const level = levelOf(state);
-    const solved = matches(state) && state.watched && !playing;
+    const solved = matches(state) && !state.problem && state.watched && !playing;
     const { tried } = state;
     lanes.goal.hidden = state.at === 0;
     text("[data-side='goal'] .who", state.at === LAST ? 'Level 1' : 'Goal');
@@ -104,15 +142,16 @@ export function mountMotion(root: HTMLElement) {
     show('[data-slow]', state.at === LAST || (state.watched && Boolean(level?.trail)));
     text('[data-saw]', level && state.watched && !tried && !playing ? level.saw : '');
     show('[data-change]', state.at === LAST || (Boolean(level) && state.watched));
-    text('[data-ask]', level ? 'Change the marked part until yours matches the goal' : 'The code');
-    show('[data-options]', Boolean(level));
-    find('[data-options]').setAttribute('aria-label', 'Values to try');
+    text('[data-ask]', level ? 'Change what’s in the box until yours matches the goal' : 'The code');
+    show('[data-help], [data-try]', Boolean(level));
+    find('[data-try]').className = solved ? 'outlined' : 'solid';
+    show('[data-answer]', Boolean(level && tried && !playing && !solved));
     const verdict = find('[data-verdict]');
     verdict.replaceChildren();
     verdict.dataset.is = solved ? 'match' : '';
     if (level && tried && !playing) {
       if (solved) verdict.append(find<HTMLTemplateElement>('[data-tick]').content.cloneNode(true), make('strong', '', 'It matches.'), ' ', level.learned);
-      else verdict.append(make('strong', '', 'Not yet.'), ' ', level.options[state.pick]!);
+      else verdict.append(make('strong', '', state.problem ? 'Check the box.' : 'Not yet.'), ' ', state.problem ?? difference(level.key, state.pick));
     }
     show('[data-start]', !state.at && solved);
     show('[data-next]', isLevel() && solved);
@@ -145,7 +184,7 @@ export function mountMotion(root: HTMLElement) {
     // On a small screen, the switches come into view before they move.
     toView(lanes.yours);
     if (state.at) toView(lanes.goal);
-    await wait(350);
+    const [scrolled] = await Promise.all([standsStill(), wait(350)]);
     if (mine !== play) return;
     for (const lane of Object.values(lanes)) lane.classList.add('on');
     await Promise.all(Object.entries(lanes).map(async ([side, lane]) => {
@@ -159,7 +198,8 @@ export function mountMotion(root: HTMLElement) {
       }
       if (mine === play) reveal(side, Infinity);
     }));
-    await wait(250);
+    // Time to look, before the page goes back down to the answer.
+    await wait(scrolled ? 900 : 250);
     if (mine !== play) return;
     playing = false;
     const first = !state.watched;
@@ -168,8 +208,20 @@ export function mountMotion(root: HTMLElement) {
     // The next thing to press is on screen.
     const next = find('[data-next]');
     if (!next.hidden) toView(next);
-    else if (first && isLevel()) toView(find('[data-options]'));
+    else if (first && isLevel()) toView(find('[data-try]'));
   }
+  /** Waits for the page to stop scrolling. Says if it moved. */
+  const standsStill = async () => {
+    const top = () => Math.round(lanes.yours.getBoundingClientRect().top);
+    const first = top();
+    for (let last = first, still = 0, n = 0; still < 3 && n < 40; n++) {
+      await new Promise((done) => setTimeout(done, 50));
+      const now = top();
+      still = now === last ? still + 1 : 0;
+      last = now;
+    }
+    return Math.abs(top() - first) > 8;
+  };
   const toView = (element: HTMLElement) => element.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
 
   const render = () => {
@@ -194,6 +246,8 @@ export function mountMotion(root: HTMLElement) {
   }
 
   find('[data-play]').addEventListener('click', () => run());
+  find('[data-change]').addEventListener('submit', (event) => { event.preventDefault(); write(find<HTMLInputElement>('[data-code] input').value); });
+  find('[data-answer]').addEventListener('click', () => { write(FINISHED[levelOf(state)!.key]); find('[data-try]').focus({ preventScroll: true }); });
   find('[data-slow]').addEventListener('click', () => run(true));
   for (const one of all('[data-start], [data-next]')) one.addEventListener('click', () => go(open(state.at + 1)));
   find('[data-back]').addEventListener('click', () => go(open(state.at - 1)));

@@ -10,8 +10,9 @@ The first version showed code, a menu and a drawing at once. It was unclear what
 
 - One object: a switch. Its start and end are always visible.
 - **A goal to match.** Two switches, one under the other: the goal and yours. The code on the page is the code that moves yours.
-- **Every level has the same two actions:** 1, watch both. 2, change the marked part until yours matches.
-- Picking a value plays both at once. If it doesn't match, one sentence says what's different. If it does, one sentence says why, and the next level opens.
+- **Every level has the same two actions:** 1, watch both. 2, change what's in the box until yours matches.
+- **You write the value** in the code yourself. The box starts with the value it has now, and the words there are, with their meaning, are beside it. A value the browser wouldn't understand gets a sentence on how to fix it. After a wrong try, the answer can be shown.
+- Trying a value plays both at once. Any value that works is played, not only the right one. If it doesn't match, one sentence says what's different. If it does, one sentence says why, and the next level opens.
 - The second action only shows after the first. One solid button at a time.
 - Left: what the level is about. Right: where you do it.
 - No points, lives or timers. Nothing moves until something is pressed.
