@@ -28,9 +28,15 @@ Three things stay apart: the values, the rules for using them, and the code.
 - Files can point from any file, not only from `AGENTS.md`. `DESIGN.md` points to `tokens.css`.
 - The page the AI made is drawn with its measures beside it: first numbers, then the names of the tokens.
 
-## The ending, with step 6
+- Files are listed in the order they were made, folders too, so the numbers always go down.
 
-"Start with your own system": which file to write first, and what goes in it. Four rules for when it grows:
+## The finished folder
+
+"See the finished folder" is on the first screen and under the steps. It shows the folder as it is at the end, what each file and folder is for, the order the AI opens them in, and a download. Your own folder waits where you left it. It's made from the same steps, so the two can't differ.
+
+## The ending
+
+Four rules for when it grows, also beside the finished folder:
 
 - It keeps guessing the same thing? Write it in a file, and point to it.
 - Many of the same thing? A folder, with one file for each.
@@ -43,7 +49,8 @@ Step 4, 30 December 2026, one run each in Claude Code, asking for the booking pa
 
 - Without `tokens.css`: many different spaces, each picked by the AI.
 - With it: the AI opened `tokens.css` third, after `DESIGN.md`, and used `--space-small`, `--space-large` and `--color-main`. The greys, font and corners were still its own choice, and it said so.
+- With all six steps, one run: it opened `review.md` last, linked to `src/button.css`, and added a message for mistakes. The run after step 4 had no message. Both had a keyboard focus.
 
-## Order
+## Status
 
-Step 4 first, to try. Then 5 and 6. Before publishing: a real AI tool builds the page with and without these files, to see if they make a difference. Part 2 isn't published until all of it is built.
+All six steps are built. Not published. Someone new to this still has to try it.

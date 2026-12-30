@@ -1,23 +1,29 @@
 ---
-// The booking page the AI made, with its measures: numbers it typed, or the names of your tokens.
-type Props = { named: boolean };
-const { named } = Astro.props;
+// The booking page the AI made, with its measures: numbers it typed, or names from your folder.
+type Props = { made: 'page-typed' | 'page-tokens' | 'page-parts' | 'page-checked' };
+const { made } = Astro.props;
+const named = made !== 'page-typed';
+const checked = made === 'page-checked';
 const [title, label, field] = named ? ['--space-large', '--space-small', '--space-large'] : ['18px', '5px', '13px'];
-const colour = named ? '--color-main' : '#a63d24';
-const says = named
-  ? 'A booking page. The space inside a part is --space-small, between parts it is --space-large, and the button is --color-main.'
-  : 'A booking page with three different spaces, 18, 5 and 13 pixels. The colour of the button is typed as #a63d24.';
+const button = { 'page-typed': '#a63d24', 'page-tokens': 'a new button', 'page-parts': 'src/button.css', 'page-checked': 'src/button.css' }[made];
+const says = {
+  'page-typed': 'A booking page with three different spaces, 18, 5 and 13 pixels. The colour of the button is typed as #a63d24.',
+  'page-tokens': 'A booking page. The spaces are --space-small and --space-large, and the button is a new one.',
+  'page-parts': 'A booking page. The spaces are --space-small and --space-large, and the button comes from src/button.css.',
+  'page-checked': 'The same booking page, with a message under the email field that says what’s missing, and a ring around the button for the keyboard focus.',
+}[made];
 ---
 
 <div class='fits'>
-  <div class:list={['made', { named }]} role='img' aria-label={says}>
+  <div class:list={['made', { named, checked }]} role='img' aria-label={says}>
     <b>Yoga class</b>
     <span class='gap one'></span><code>{title}</code>
     <span class='label'>Your email</span>
     <span class='gap two'></span><code>{label}</code>
     <span class='field'></span>
+    {checked && <><span class='error'>Type your email</span><code>message</code></>}
     <span class='gap three'></span><code>{field}</code>
-    <span class='button'>Book a class</span><code>{colour}</code>
+    <span class:list={['button', { own: !named }]}>Book a class</span><code>{checked ? 'focus' : button}</code>
   </div>
 </div>
 
@@ -83,6 +89,10 @@ const says = named
     --size: 8px;
   }
 
+  .button.own {
+    border-radius: 2px;
+  }
+
   .gap,
   .gap + code {
     align-self: center;
@@ -99,6 +109,21 @@ const says = named
     background: #fff;
     border: 1px solid #8a7c72;
     border-radius: 0.375rem;
+  }
+
+  .checked .field {
+    border: 2px solid #a63d24;
+  }
+
+  .error {
+    padding-top: 0.25rem;
+    color: #a63d24;
+    font-size: 0.9375rem;
+  }
+
+  .checked .button {
+    outline: 2px solid #2b211b;
+    outline-offset: 2px;
   }
 
   .button {

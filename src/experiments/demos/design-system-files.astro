@@ -1,7 +1,7 @@
 ---
 import Made from '../design-system-files/Made.astro';
 import PageMade from '../design-system-files/PageMade.astro';
-import { STEPS, WORDS } from '../design-system-files/lesson.ts';
+import { GROW, STEPS, WORDS } from '../design-system-files/lesson.ts';
 ---
 
 <div class='folder' data-folder data-opening>
@@ -10,12 +10,15 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
       <h1 id='opening-title' tabindex='-1' data-opening-title>Build a folder an AI can follow</h1>
       <p>An AI can work with your design system, but only if it can find your rules. You put them in a few text files, in a folder it can open.</p>
       <p>Here you make those files yourself, one small action at a time. After each change you ask the AI again, and see what’s different. You don’t need to know any code.</p>
-      <button type='button' class='solid' data-start>Start</button>
+      <div class='pair'>
+        <button type='button' class='solid' data-start>Start</button>
+        <button type='button' class='outlined' data-finished>See the finished folder</button>
+      </div>
     </div>
     <div class='goal'>
       <div>
         <h2>The goal</h2>
-        <p>You ask for a button for your site, and the AI makes yours, not just any button.</p>
+        <p>You ask for a button for your site, and the AI makes yours, not just any button. After that, you can go on to a whole page.</p>
       </div>
       <Made made='blue' under={['Without your rules', 'With your rules']} />
     </div>
@@ -40,6 +43,14 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
       </div>
       <button type='button' class='solid' data-next hidden></button>
     </div>
+    <div class='finish peek'>
+      <div class='pair'>
+        <button type='button' class='solid' data-return></button>
+        <button type='button' class='outlined' data-download>Download it</button>
+      </div>
+      <h3>When yours grows</h3>
+      <dl class='grow'>{GROW.map(({ when, add }) => <div><dt>{when}</dt><dd>{add}</dd></div>)}</dl>
+    </div>
     <div class='finish' data-end hidden>
       <div class='pair'>
         <button type='button' class='solid' data-download>Download your folder</button>
@@ -51,6 +62,10 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
         <li>Ask it the same question: “<span data-question></span>”</li>
         <li>Change the colour, the words and the rules to yours.</li>
       </ol>
+      <div data-grow hidden>
+        <h3>When yours grows</h3>
+        <dl class='grow'>{GROW.map(({ when, add }) => <div><dt>{when}</dt><dd>{add}</dd></div>)}</dl>
+      </div>
       <h3>Already have a project?</h3>
       <p>Put these files straight into its folder. If there’s an AGENTS.md already, add your lines to it.</p>
       <p class='soft'>There’s one extra file, CLAUDE.md. It sends older versions of Claude Code to AGENTS.md.</p>
@@ -63,7 +78,10 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
       <h3 data-step-name></h3>
       <ol role='list' data-actions></ol>
       <template data-tick><svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13'></rect><path d='M4.5 8.5l2.5 2.5 4.5-5.5'></path></svg></template>
-      <button type='button' class='plain' data-words>The goal and the words</button>
+      <div class='pair'>
+        <button type='button' class='plain' data-words>The goal and the words</button>
+        <button type='button' class='plain' data-finished>See the finished folder</button>
+      </div>
     </div>
   </section>
 
@@ -110,7 +128,7 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
       <div data-answer hidden>
         <p class='says'><span class='who'>AI</span> <span data-says></span></p>
         {(['nothing', 'blue', 'red', 'right'] as const).map((made) => <div data-made={made} hidden><Made made={made} /></div>)}
-        {(['page-typed', 'page-tokens'] as const).map((made) => <div data-made={made} hidden><PageMade named={made === 'page-tokens'} /></div>)}
+        {(['page-typed', 'page-tokens', 'page-parts', 'page-checked'] as const).map((made) => <div data-made={made} hidden><PageMade made={made} /></div>)}
       </div>
       </div>
     </div>
@@ -431,6 +449,63 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
     background: var(--solid);
   }
 
+  .lead .pair {
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .lead .pair .solid {
+    margin: 0;
+  }
+
+  .grow {
+    margin: 0.375rem 0 0;
+  }
+
+  .grow div {
+    margin-top: 0.5rem;
+  }
+
+  .grow dd {
+    margin: 0;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  /* Looking at the finished folder: nothing to do, so no steps. */
+  .peek,
+  .folder:global([data-peek]) .progress,
+  .folder:global([data-peek]) .undo {
+    display: none;
+  }
+
+  .folder:global([data-peek]) .peek {
+    display: block;
+  }
+
+  [data-list] :global(.about) {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  [data-list] :global(.folder-name .about) {
+    flex-basis: calc(100% - 1.75rem);
+    min-width: 0;
+    margin: -0.5rem 0 0 1.75rem;
+  }
+
+  .folder:global([data-peek]) [data-list] :global(.folder-name) {
+    flex-wrap: wrap;
+  }
+
+  .folder:global([data-peek]) [data-list] :global(:is(.folder-name, .file)) {
+    margin-block: 0.25rem;
+  }
+
   .finish .pair {
     gap: 0.75rem;
     margin-top: 0;
@@ -710,6 +785,12 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
     overflow-wrap: anywhere;
   }
 
+  /* A name breaks only when it's longer than the line. */
+  .code :global(li span) {
+    display: inline-block;
+    max-width: 100%;
+  }
+
   .code :global([data-old]) {
     color: var(--ink-soft);
   }
@@ -779,6 +860,19 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
       border-left: 0;
     }
 
+    /* The file you write in goes first, or its button is off the screen. */
+    .folder:global([data-has-file][data-doing='file']) {
+      grid-template-areas: 'coach text chat' 'coach files chat' 'bar bar bar';
+    }
+
+    .folder:global([data-doing='file']) .text {
+      border-top: 0;
+    }
+
+    .folder:global([data-doing='file']) .files {
+      border-top: var(--edge);
+    }
+
     .coach > * {
       padding-inline: 1.25rem;
     }
@@ -813,6 +907,11 @@ import { STEPS, WORDS } from '../design-system-files/lesson.ts';
     .files:global([data-now]),
     .text:global([data-now]),
     .chat:global([data-now]) {
+      order: -2;
+    }
+
+    /* The file you pressed opens right under the folder. */
+    .folder:global([data-peek]) .text {
       order: -2;
     }
 

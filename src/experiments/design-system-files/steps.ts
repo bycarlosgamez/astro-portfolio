@@ -1,7 +1,7 @@
 /** What the AI made, drawn. The first five are buttons, the rest are about the booking page. */
 export type Made =
   | 'nothing' | 'blue' | 'red' | 'right'
-  | 'page-typed' | 'page-tokens'
+  | 'page-typed' | 'page-tokens' | 'page-parts' | 'page-checked'
   | 'at-once' | 'vague' | 'notes' | 'notes-no-design' | 'notes-no-parts' | 'lost' | 'fixed';
 
 /**

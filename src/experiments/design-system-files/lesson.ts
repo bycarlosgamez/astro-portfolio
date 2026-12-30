@@ -155,29 +155,110 @@ export const STEPS: { name: string; ask: string; actions: Action[] }[] = [
         why: 'A value with a name is called a token. DESIGN.md keeps the name, and what it’s for. The value moves to a file of its own, soon.',
       },
       {
-        kind: 'lines', file: 'DESIGN.md', lines: ['', '## Space', 'Inside a part: --space-small', 'Between parts: --space-large', '', 'Values: tokens.css'], title: 'Name the spaces too',
-        why: 'Two sizes are enough to start, each with a place to use it. The last line says which file has the values.',
+        kind: 'lines', file: 'DESIGN.md', lines: ['', '## Space and corners', 'Inside a part: --space-small', 'Between parts: --space-large', 'Corners: --corner', 'Values: tokens.css'], title: 'Name the spaces and corners too',
+        why: 'A few are enough to start, each with a place to use it. The last line says which file has the values.',
       },
       {
         kind: 'file', name: 'tokens.css', title: 'Make the file for the values',
         because: 'DESIGN.md points to this exact name.',
-        why: 'This one ends in .css, not .md. That’s the code that styles a page, so your site can use the values directly.',
+        why: 'This one ends in .css, not .md. That’s the code that styles a page, so your site can use the values directly. Already have a file like this? Keep it, and point to it.',
       },
       {
-        kind: 'lines', file: 'tokens.css', lines: [':root {', '  --color-main: #a63d24;', '  --space-small: 8px;', '  --space-large: 24px;', '}'], title: 'Give each name its value',
+        kind: 'lines', file: 'tokens.css', lines: [':root {', '  --color-main: #a63d24;', '  --space-small: 8px;', '  --space-large: 24px;', '  --corner: 8px;', '}'], title: 'Give each name its value',
         why: 'The name is on the left, the value on the right. If your team has variables in Figma, use the same names here.',
       },
       {
         kind: 'ask', title: 'Ask for the page again',
         why: 'The same question. Now the values have names.',
         answer: {
-          made: 'page-tokens', read: ['AGENTS.md', 'DESIGN.md', 'tokens.css', 'components/button.md'], says: 'Here’s the page. DESIGN.md sent me to tokens.css, so I used your names.',
-          lesson: 'Now the page uses your values',
-          why: 'Change the red in tokens.css, and every page that uses its name changes too. Already have a file with tokens? Keep it, and point to it from DESIGN.md.',
+          made: 'page-tokens', read: ['AGENTS.md', 'DESIGN.md', 'components/button.md', 'tokens.css'], says: 'Here’s the page. I used the names in tokens.css, and wrote a new button with them.',
+          lesson: 'Your values, but a new button',
+          why: 'Change the red in tokens.css, and it changes everywhere. But the AI wrote its own button, and the next page may get another one. Your team already has a real one.',
+          next: 'Next: use your real button',
         },
       },
     ],
   },
+  {
+    name: 'Use the real parts', ask: PAGE,
+    actions: [
+      {
+        kind: 'folder', name: 'src', inside: '', title: 'Make a folder for the code',
+        because: 'button.md will point to this exact name.',
+        why: 'components has the rules for each part. The code goes in a folder of its own, often called src, short for source. In a real project it’s usually there already.',
+      },
+      {
+        kind: 'lines', file: 'components/button.md', lines: ['', 'Code: src/button.css', 'Use that one, don’t make a new one.', 'Only one on each page.'], title: 'Say where the real button is',
+        why: 'The same file, with three more things: where the code is, to use it, and when. That’s what a new person on your team would ask too.',
+      },
+      {
+        kind: 'file', name: 'button.css', inside: 'src', title: 'Add the code of the button',
+        because: 'button.md points to this exact name.',
+        why: 'button.md is how to use the button, button.css is the button. A developer on your team may have made this one already.',
+      },
+      {
+        kind: 'lines', file: 'src/button.css', lines: ['.button {', '  padding: var(--space-small);', '  color: white;', '  background: var(--color-main);', '  border-radius: var(--corner);', '}'], title: 'Put the button in it',
+        why: 'You don’t have to write code like this yourself. Just look for the names from tokens.css: the real button uses them too.',
+      },
+      {
+        kind: 'ask', title: 'Ask for the page again',
+        why: 'The same question. Now it can find your button.',
+        answer: {
+          made: 'page-parts', read: ['AGENTS.md', 'DESIGN.md', 'components/button.md', 'tokens.css', 'src/button.css'], says: 'Here’s the page. button.md sent me to your button, so I used that one.',
+          lesson: 'Now it’s your real button',
+          why: 'Fix it once in src, and every page gets it. But is the page done? Nothing shows a mistake in the email, or where you are when you use the keyboard.',
+          next: 'Next: add a last check',
+        },
+      },
+    ],
+  },
+  {
+    name: 'Check before it’s done', ask: PAGE,
+    actions: [
+      {
+        kind: 'lines', file: 'AGENTS.md', lines: ['- Before you finish: review.md'], title: 'Ask for a last check',
+        why: 'An AI may say it’s done when the page only looks done. AGENTS.md is read every time, so the reminder goes here.',
+      },
+      {
+        kind: 'file', name: 'review.md', title: 'Make a file for the check',
+        because: 'AGENTS.md points to this exact name.',
+        why: 'The list has its own file, so AGENTS.md stays short. People can use the same list.',
+      },
+      {
+        kind: 'lines', file: 'review.md', lines: ['# Before you finish', '- Is every value from tokens.css?', '- Is every part from src?', '- Does a mistake get a message?', '- Can you see the keyboard focus?', 'Fix it, then say what you fixed.'], title: 'Write what you always check',
+        why: 'Use the things your team finds again and again. Questions work well, because each one has a clear answer.',
+      },
+      {
+        kind: 'ask', title: 'Ask one last time',
+        why: 'The same question as at the start of the page. The folder is what changed.',
+        answer: {
+          made: 'page-checked', read: ['AGENTS.md', 'DESIGN.md', 'components/button.md', 'tokens.css', 'src/button.css', 'review.md'], says: 'Here’s the page. review.md had two things I missed, so I added a message for mistakes and a keyboard focus.',
+          lesson: 'A folder that can grow',
+          why: 'Rules, values and code each have one place, with a check at the end. A new part, like a card, is one more file in components and one in src.',
+        },
+      },
+    ],
+  },
+];
+
+/** What each one is for, to read the finished folder at a glance. */
+export const ABOUT: Record<string, string> = {
+  'AGENTS.md': 'Where things are. The AI starts here.',
+  'DESIGN.md': 'When to use each colour, space and corner',
+  components: 'How to use each part',
+  'components/button.md': 'What it says, when to use it, where its code is',
+  'tokens.css': 'The values, each with a name',
+  src: 'The code of each part',
+  'src/button.css': 'The real button',
+  'review.md': 'What to check before it’s done',
+};
+
+/** How to go on from here, in any project. */
+export const GROW: { when: string; add: string }[] = [
+  { when: 'It keeps guessing the same thing?', add: 'Write it in a file, and point to it.' },
+  { when: 'Many of the same thing?', add: 'Make a folder, with one file for each.' },
+  { when: 'The same value twice?', add: 'Give it a name in tokens.css.' },
+  { when: 'One job before another, with a check between?', add: 'Use numbered folders, like 01_draft and 02_final.' },
 ];
 
 export const ACTIONS = STEPS.flatMap(({ actions }, step) => actions.map((action) => ({ ...action, step })));
@@ -185,6 +266,7 @@ export const ACTIONS = STEPS.flatMap(({ actions }, step) => actions.map((action)
 /** The action on screen, whether the AI has answered it, and the name you gave the folder. */
 export type State = { at: number; answered: boolean; folder: string };
 export const START: State = { at: 0, answered: false, folder: '' };
+export const END: State = { at: ACTIONS.length - 1, answered: true, folder: 'my-site' };
 export const actionOf = (state: State) => ACTIONS[state.at]!;
 /** A place to stop, with something to download. The last one is the end. */
 export const isStop = (state: State) => { const action = actionOf(state); return state.answered && action.kind === 'ask' && !action.answer.next; };
@@ -224,15 +306,17 @@ export function back(state: State): State {
 }
 
 export type Line = { text: string; added: boolean };
-/** Files are in the order you made them. `path` is from the top of your folder. */
-export type View = { isOpen: boolean; folders: string[]; files: { path: string; name: string; inside: string; lines: Line[] }[]; answer: Answer | null; read: string[]; pane: 'folder' | 'file' | 'ai' };
+/** Files are in the order you made them, and so is `top`: the files and folders straight in your folder. `path` is from there. */
+export type View = { isOpen: boolean; folders: string[]; top: string[]; files: { path: string; name: string; inside: string; lines: Line[] }[]; answer: Answer | null; read: string[]; pane: 'folder' | 'file' | 'ai' };
 
 export function viewOf(state: State): View {
   const files: View['files'] = [];
   const folders: string[] = [];
+  const top: string[] = [];
   let answer: Answer | null = null;
   ACTIONS.slice(0, state.at + (state.answered ? 1 : 0)).forEach((action, i) => {
     if (action.kind === 'folder' && !isFirstFolder(action)) folders.push(action.name);
+    if ('name' in action && !isFirstFolder(action) && !action.inside) top.push(action.name);
     if (action.kind === 'file') {
       const inside = action.inside ?? '';
       files.push({ path: inside ? `${inside}/${action.name}` : action.name, name: action.name, inside, lines: [] });
@@ -250,6 +334,7 @@ export function viewOf(state: State): View {
   return {
     isOpen: state.at > ACTIONS.findIndex(({ kind }) => kind === 'open'),
     folders,
+    top,
     files,
     // About to ask: the old answer goes, so the new one is clearly new.
     answer: kind === 'ask' && !state.answered ? null : answer,

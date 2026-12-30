@@ -41,7 +41,8 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
   /** What to press for each action, in order. A name is typed and created. */
   const WAY = ['[data-ask]', '[data-next]', 'my-site', '[data-open-folder]', 'AGENTS.md', '[data-add]', '[data-ask]', '[data-next]', 'DESIGN.md', '[data-add]', '[data-ask]', '[data-next]', '[data-add]', '[data-ask]', '[data-next]', 'components', '[data-add]', 'button.md', '[data-add]', '[data-ask]'];
   /** Part 2, from the end of part 1. */
-  const MORE = ['[data-more]', '[data-ask]', '[data-next]', '[data-add]', '[data-add]', 'tokens.css', '[data-add]', '[data-ask]'];
+  const MORE = ['[data-more]', '[data-ask]', '[data-next]', '[data-add]', '[data-add]', 'tokens.css', '[data-add]', '[data-ask]', '[data-next]',
+    'src', '[data-add]', 'button.css', '[data-add]', '[data-ask]', '[data-next]', '[data-add]', 'review.md', '[data-add]', '[data-ask]'];
   const doIt = async (one) => {
     if (one.startsWith('[')) return click(one);
     await click('[data-new]');
@@ -71,9 +72,9 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       const add = await inPage(() => { const el = document.querySelector('[data-add]'); return el.checkVisibility() && { label: el.textContent, todo: document.querySelector('[data-todo]').textContent }; });
       if (add) assert.ok(add.todo.includes(`press ${add.label}.`), 'the instructions and the button say the same');
     }
-    assert.deepEqual(answers, [['nothing', []], ['blue', ['1']], ['blue', ['1']], ['red', ['1', '2']], ['right', ['1', '2', '3']], ['page-typed', ['1', '2', '3']], ['page-tokens', ['1', '2', '3', '4']]]);
+    assert.deepEqual(answers, [['nothing', []], ['blue', ['1']], ['blue', ['1']], ['red', ['1', '2']], ['right', ['1', '2', '3']], ['page-typed', ['1', '2', '3']], ['page-tokens', ['1', '2', '3', '4']], ['page-parts', ['1', '2', '3', '4', '5']], ['page-checked', ['1', '2', '3', '4', '5', '6']]]);
     const now = await read();
-    assert.deepEqual([now.files, now.solid, now.done], [['AGENTS.md', 'DESIGN.md', 'tokens.css', 'button.md'], ['Download your folder'], 6]);
+    assert.deepEqual([now.files, now.solid, now.done], [['AGENTS.md', 'DESIGN.md', 'button.md', 'tokens.css', 'button.css', 'review.md'], ['Download your folder'], 4]);
     await click("[data-open='DESIGN.md']");
     assert.match((await read()).lines.join(), /Main: --color-main/);
     assert.equal(await inPage(() => document.querySelector('[data-more]').checkVisibility()), false);
@@ -115,7 +116,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     const asked = () => inPage(() => document.querySelector('.chat [data-question]').textContent);
     assert.deepEqual([await step(), await asked()], ['Step 3 of 3: Give each part its own rules', 'Make a button for our site.']);
     await click('[data-more]');
-    assert.deepEqual([await step(), await asked(), (await read()).solid], ['Step 4 of 4: Keep each value in one place', 'Build our booking page.', ['Ask the AI']]);
+    assert.deepEqual([await step(), await asked(), (await read()).solid], ['Step 4 of 6: Keep each value in one place', 'Build our booking page.', ['Ask the AI']]);
     for (const one of MORE.slice(1, 3)) await doIt(one);
     const old = () => inPage(() => [...document.querySelectorAll('[data-lines] del')].map((el) => [el.textContent, el.parentElement.nextElementSibling.textContent]));
     assert.deepEqual([await old(), (await read()).solid], [[['Main: #a63d24', 'Main: --color-main']], ['Change this line']]);
@@ -128,13 +129,44 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     for (const [width, height] of [[1280, 780], [320, 700]]) {
       await load(width, height);
       for (const one of ['[data-start]', ...WAY, ...MORE]) await doIt(one);
-      const rows = await inPage(() => [...document.querySelectorAll("[data-made='page-tokens'] code")].map((code) => {
+      const rows = await inPage(() => [...document.querySelectorAll("[data-made='page-checked'] code")].map((code) => {
         const [a, b] = [code, code.previousElementSibling].map((el) => el.getBoundingClientRect());
         return { apart: a.left - b.right, off: Math.abs(a.top + a.height / 2 - b.top - b.height / 2) };
       }));
-      assert.equal(rows.length, 4);
+      assert.equal(rows.length, 5);
       for (const { apart, off } of rows) assert.ok(apart > 0 && off < 2, `${width}: ${apart} apart, ${off} off`);
     }
+  });
+
+  await check('use: the finished folder can be seen without the steps, and your own is still there after', async () => {
+    const ALL = ['AGENTS.md', 'DESIGN.md', 'button.md', 'tokens.css', 'button.css', 'review.md'];
+    const look = () => inPage(() => ({ about: [...document.querySelectorAll('.about')].filter((el) => el.checkVisibility() && el.textContent).length, step: document.querySelector('[data-step-name]').checkVisibility(), name: document.querySelector('[data-folder-name]').textContent }));
+    await load(1280, 780);
+    await click('[data-finished]');
+    let now = await read();
+    assert.deepEqual([now.title, now.solid, now.files, now.numbers, now.file], ['The finished folder', ['Make it step by step'], ALL, ['1', '2', '3', '4', '5', '6'], 'AGENTS.md']);
+    assert.deepEqual(await look(), { about: 8, step: false, name: 'my-site' });
+    await click("[data-open='review.md']");
+    assert.match((await read()).lines.join(), /Before you finish/);
+    await click('[data-return]');
+    assert.deepEqual([(await read()).title, (await read()).files], ['Ask for a button', []]);
+    // On a phone, the file you press comes into view.
+    await load(390, 844, { touch: true });
+    await click('[data-finished]');
+    await click("[data-open='review.md']");
+    assert.ok(await inPage(() => { const { top } = document.querySelector('[data-lines]').getBoundingClientRect(); return top > 0 && top < innerHeight - 100; }), 'the file is on screen');
+    const gaps = await inPage(() => { const lanes = [...document.querySelectorAll('.lane')].map((el) => el.getBoundingClientRect()); return lanes.slice(1).map((one, i) => one.top - lanes[i].bottom); });
+    assert.ok(gaps.every((gap) => Math.abs(gap) < 1), `gaps in the line: ${gaps}`);
+    await load(1280, 780);
+    await click('[data-start]');
+    // From the middle of the steps, with a name of your own.
+    for (const one of ['[data-ask]', '[data-next]', 'My system', '[data-open-folder]', 'AGENTS.md']) await doIt(one);
+    const before = await read();
+    await click('[data-finished]');
+    assert.deepEqual([(await read()).files, (await read()).solid, (await look()).name], [ALL, ['Back to where you were'], 'My system']);
+    await click('[data-return]');
+    assert.deepEqual(await read(), before);
+    assert.equal((await look()).about, 0);
   });
 
   await check('use: a name that has to be exact stands out, in the instructions and beside the field', async () => {
@@ -190,7 +222,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     await press('Enter', 13);
     const solid = () => inPage(() => document.activeElement.matches('.solid'));
     for (const one of WAY) {
-      for (let n = 0; n < 15 && !(await solid()); n++) await press('Tab', 9);
+      for (let n = 0; n < 25 && !(await solid()); n++) await press('Tab', 9);
       assert.ok(await solid(), `reaches the button for ${one}`);
       await press('Enter', 13);
       if (one.startsWith('[')) continue;
@@ -204,6 +236,11 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     await check(`${width}${large ? 'large' : ''}: nothing is cut, and the thing to press is on screen`, async () => {
       await load(width, height, { touch: width < 700 });
       if (large) await evaluate(`document.documentElement.style.fontSize = '200%'`);
+      await click('[data-finished]');
+      await sleep(350);
+      assert.deepEqual(await inPage(() => [...document.querySelectorAll('.folder *:not(svg *, .sr-only)')].filter((el) => el.checkVisibility() && el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1).map((el) => el.className || el.tagName)), [], 'the finished folder');
+      await click('[data-return]');
+      await click('[data-words]');
       for (const one of ['', '[data-start]', ...WAY, ...MORE]) {
         if (one) await doIt(one);
         await sleep(350);
