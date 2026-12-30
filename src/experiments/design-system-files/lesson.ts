@@ -4,8 +4,9 @@ import type { Made } from './steps.ts';
 export type Answer = { made: Made; says: string; read: string[]; lesson: string; why: string; next?: string };
 export type Action = { title: string; why: string } & (
   | { kind: 'ask'; answer: Answer }
-  /** `inside` is the folder it goes in. Without one, it's the first folder, or a file at the top. */
-  | { kind: 'folder' | 'file'; name: string; inside?: string }
+  | { kind: 'open' }
+  /** `inside` is the folder it goes in. Without one, it's the project folder, or a file at the top. `because` is why its name matters. */
+  | { kind: 'folder' | 'file'; name: string; because: string; inside?: string }
   | { kind: 'lines'; file: string; lines: string[] }
 );
 
@@ -13,7 +14,7 @@ export const QUESTION = 'Make a button for our site.';
 
 export const WORDS: { word: string; means: string; plain?: true }[] = [
   { word: 'AI agent', plain: true, means: 'An AI that opens files and does the work, like Claude Code or Codex.' },
-  { word: 'Folder', plain: true, means: 'Keeps related files together. An AI agent works inside one.' },
+  { word: 'Project folder', plain: true, means: 'A normal folder on your computer, with everything for one project. You open it in your AI tool.' },
   { word: '.md file', means: 'Plain text with simple headings and lists. People and AI can both read it.' },
   { word: 'AGENTS.md', means: 'Says what the project is, and where things are.' },
   { word: 'DESIGN.md', means: 'Says how everything looks, like colours, type and spacing.' },
@@ -29,20 +30,26 @@ export const STEPS: { name: string; actions: Action[] }[] = [
         answer: {
           made: 'nothing', read: [], says: 'Which site? I can’t see anything about it.',
           lesson: 'The AI doesn’t know your site',
-          why: 'It only knows what you give it. So let’s give it a folder it can read.',
+          why: 'It only knows what you give it. So let’s make a folder it can read.',
           next: 'Next: make a folder',
         },
       },
       {
-        kind: 'folder', name: 'design-system', title: 'Make a folder',
-        why: 'An AI agent works inside a folder, and can open the files in it. What it should know goes in here.',
+        kind: 'folder', name: 'my-site', title: 'Make a folder for your site',
+        because: 'This one is just for you, so any name works.',
+        why: 'It’s a normal folder on your computer, like the ones you already make. Everything for this one site goes in it.',
+      },
+      {
+        kind: 'open', title: 'Open that folder in the AI',
+        why: 'An AI tool works in the folder you open, and can read what’s inside. That makes this your project folder.',
       },
       {
         kind: 'file', name: 'AGENTS.md', title: 'Add the file it looks for first',
-        why: 'Many AI tools open AGENTS.md by themselves when they start. The .md at the end means it’s plain text.',
+        because: 'AI tools look for this exact name.',
+        why: 'Many AI tools open AGENTS.md by themselves when they start. It goes straight into your project folder, not into a folder inside it.',
       },
       {
-        kind: 'lines', file: 'AGENTS.md', lines: ['# Our design system', 'For a site where people book classes.'], title: 'Say what this is',
+        kind: 'lines', file: 'AGENTS.md', lines: ['# Class booking site', 'People find a class and book it here.'], title: 'Say what this is',
         why: 'Write what a new person on your team would need to know first. The # makes a line a heading.',
       },
       {
@@ -62,6 +69,7 @@ export const STEPS: { name: string; actions: Action[] }[] = [
     actions: [
       {
         kind: 'file', name: 'DESIGN.md', title: 'Make a file for how things look',
+        because: 'Soon another file will point to this exact name.',
         why: 'AGENTS.md says what this is. Colours are another subject, so they get their own file. Each one stays short and easy to find.',
       },
       {
@@ -99,6 +107,7 @@ export const STEPS: { name: string; actions: Action[] }[] = [
     actions: [
       {
         kind: 'folder', name: 'components', inside: '', title: 'Make a folder for the parts',
+        because: 'AGENTS.md will point to this exact name.',
         why: 'Buttons, cards and fields are the parts of your site, often called components. Each one gets its own file, and a folder keeps them together.',
       },
       {
@@ -107,6 +116,7 @@ export const STEPS: { name: string; actions: Action[] }[] = [
       },
       {
         kind: 'file', name: 'button.md', inside: 'components', title: 'Add a file for the button',
+        because: 'The AI chooses which file to open by its name.',
         why: 'One file for one part. When the AI makes a button, it doesn’t have to read about cards.',
       },
       {
@@ -134,7 +144,7 @@ export const START: State = { at: 0, answered: false, folder: '' };
 export const actionOf = (state: State) => ACTIONS[state.at]!;
 export const isEnd = ({ at, answered }: State) => answered && at === ACTIONS.length - 1;
 
-const isFirstFolder = (action: Action) => action.kind === 'folder' && action.inside === undefined;
+export const isFirstFolder = (action: Action) => action.kind === 'folder' && action.inside === undefined;
 
 /** What's wrong with a name, or '' when it's right. */
 export function nameProblem(action: Action, typed: string): string {
@@ -168,7 +178,7 @@ export function back(state: State): State {
 
 export type Line = { text: string; added: boolean };
 /** Files are in the order you made them. `path` is from the top of your folder. */
-export type View = { folders: string[]; files: { path: string; name: string; inside: string; lines: Line[] }[]; answer: Answer | null; read: string[]; pane: 'folder' | 'file' | 'ai' };
+export type View = { isOpen: boolean; folders: string[]; files: { path: string; name: string; inside: string; lines: Line[] }[]; answer: Answer | null; read: string[]; pane: 'folder' | 'file' | 'ai' };
 
 export function viewOf(state: State): View {
   const files: View['files'] = [];
@@ -188,12 +198,13 @@ export function viewOf(state: State): View {
   });
   const { kind } = actionOf(state);
   return {
+    isOpen: state.at > ACTIONS.findIndex(({ kind }) => kind === 'open'),
     folders,
     files,
     // About to ask: the old answer goes, so the new one is clearly new.
     answer: kind === 'ask' && !state.answered ? null : answer,
     read: state.answered ? answer!.read : [],
-    pane: kind === 'ask' ? 'ai' : kind === 'lines' ? 'file' : 'folder',
+    pane: kind === 'ask' || kind === 'open' ? 'ai' : kind === 'lines' ? 'file' : 'folder',
   };
 }
 

@@ -1,4 +1,4 @@
-import { act, ACTIONS, actionOf, back, filesToTake, isEnd, nameProblem, next, START, STEPS, viewOf } from './lesson.ts';
+import { act, ACTIONS, actionOf, back, filesToTake, isEnd, isFirstFolder, nameProblem, next, START, STEPS, viewOf } from './lesson.ts';
 import { zip } from './zip.ts';
 
 export function mountFolder(root: HTMLElement) {
@@ -20,13 +20,13 @@ export function mountFolder(root: HTMLElement) {
   const todo = (): (Node | string)[] => {
     const action = actionOf(state);
     if (action.kind === 'ask') return ['In the AI panel, press ', bold(askLabel()), '.'];
+    if (action.kind === 'open') return ['In the AI panel, press ', bold(openLabel()), '.'];
     if (action.kind === 'lines') return ['In ', code(action.file), ', press ', bold('Add these lines'), '.'];
-    if (action.inside) return ['In ', code(action.inside), ', press ', bold('New file'), ' and name it ', code(action.name), '.'];
-    if (action.inside === '') return ['In your folder, press ', bold('New folder'), ' and name it ', code(action.name), '.'];
-    return action.kind === 'folder'
-      ? ['Press ', bold('New folder'), ' and give it a name, like ', code(action.name), '.']
-      : ['In your folder, press ', bold('New file'), ' and name it ', code(action.name), '.'];
+    const make = action.kind === 'folder' ? 'New folder' : 'New file';
+    const where = isFirstFolder(action) ? ['In ', code('Documents'), ', press '] : ['In ', code(action.inside || state.folder), ', press '];
+    return [...where, bold(make), isFirstFolder(action) ? ' and give it a name, like:' : ' and name it exactly:'];
   };
+  const openLabel = () => `Open ${state.folder}`;
   const askLabel = () => (state.at === 0 ? 'Ask the AI' : 'Ask again');
 
   const renderCoach = () => {
@@ -37,6 +37,11 @@ export function mountFolder(root: HTMLElement) {
     const what = find('[data-todo]');
     what.hidden = Boolean(answer);
     what.replaceChildren(...todo());
+    const named = !answer && 'name' in action ? action : null;
+    find('[data-exact]').hidden = !named;
+    find('[data-exact]').toggleAttribute('data-free', isFirstFolder(action));
+    find('[data-exact-name]').textContent = named?.name ?? '';
+    find('[data-because]').textContent = named?.because ?? '';
     const go = find('[data-next]');
     go.hidden = !answer?.next;
     go.textContent = answer?.next ?? '';
@@ -107,6 +112,10 @@ export function mountFolder(root: HTMLElement) {
     // What goes in a folder inside yours is made further in.
     for (const one of [add, naming]) one.toggleAttribute('data-inside', 'inside' in action && Boolean(action.inside));
     find('[data-name-label]').textContent = action.kind === 'folder' ? 'Name of the folder' : 'Name of the file';
+    if ('name' in action) {
+      const how = action.name === action.name.toLowerCase() ? ', all in small letters' : ', with the capital letters';
+      find('[data-rule]').replaceChildren(...(isFirstFolder(action) ? ['Any name works, like ', code(action.name)] : ['Exactly ', code(action.name), how]));
+    }
   };
 
   const renderFile = () => {
@@ -131,6 +140,12 @@ export function mountFolder(root: HTMLElement) {
     const action = actionOf(state);
     const { answer } = viewOf(state);
     const asking = action.kind === 'ask' && !state.answered;
+    const { isOpen } = viewOf(state);
+    const opening = action.kind === 'open';
+    find('[data-open-folder]').hidden = !opening;
+    find('[data-open-folder]').textContent = openLabel();
+    find('[data-chat]').hidden = opening;
+    find('[data-which]').replaceChildren(...(isOpen ? [code(state.folder), ' is open'] : ['No folder open']));
     find('[data-ask]').hidden = !asking;
     find('[data-ask]').textContent = askLabel();
     find('[data-answer]').hidden = !answer;
@@ -197,7 +212,7 @@ export function mountFolder(root: HTMLElement) {
     name.removeAttribute('aria-invalid');
     find('[data-create]').focus();
   });
-  for (const button of all('[data-add], [data-ask]')) button.addEventListener('click', () => show(act(state)));
+  for (const button of all('[data-add], [data-ask], [data-open-folder]')) button.addEventListener('click', () => show(act(state)));
   find('[data-next]').addEventListener('click', () => show(next(state)));
   find('[data-back]').addEventListener('click', () => show(back(state)));
   for (const button of all('[data-start]')) button.addEventListener('click', () => show(state));

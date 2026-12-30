@@ -42,7 +42,7 @@ test('names: the first folder is yours, the others are not', () => {
   assert.match(nameProblem(button!, 'Button.md'), /small letters/);
   assert.match(nameProblem(button!, 'button'), /Add \.md/);
   for (const bad of ['..', '.hidden', 'a?b', 'a\\b']) assert.ok(nameProblem(ACTIONS[1]!, bad), bad);
-  const [folder, file] = [ACTIONS[1]!, ACTIONS[2]!];
+  const [folder, file] = [ACTIONS[1]!, ACTIONS[3]!];
   assert.equal(nameProblem(folder, ' My system '), '');
   assert.match(nameProblem(folder, '  '), /Type a name/);
   assert.match(nameProblem(folder, 'a/b'), /Leave out/);

@@ -39,7 +39,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     };
   });
   /** What to press for each action, in order. A name is typed and created. */
-  const WAY = ['[data-ask]', '[data-next]', 'design-system', 'AGENTS.md', '[data-add]', '[data-ask]', '[data-next]', 'DESIGN.md', '[data-add]', '[data-ask]', '[data-next]', '[data-add]', '[data-ask]', '[data-next]', 'components', '[data-add]', 'button.md', '[data-add]', '[data-ask]'];
+  const WAY = ['[data-ask]', '[data-next]', 'my-site', '[data-open-folder]', 'AGENTS.md', '[data-add]', '[data-ask]', '[data-next]', 'DESIGN.md', '[data-add]', '[data-ask]', '[data-next]', '[data-add]', '[data-ask]', '[data-next]', 'components', '[data-add]', 'button.md', '[data-add]', '[data-ask]'];
   const doIt = async (one) => {
     if (one.startsWith('[')) return click(one);
     await click('[data-new]');
@@ -97,15 +97,37 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       URL.createObjectURL = makeUrl;
       return { name, start: [...new Uint8Array(await blob.arrayBuffer()).slice(0, 2)] };
     });
-    assert.deepEqual(got, { name: 'design-system.zip', start: [0x50, 0x4b] });
+    assert.deepEqual(got, { name: 'my-site.zip', start: [0x50, 0x4b] });
     await click('[data-again]');
     assert.deepEqual([(await read()).title, (await read()).files], ['Ask for a button', []]);
+  });
+
+  await check('use: a name that has to be exact stands out, in the instructions and beside the field', async () => {
+    await load(1280, 780);
+    await click('[data-start]');
+    for (const one of WAY) {
+      if (one.startsWith('[')) { await doIt(one); continue; }
+      await click('[data-new]');
+      const { name, size, body, rule } = await inPage(() => {
+        const el = document.querySelector('[data-exact-name]');
+        const px = (one) => parseFloat(getComputedStyle(one).fontSize);
+        return { name: el.checkVisibility() && el.textContent, size: px(el), body: px(document.querySelector('[data-why]')), rule: document.querySelector('[data-rule]').textContent };
+      });
+      assert.equal(name, one);
+      assert.ok(size > body * 1.2);
+      assert.match(rule, one === 'my-site' ? /^Any name works/ : new RegExp(`^Exactly ${one}, .*${one === one.toLowerCase() ? 'small' : 'capital'} letters`));
+      await type(one);
+      await click('[data-create]');
+    }
+    assert.equal(await inPage(() => document.querySelector('[data-exact]').checkVisibility()), false);
   });
 
   await check('use: a wrong name says what to fix, and Escape and "Type it for me" work', async () => {
     await load(1280, 780);
     for (const one of ['[data-start]', ...WAY.slice(0, 2)]) await click(one);
     await doIt('My system');
+    await click('[data-open-folder]');
+    assert.equal(await inPage(() => document.querySelector('[data-which]').textContent), 'My system is open');
     await click('[data-new]');
     await type('agents.md');
     await press('Enter', 13);

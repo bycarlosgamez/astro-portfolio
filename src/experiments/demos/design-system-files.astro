@@ -7,7 +7,7 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
   <section class='opening' aria-labelledby='opening-title'>
     <div class='lead'>
       <h1 id='opening-title' tabindex='-1' data-opening-title>Build a folder an AI can follow</h1>
-      <p>An AI can work with your design system, but only if it can find your rules. You put them in a few text files, inside a folder.</p>
+      <p>An AI can work with your design system, but only if it can find your rules. You put them in a few text files, in a folder it can open.</p>
       <p>Here you make those files yourself, one small action at a time. After each change you ask the AI again, and see what’s different. You don’t need to know any code.</p>
       <button type='button' class='solid' data-start>Start</button>
     </div>
@@ -33,6 +33,10 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
       <h2 tabindex='-1' data-title></h2>
       <p data-why></p>
       <p class='todo' data-todo></p>
+      <div class='exact' data-exact hidden>
+        <p class='name' data-exact-name></p>
+        <p class='soft' data-because></p>
+      </div>
       <button type='button' class='solid' data-next hidden></button>
     </div>
     <div class='finish' data-end hidden>
@@ -43,6 +47,8 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
         <li>Ask it the same question: “Make a button for our site.”</li>
         <li>Change the colour, the words and the rules to yours.</li>
       </ol>
+      <h3>Already have a project?</h3>
+      <p>Put these files straight into its folder. If there’s an AGENTS.md already, add your lines to it.</p>
       <p class='soft'>There’s one extra file, CLAUDE.md. It sends older versions of Claude Code to AGENTS.md.</p>
     </div>
     <div class='pair undo'>
@@ -57,23 +63,27 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
     </div>
   </section>
 
-  <section class='files' aria-label='Your folder' data-pane='folder'>
-    <p class='title'>Your folder</p>
+  <section class='files' aria-label='Your computer' data-pane='folder'>
+    <p class='title'>Your computer</p>
     <div class='body'>
-      <p class='soft' data-empty>There’s no folder yet.</p>
+      <p class='top'><svg viewBox='0 0 18 16' width='18' height='16' aria-hidden='true'><path d='M1 14V2h6l2 2.5h8V14z'></path></svg><span class='name'>Documents</span></p>
+      <div class='documents'>
+      <p class='soft' data-empty>Nothing for your site yet.</p>
       <p class='top' data-folder-row hidden><svg viewBox='0 0 18 16' width='18' height='16' aria-hidden='true'><path d='M1 14V2h6l2 2.5h8V14z'></path></svg><span class='name' data-folder-name></span></p>
       <template data-folder-icon><svg viewBox='0 0 18 16' width='18' height='16' aria-hidden='true'><path d='M1 14V2h6l2 2.5h8V14z'></path></svg></template>
       <ul role='list' data-list></ul>
       <button type='button' class='solid' data-new hidden></button>
       <form data-naming hidden novalidate>
         <label for='new-name' data-name-label></label>
-        <input id='new-name' class='name' type='text' autocomplete='off' autocapitalize='off' autocorrect='off' spellcheck='false' aria-describedby='name-problem' data-name />
+        <input id='new-name' class='name' type='text' autocomplete='off' autocapitalize='off' autocorrect='off' spellcheck='false' aria-describedby='name-rule name-problem' data-name />
+        <p id='name-rule' class='rule' data-rule></p>
         <p id='name-problem' class='problem' role='alert' data-problem></p>
         <div class='pair'>
           <button type='submit' class='solid' data-create>Create</button>
           <button type='button' class='plain' data-fill>Type it for me</button>
         </div>
       </form>
+      </div>
     </div>
   </section>
 
@@ -87,13 +97,16 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
   </section>
 
   <section class='chat' aria-label='The AI' data-pane='ai'>
-    <p class='title'>AI</p>
+    <p class='title'>AI <span class='soft' data-which></span></p>
     <div class='body'>
+      <button type='button' class='solid' data-open-folder hidden></button>
+      <div data-chat>
       <p><span class='who'>You</span> {QUESTION}</p>
       <button type='button' class='solid' data-ask hidden></button>
       <div data-answer hidden>
         <p class='says'><span class='who'>AI</span> <span data-says></span></p>
         {(['nothing', 'blue', 'red', 'right'] as const).map((made) => <div data-made={made} hidden><Made made={made} /></div>)}
+      </div>
       </div>
     </div>
   </section>
@@ -129,7 +142,7 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
 
   /* The open file joins when there is one. */
   .folder:global([data-has-file]) {
-    grid-template: 'coach files text chat' 1fr 'bar bar bar bar' auto / 23rem minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template: 'coach files text chat' 1fr 'bar bar bar bar' auto / 23rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .text {
@@ -446,6 +459,10 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
   }
 
   .folder .title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    justify-content: space-between;
     padding: 0.75rem 1.25rem;
     border-bottom: 1px solid var(--hatch);
     font-size: 1.0625rem;
@@ -455,7 +472,7 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
     padding: 1.25rem;
   }
 
-  .body > .solid,
+  .body .solid,
   .body form {
     margin-top: 1rem;
   }
@@ -475,6 +492,7 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
     stroke-width: 1.5;
   }
 
+  .files .documents,
   .files [data-list],
   .files [data-list] :global(ul) {
     list-style: none;
@@ -577,8 +595,38 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
     font-size: 1.0625rem;
   }
 
-  .problem:not(:empty) {
+  /* A name to copy letter by letter. Square, like every raw value. */
+  .now .exact > .name {
+    margin-top: 0.625rem;
+    padding: 0.5rem 0.875rem;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .now .exact > .soft {
     margin-top: 0.5rem;
+  }
+
+  /* Dashed: an example, any name works. */
+  .now .exact:global([data-free]) > .name {
+    border-style: dashed;
+    border-color: var(--hatch);
+  }
+
+  .body form .rule {
+    margin-top: 0.5rem;
+  }
+
+  .rule :global(.name) {
+    font-weight: 600;
+  }
+
+  .body form .problem:not(:empty) {
+    margin-top: 0.5rem;
+    font-weight: 500;
   }
 
   .pair {
@@ -589,11 +637,12 @@ import { QUESTION, STEPS, WORDS } from '../design-system-files/lesson.ts';
     margin-top: 0.75rem;
   }
 
-  .pair .plain {
+  .pair .plain,
+  .body .pair .solid {
     margin: 0;
   }
 
-  .body > .solid[data-inside],
+  .body .solid[data-inside],
   .body form[data-inside] {
     margin-left: 2.75rem;
   }

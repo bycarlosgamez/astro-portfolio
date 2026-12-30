@@ -19,11 +19,14 @@ For designers who are new to code and folders. Afterwards they can say how the f
 - "Back" undoes one action. "Start again" empties the folder.
 - What an AI misses is "may", never certain. The page says it's a prepared example.
 
+- The first folder is a normal one, made in Documents on "Your computer". Opening it in the AI is an action of its own, and the AI panel then says it's open. That shows what a project folder is, before `AGENTS.md` goes straight into it.
+- The first folder's name is free. Every other name is exact, and stands out: large in a square box in the instructions with the reason, and again beside the field. A solid box means exactly this, a dashed one is only an example.
+
 ## Steps
 
 Part 1, "Get your button right":
 
-1. Give the AI a place to start: ask, make the folder, add `AGENTS.md`, say what this is, ask again. Result: a blue button.
+1. Give the AI a place to start: ask, make the folder, open it in the AI, add `AGENTS.md`, say what this is, ask again. Result: a blue button.
 2. Tell it your colours: add `DESIGN.md`, write the colour, ask (still blue), connect the files with a line, ask again. Result: a red button.
 3. Give each part its own rules: make `components`, connect it, add `button.md`, write the rule, ask again. Result: the right button.
 
