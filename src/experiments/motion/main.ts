@@ -85,13 +85,14 @@ export function mountMotion(root: HTMLElement) {
     if ('problem' in read) {
       play++;
       playing = false;
-      state = { ...rest, tried: true, problem: read.problem };
+      state = { ...rest, tried: true, problem: read.problem, misses: (state.misses ?? 0) + 1 };
       input.setAttribute('aria-invalid', 'true');
       input.focus({ preventScroll: true });
       renderDoing();
       return;
     }
     state = { ...rest, pick: read.value, tried: true };
+    if (!matches(state)) state.misses = (state.misses ?? 0) + 1;
     input.value = read.value;
     input.dispatchEvent(new Event('input'));
     input.removeAttribute('aria-invalid');
@@ -110,9 +111,13 @@ export function mountMotion(root: HTMLElement) {
   };
 
   /** The dots. They come as the knob gets to them. */
-  const hasDots = () => state.at === LAST || Boolean(levelOf(state)?.trail) || (calm.matches && state.at >= 2 && !levelOf(state)?.calm);
+  const gauge = () => levelOf(state)?.gauge;
+  const hasDots = () => state.at === LAST || gauge()?.kind === 'ruler' || Boolean(levelOf(state)?.trail) || (calm.matches && state.at >= 2 && !levelOf(state)?.calm && !gauge());
   const renderDots = () => {
-    show('.dots, [data-dots-help]', hasDots());
+    show('.dots', hasDots());
+    show('[data-dots-help]', hasDots() || Boolean(gauge()));
+    text('[data-dots-help]', gauge()?.help ?? 'The dots show where the knob was every 50 ms. Big gaps are fast, small gaps are slow.');
+    show('.gauge, [data-measured]', Boolean(gauge()));
     for (const [side, lane] of Object.entries(lanes)) {
       lane.querySelector('.dots')!.replaceChildren(...dotsOf(settingsOf(side)).map(({ ms, x }) => {
         const dot = make('span', 'dot');
@@ -120,14 +125,41 @@ export function mountMotion(root: HTMLElement) {
         dot.style.setProperty('--x', `${x}px`);
         return dot;
       }));
+      renderGauge(lane.querySelector<HTMLElement>('.gauge')!);
     }
   };
+  /** A line for every step, with a number on a few of them. The rest is counting. */
+  const renderGauge = (element: HTMLElement) => {
+    const measure = gauge();
+    if (!measure) return element.replaceChildren();
+    element.dataset.kind = measure.kind;
+    element.replaceChildren(make('span', 'bar'), ...Array.from({ length: measure.lines + 1 }, (_, i) => {
+      const line = make('span', 'line');
+      line.style.setProperty('--at', String(i / measure.lines));
+      if (measure.names.includes(i * measure.step)) line.append(make('span', 'name', i ? `${i * measure.step}${measure.unit}` : '0'));
+      return line;
+    }));
+  };
+  const measured = (side: string) => {
+    const measure = gauge();
+    const { end, ms } = settingsOf(side);
+    return measure ? { part: parseInt(measure.kind === 'time' ? ms : end) / (measure.step * measure.lines), lines: parseInt(measure.kind === 'time' ? ms : end) / measure.step } : null;
+  };
   const reveal = (side: string, ms: number) => {
+    const lane = lanes[side as 'goal'];
+    const measure = measured(side);
+    if (measure) {
+      const all = gauge()!.kind === 'time' ? parseInt(settingsOf(side).ms) : 1;
+      lane.querySelector<HTMLElement>('.bar')?.style.setProperty('--part', String(Math.min(1.1, measure.part * Math.min(1, ms / all))));
+      // The same measure for people who can't see it. It has to be counted there too.
+      lane.querySelector('[data-measured]')!.textContent = ms === Infinity ? `${side === 'goal' ? 'The goal' : 'Yours'}: ${Math.round(measure.lines * 10) / 10} steps.` : '';
+    }
     for (const dot of lanes[side as 'goal'].querySelectorAll<HTMLElement>('.dot')) dot.toggleAttribute('data-seen', Number(dot.dataset.ms) <= ms);
   };
 
   /** What to press now, and what happened. */
   const renderDoing = () => {
+    root.toggleAttribute('data-fresh', !state.watched && !playing);
     const level = levelOf(state);
     const solved = matches(state) && !state.problem && state.watched && !playing;
     const { tried } = state;
@@ -145,7 +177,7 @@ export function mountMotion(root: HTMLElement) {
     text('[data-ask]', level ? 'Change what’s in the box until yours matches the goal' : 'The code');
     show('[data-help], [data-try]', Boolean(level));
     find('[data-try]').className = solved ? 'outlined' : 'solid';
-    show('[data-answer]', Boolean(level && tried && !playing && !solved));
+    show('[data-answer]', Boolean(level && (state.misses ?? 0) > 1 && !playing && !solved));
     const verdict = find('[data-verdict]');
     verdict.replaceChildren();
     verdict.dataset.is = solved ? 'match' : '';

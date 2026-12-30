@@ -6,6 +6,8 @@ type Key = keyof Settings;
 const FIRST: Settings = { end: '0px', what: 'opacity', ms: '900ms', ease: 'linear', less: '300ms' };
 export const FINISHED: Settings = { end: '200px', what: 'translate', ms: '300ms', ease: 'ease-out', less: 'none' };
 
+export type Gauge = { kind: 'ruler' | 'time'; step: number; lines: number; names: number[]; unit: string; help: string };
+
 export type Level = {
   name: string;
   title: string;
@@ -18,6 +20,8 @@ export type Level = {
   hint: string;
   words?: Record<string, string>;
   learned: string;
+  /** Measures both switches, so a number can be read instead of guessed. */
+  gauge?: Gauge;
   /** Draws where the knob was, when the difference is hard to see. */
   trail?: true;
   /** Plays as if the device asks for less motion. */
@@ -27,9 +31,10 @@ export type Level = {
 export const LEVELS: Level[] = [
   {
     name: 'Where it ends', title: 'Move the knob to the other side', key: 'end',
-    why: 'The code has two parts: where the knob is when the switch is off, and where it is when it’s on. The other side is 200px away. px means pixels.',
+    why: 'The code has two parts: where the knob is when the switch is off, and where it is when it’s on. px means pixels, the tiny squares that make up your screen.',
     saw: 'The goal ends on the right. Yours stays on the left.',
-    hint: 'Write a number and px, with no space between them. For example, 50px.',
+    hint: 'How far did the goal go? Count the steps on its ruler. Then write the number and px together, like 50px.',
+    gauge: { kind: 'ruler', step: 50, lines: 4, names: [0, 100], unit: 'px', help: 'The rulers show how far each knob went. Each step is 50px.' },
     learned: 'You write where it starts and where it ends. Here, it ends 200 pixels to the right.',
   },
   {
@@ -42,9 +47,10 @@ export const LEVELS: Level[] = [
   },
   {
     name: 'How long', title: 'Make it quicker', key: 'ms',
-    why: 'The number says how long the slide takes. ms means milliseconds, and 1000ms is one second. The goal takes 300ms.',
+    why: 'The number says how long the slide takes. ms means milliseconds, and 1000ms is one second.',
     saw: 'The goal arrives first. Yours is still on its way.',
-    hint: 'Write a number and ms, with no space between them. For example, 500ms.',
+    hint: 'How long did the goal take? Count the steps its bar filled. Then write the number and ms together, like 500ms.',
+    gauge: { kind: 'time', step: 100, lines: 10, names: [0, 500], unit: 'ms', help: 'The bars show how long each one took. Each step is 100ms.' },
     learned: '300ms is less than a third of a second. You can follow it with your eyes, and you don’t have to wait.',
   },
   {
@@ -108,7 +114,7 @@ export function difference(key: Key, value: string): string {
 }
 
 /** 0 is the start page, then the levels, then the end. */
-export type State = { at: number; watched: boolean; pick: string; tried?: boolean; problem?: string };
+export type State = { at: number; watched: boolean; pick: string; tried?: boolean; problem?: string; misses?: number };
 export const LAST = LEVELS.length + 1;
 export const levelOf = ({ at }: State): Level | undefined => LEVELS[at - 1];
 export const open = (at: number): State => ({ at, watched: false, pick: LEVELS[at - 1] ? FIRST[LEVELS[at - 1]!.key] : '' });

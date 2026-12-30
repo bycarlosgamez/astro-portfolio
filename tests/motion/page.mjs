@@ -1,5 +1,5 @@
 // Five levels: watch both switches, change the code until yours matches the goal.
-// Parts: use, more, then one or more widths, as in `node page.mjs 1440 320`.
+// Parts: use, write, more, then one or more widths, as in `node page.mjs 1440 320`.
 import assert from 'node:assert/strict';
 import { withPage } from '../canvas/chrome.mjs';
 
@@ -96,7 +96,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.deepEqual([await style('goal'), await style('yours')], ['none 0s ease', 'all 0.3s ease']);
   });
 
-  await check('use: what the browser would not understand is explained, and nothing plays', async () => {
+  await check('write: what the browser would not understand is explained, and nothing plays', async () => {
     await load(1280, 780);
     await begin(); await watch();
     for (const [written, says] of [['200', /^Check the box\. Add px/], ['', /empty/], ['banana', /needs a number/]]) {
@@ -114,15 +114,40 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.equal((await read()).box, '200px');
   });
 
+  await check('write: the numbers can be read from the goal, and the answer waits for two tries', async () => {
+    await load(1280, 780);
+    await begin(); await watch();
+    // How many lines the goal reached, measured on screen.
+    const count = (kind) => inPage((kind) => {
+      const lane = document.querySelector("[data-side='goal']");
+      const middle = (el) => { const { left, width } = el.getBoundingClientRect(); return left + width / 2; };
+      const at = kind === 'ruler' ? middle(lane.querySelector('.knob')) : lane.querySelector('.bar').getBoundingClientRect().right;
+      return [...lane.querySelectorAll('.line')].findIndex((el) => Math.abs(middle(el) - at) < 2);
+    }, kind);
+    assert.equal(await count('ruler'), 4);
+    assert.match(await inPage(() => document.querySelector('[data-measured]').textContent), /4 steps/);
+    const answer = () => inPage(() => document.querySelector('[data-answer]').checkVisibility());
+    await pick('50px');
+    assert.equal(await answer(), false);
+    await pick('100px');
+    assert.equal(await answer(), true);
+    await pick('200px'); await click('[data-next]');
+    await watch(); await pick('translate'); await click('[data-next]');
+    await watch();
+    assert.equal(await count('time'), 3);
+  });
+
   await check('use: changing your mind while it plays never shows an old answer', async () => {
     await load(1280, 780);
     await begin(); await watch();
     await tryIt('200px'); await tryIt('100px');
-    await sleep(900);
+    await until(() => document.querySelector('[data-verdict]').textContent, 'the answer');
+    assert.match((await read()).verdict, /too early/);
+    await sleep(1800); // longer than any play, so an old one would have shown up
     assert.match((await read()).verdict, /^Not yet\. Yours stops too early/);
     assert.deepEqual((await read()).solid, ['Try it']);
     await click('[data-play]'); await click('[data-back]');
-    await sleep(900);
+    await sleep(1800);
     assert.deepEqual((await read()).solid, ['Play']);
   });
 
@@ -147,7 +172,8 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     for (let i = 0; i < 5; i++) {
       await watch();
       const seen = await inPage(() => ['goal', 'yours'].map((side) => [...document.querySelectorAll(`[data-side='${side}'] .dot`)].filter((el) => el.checkVisibility()).length));
-      if (i > 0 && i < 4) assert.ok(seen[0] > 2, `level ${i + 1}: ${seen}`);
+      if (i === 1 || i === 3) assert.ok(seen[0] > 2, `level ${i + 1}: ${seen}`);
+      if (i === 2) assert.deepEqual(await inPage(() => [...document.querySelectorAll('.bar')].map((el) => el.style.getPropertyValue('--part'))), ['0.3', '0.9']);
       await tryIt(RIGHT[i]);
       await sleep(380);
       // Level 5 pretends for everyone, so its goal is no movement at all.
@@ -190,6 +216,8 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
         await watch();
         await fits(`level ${i + 1}, watched`, '[data-code] input, [data-try]');
         // Both switches are on screen when they move, so you see what a value does.
+        // On a computer, the goal's ruler is there while you write.
+        if (width >= 1280) await fits(`level ${i + 1}, writing`, "[data-side='goal'] .track, [data-side='goal'] .gauge, [data-code] input, [data-try]");
         await tryIt(RIGHT[i]);
         const seen = await evaluate(`new Promise((done) => { const look = () => { const lanes = [...document.querySelectorAll('.lane')]; if (!lanes.every((el) => el.classList.contains('on'))) return setTimeout(look, 10); done(lanes.map((el) => { const { top, bottom } = el.querySelector('.track').getBoundingClientRect(); return [Math.round(top), Math.round(bottom)]; })); }; look(); })`);
         if (!large) assert.ok(seen.every(([top, bottom]) => top >= 0 && bottom <= height), `level ${i + 1}, moving: the switches at ${JSON.stringify(seen)}`);

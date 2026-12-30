@@ -72,3 +72,15 @@ test('the dots show the speed', () => {
   assert.deepEqual(dotsOf({ ...FINISHED, ms: '0ms' }).map(({ x }) => x), [200]);
   assert.ok(progress('ease-out', 0.25) > 0.35);
 });
+
+test('a number can be worked out from the goal, and is never given', () => {
+  const measured = LEVELS.filter(({ gauge }) => gauge);
+  assert.deepEqual(measured.map(({ key }) => key), ['end', 'ms']);
+  for (const { key, gauge, title, why, saw, hint } of measured) {
+    const answer = parseInt(FINISHED[key]);
+    assert.ok(Number.isInteger(answer / gauge!.step) && answer <= gauge!.step * gauge!.lines);
+    assert.ok(!gauge!.names.includes(answer));
+    assert.ok(![title, why, saw, hint, gauge!.help].join(' ').includes(String(answer)), key);
+  }
+  for (const { key } of LEVELS.filter(({ gauge, words }) => !gauge && !words)) assert.fail(`${key} has to be guessed`);
+});
