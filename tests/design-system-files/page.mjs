@@ -73,7 +73,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     }
     assert.deepEqual(answers, [['nothing', []], ['blue', ['1']], ['blue', ['1']], ['red', ['1', '2']], ['right', ['1', '2', '3']], ['page-typed', ['1', '2', '3']], ['page-tokens', ['1', '2', '3', '4']]]);
     const now = await read();
-    assert.deepEqual([now.files, now.solid, now.done], [['AGENTS.md', 'DESIGN.md', 'tokens.css', 'button.md'], ['Download your folder'], 5]);
+    assert.deepEqual([now.files, now.solid, now.done], [['AGENTS.md', 'DESIGN.md', 'tokens.css', 'button.md'], ['Download your folder'], 6]);
     await click("[data-open='DESIGN.md']");
     assert.match((await read()).lines.join(), /Main: --color-main/);
     assert.equal(await inPage(() => document.querySelector('[data-more]').checkVisibility()), false);
