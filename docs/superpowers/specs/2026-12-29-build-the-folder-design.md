@@ -1,5 +1,7 @@
 # Build the folder: design
 
+> Replaced by `2026-12-30-build-together-design.md`.
+
 **Status:** written on 2026-12-29, approved by Carlos the same day. The page is called "Build a folder an AI can follow".
 
 Replaces `2026-12-29-follow-request-design.md`. That version explained a finished folder. In this one you build it, one step at a time.
