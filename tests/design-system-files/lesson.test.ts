@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
-import { act, ACTIONS, actionOf, back, isEnd, nameProblem, next, START, viewOf, type State } from '../../src/experiments/design-system-files/lesson.ts';
+import { act, ACTIONS, actionOf, back, filesToTake, isEnd, nameProblem, next, START, viewOf, type State } from '../../src/experiments/design-system-files/lesson.ts';
+import { zip } from '../../src/experiments/design-system-files/zip.ts';
 
 const nameFor = (state: State) => { const action = actionOf(state); return 'name' in action ? action.name : ''; };
 const forward = (state: State) => (state.answered ? next(state) : act(state, nameFor(state)));
 const all = () => { const states = [START]; while (!isEnd(states.at(-1)!)) states.push(forward(states.at(-1)!)); return states; };
 
-test('it goes from nothing to a red button, one thing at a time', () => {
+test('it goes from nothing to the right button', () => {
   const answers = all().filter(({ answered }) => answered).map((state) => [viewOf(state).answer!.made, viewOf(state).read]);
-  assert.deepEqual(answers, [['nothing', []], ['blue', ['AGENTS.md']], ['blue', ['AGENTS.md']], ['red', ['AGENTS.md', 'DESIGN.md']]]);
-  for (const state of all().slice(1)) assert.ok(viewOf(state).files.length <= 2);
+  assert.deepEqual(answers, [['nothing', []], ['blue', ['AGENTS.md']], ['blue', ['AGENTS.md']], ['red', ['AGENTS.md', 'DESIGN.md']], ['right', ['AGENTS.md', 'DESIGN.md', 'components/button.md']]]);
 });
 
 test('going back undoes exactly one thing, all the way to the start', () => {
@@ -22,14 +26,22 @@ test('going back undoes exactly one thing, all the way to the start', () => {
 test('the AI only opens files that exist and that something points to', () => {
   for (const state of all().filter(({ answered }) => answered)) {
     const { files, read } = viewOf(state);
-    read.forEach((name, i) => {
-      assert.ok(files.some((file) => file.name === name));
-      if (i) assert.ok(files.find((file) => file.name === read[i - 1])!.lines.some(({ text }) => text.includes(name)));
+    read.forEach((path, i) => {
+      const file = files.find((one) => one.path === path)!;
+      assert.ok(file);
+      // AGENTS.md gives the name of the file, or of the folder it's in.
+      if (i) assert.ok(files[0]!.lines.some(({ text }) => text.endsWith(file.inside ? `${file.inside}/` : file.name)));
     });
   }
 });
 
-test('names: the folder is yours, the files are not', () => {
+test('names: the first folder is yours, the others are not', () => {
+  const [components, button] = ['components', 'button.md'].map((name) => ACTIONS.find((action) => 'name' in action && action.name === name)!);
+  assert.match(nameProblem(components!, 'Components'), /small letters/);
+  assert.match(nameProblem(components!, 'parts'), /Type components/);
+  assert.match(nameProblem(button!, 'Button.md'), /small letters/);
+  assert.match(nameProblem(button!, 'button'), /Add \.md/);
+  for (const bad of ['..', '.hidden', 'a?b', 'a\\b']) assert.ok(nameProblem(ACTIONS[1]!, bad), bad);
   const [folder, file] = [ACTIONS[1]!, ACTIONS[2]!];
   assert.equal(nameProblem(folder, ' My system '), '');
   assert.match(nameProblem(folder, '  '), /Type a name/);
@@ -46,6 +58,18 @@ test('names: the folder is yours, the files are not', () => {
 test('only the lines you just added are marked, and an old answer goes before you ask again', () => {
   const states = all();
   const marked = states.map((state) => viewOf(state).files.flatMap(({ lines }) => lines.filter(({ added }) => added).map(({ text }) => text)));
-  assert.equal(marked.filter((lines) => lines.length).length, 6);
+  assert.equal(marked.filter((lines) => lines.length).length, 9);
   for (const state of states) if (actionOf(state).kind === 'ask' && !state.answered) assert.equal(viewOf(state).answer, null);
+});
+
+test('the download is what you made, in a folder with your name for it', () => {
+  let state = START;
+  while (!isEnd(state)) state = state.answered ? next(state) : act(state, actionOf(state).kind === 'folder' && !state.folder ? 'Mi diseño' : nameFor(state));
+  const file = join(mkdtempSync(join(tmpdir(), 'folder-')), 'folder.zip');
+  writeFileSync(file, zip(filesToTake(state)));
+  assert.match(execFileSync('unzip', ['-t', file], { encoding: 'utf8' }), /No errors detected/);
+  assert.deepEqual(filesToTake(state).map(({ path }) => path), ['AGENTS.md', 'DESIGN.md', 'components/button.md', 'CLAUDE.md'].map((path) => `Mi diseño/${path}`));
+  const words = (path: string) => filesToTake(state).find((one) => one.path.endsWith(path))!.text;
+  assert.match(words('AGENTS.md'), /## Where things are\n- How things look: DESIGN\.md\n- How to use each part: components\/\n$/);
+  assert.match(execFileSync('unzip', ['-p', file, '*/button.md'], { encoding: 'utf8' }), /“Book a class”, not “Submit”/);
 });

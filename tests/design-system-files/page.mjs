@@ -39,7 +39,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     };
   });
   /** What to press for each action, in order. A name is typed and created. */
-  const WAY = ['[data-ask]', '[data-next]', 'design-system', 'AGENTS.md', '[data-add]', '[data-ask]', '[data-next]', 'DESIGN.md', '[data-add]', '[data-ask]', '[data-next]', '[data-add]', '[data-ask]'];
+  const WAY = ['[data-ask]', '[data-next]', 'design-system', 'AGENTS.md', '[data-add]', '[data-ask]', '[data-next]', 'DESIGN.md', '[data-add]', '[data-ask]', '[data-next]', '[data-add]', '[data-ask]', '[data-next]', 'components', '[data-add]', 'button.md', '[data-add]', '[data-ask]'];
   const doIt = async (one) => {
     if (one.startsWith('[')) return click(one);
     await click('[data-new]');
@@ -56,7 +56,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.deepEqual([now.title, now.solid, now.panes, now.now], ['Ask for a button', ['Ask the AI'], ['folder', 'ai'], ['ai']]);
   });
 
-  await check('use: every moment has exactly one solid button, and it ends with the right colour', async () => {
+  await check('use: every moment has exactly one solid button, and it ends with the right button', async () => {
     const answers = [];
     for (const [i, one] of WAY.entries()) {
       const before = await read();
@@ -67,13 +67,39 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       if (one === '[data-ask]') answers.push([now.made, now.numbers]);
       if (one === '[data-add]') assert.ok(now.marked.length, 'new lines are marked');
     }
-    assert.deepEqual(answers, [['nothing', []], ['blue', ['1']], ['blue', ['1']], ['red', ['1', '2']]]);
+    assert.deepEqual(answers, [['nothing', []], ['blue', ['1']], ['blue', ['1']], ['red', ['1', '2']], ['right', ['1', '2', '3']]]);
     const now = await read();
-    assert.deepEqual([now.files, now.solid, now.done], [['AGENTS.md', 'DESIGN.md'], ['Start again'], 5]);
+    assert.deepEqual([now.files, now.solid, now.done], [['AGENTS.md', 'DESIGN.md', 'button.md'], ['Download your folder'], 5]);
     await click("[data-open='DESIGN.md']");
     assert.match((await read()).lines.join(), /#a63d24/);
     await click('[data-back]');
     assert.deepEqual([(await read()).solid, (await read()).made], [['Ask again'], undefined]);
+  });
+
+  await check('use: the numbers go down in order, joined by one line, and the folder downloads', async () => {
+    await load(1280, 780);
+    await click('[data-start]');
+    for (const one of WAY) await doIt(one);
+    const { tops, lanes } = await inPage(() => ({
+      tops: [...document.querySelectorAll('.number')].map((el) => el.getBoundingClientRect().top),
+      lanes: [...document.querySelectorAll('.lane')].map((el) => { const { top, bottom } = el.getBoundingClientRect(); return [top, bottom, 'above' in el.dataset, 'below' in el.dataset]; }),
+    }));
+    assert.deepEqual(tops, [...tops].sort((a, b) => a - b));
+    assert.deepEqual(lanes.map(([, , above, below]) => [above, below]), [[false, true], [true, true], [true, true], [true, false]]);
+    lanes.slice(1).forEach(([top], i) => assert.ok(Math.abs(top - lanes[i][1]) < 1, 'no gap in the line'));
+    const got = await inPage(async () => {
+      const [makeUrl, { click }] = [URL.createObjectURL, HTMLAnchorElement.prototype];
+      let blob, name;
+      URL.createObjectURL = (one) => { blob = one; return makeUrl.call(URL, one); };
+      HTMLAnchorElement.prototype.click = function () { name = this.download; };
+      document.querySelector('[data-download]').click();
+      HTMLAnchorElement.prototype.click = click;
+      URL.createObjectURL = makeUrl;
+      return { name, start: [...new Uint8Array(await blob.arrayBuffer()).slice(0, 2)] };
+    });
+    assert.deepEqual(got, { name: 'design-system.zip', start: [0x50, 0x4b] });
+    await click('[data-again]');
+    assert.deepEqual([(await read()).title, (await read()).files], ['Ask for a button', []]);
   });
 
   await check('use: a wrong name says what to fix, and Escape and "Type it for me" work', async () => {
@@ -114,7 +140,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       await type(one);
       await press('Enter', 13);
     }
-    assert.equal((await read()).made, 'red');
+    assert.equal((await read()).made, 'right');
   });
 
   for (const [width, height, large] of [[1440, 780], [1920, 1000], [1280, 780], [1024, 768], [768, 1000], [390, 844], [320, 700], [390, 844, true]]) {
@@ -129,6 +155,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
           return { cut, wide: Math.max(0, document.documentElement.scrollWidth - innerWidth) };
         });
         assert.deepEqual(found, { cut: [], wide: 0 }, `after ${one}`);
+        if (width < 700 && !large && one === '[data-ask]') assert.ok(await inPage(() => [...document.querySelectorAll('[data-made]')].find((el) => el.checkVisibility()).getBoundingClientRect().bottom <= innerHeight + 1) || height < 740, 'what the AI made is on screen');
         const { bottom, top } = await inPage(() => { const { bottom, top } = [...document.querySelectorAll('.solid')].find((el) => el.checkVisibility()).getBoundingClientRect(); return { bottom, top }; });
         if (!large && height > 740) assert.ok(top >= 0 && bottom <= height, `after ${one}: the button is at ${Math.round(top)} to ${Math.round(bottom)}`);
       }

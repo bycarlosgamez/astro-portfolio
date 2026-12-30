@@ -25,11 +25,13 @@ Part 1, "Get your button right":
 
 1. Give the AI a place to start: ask, make the folder, add `AGENTS.md`, say what this is, ask again. Result: a blue button.
 2. Tell it your colours: add `DESIGN.md`, write the colour, ask (still blue), connect the files with a line, ask again. Result: a red button.
-3. Not built: rules for each part, in `components`. Result: the right button, and the download.
+3. Give each part its own rules: make `components`, connect it, add `button.md`, write the rule, ask again. Result: the right button.
+
+The ending has the download (what you made, with your name for the folder, plus a one-line `CLAUDE.md`) and three lines on trying it in a real AI tool. Files are shown in the order you made them, so the numbers read 1, 2, 3 from top to bottom. A folder is connected before it's filled, so lines you add always stay on screen for a moment.
 
 Part 2, optional, "Give it a bigger job": numbered folders, `CONTEXT.md`, `output`. Not built. Questions like "What if I put it here?" come after a step, never before.
 
 ## Try it first
 
-Steps 1 and 2 are a trial. Go on only if someone new to this can say what `AGENTS.md` is for without help.
-`steps.ts`, `state.ts`, `texts.ts` and `download.ts` hold the material for step 3 and part 2. The page doesn't use them yet.
+Before publishing, someone new to this should be able to say what `AGENTS.md` is for without help.
+`steps.ts`, `state.ts`, `texts.ts` and `download.ts` hold the material for part 2. The page doesn't use them yet.

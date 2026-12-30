@@ -1,4 +1,5 @@
-import { act, ACTIONS, actionOf, back, isEnd, nameProblem, next, START, STEPS, viewOf } from './lesson.ts';
+import { act, ACTIONS, actionOf, back, filesToTake, isEnd, nameProblem, next, START, STEPS, viewOf } from './lesson.ts';
+import { zip } from './zip.ts';
 
 export function mountFolder(root: HTMLElement) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -20,6 +21,8 @@ export function mountFolder(root: HTMLElement) {
     const action = actionOf(state);
     if (action.kind === 'ask') return ['In the AI panel, press ', bold(askLabel()), '.'];
     if (action.kind === 'lines') return ['In ', code(action.file), ', press ', bold('Add these lines'), '.'];
+    if (action.inside) return ['In ', code(action.inside), ', press ', bold('New file'), ' and name it ', code(action.name), '.'];
+    if (action.inside === '') return ['In your folder, press ', bold('New folder'), ' and name it ', code(action.name), '.'];
     return action.kind === 'folder'
       ? ['Press ', bold('New folder'), ' and give it a name, like ', code(action.name), '.']
       : ['In your folder, press ', bold('New file'), ' and name it ', code(action.name), '.'];
@@ -38,6 +41,7 @@ export function mountFolder(root: HTMLElement) {
     go.hidden = !answer?.next;
     go.textContent = answer?.next ?? '';
     find('[data-end]').hidden = !isEnd(state);
+    find('[data-again]').hidden = state.at === 0 && !state.answered;
     find('[data-back]').hidden = state.at === 0 && !state.answered;
 
     const { step } = action as (typeof ACTIONS)[number];
@@ -57,37 +61,61 @@ export function mountFolder(root: HTMLElement) {
 
   const renderFolder = () => {
     const action = actionOf(state);
-    const { files, read } = viewOf(state);
+    const { files, folders, read } = viewOf(state);
     const makes = !state.answered && (action.kind === 'folder' || action.kind === 'file');
     find('[data-folder-name]').textContent = state.folder;
     find('[data-folder-row]').hidden = !state.folder;
     find('[data-empty]').hidden = Boolean(state.folder) || makes;
-    find('[data-list]').replaceChildren(...files.map(({ name: file }) => {
-      const item = document.createElement('li');
-      const order = read.indexOf(file) + 1;
-      item.dataset.order = order ? String(order) : '';
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'file' });
-      button.dataset.open = file;
-      button.setAttribute('aria-pressed', String(file === open));
-      button.append(code(file));
-      if (order) button.append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: `, opened by the AI, ${order} of ${read.length}` }));
-      item.append(button, Object.assign(document.createElement('span'), { className: 'number', ariaHidden: 'true', textContent: order ? String(order) : '' }));
-      return item;
+    // The rows from top to bottom, to know where the line starts, passes and ends.
+    const rows = [...files.filter(({ inside }) => !inside), ...folders.flatMap((folder) => [{ path: folder }, ...files.filter(({ inside }) => inside === folder)])].map(({ path }) => path);
+    const stops = read.map((path) => rows.indexOf(path));
+    const row = (path: string, label: string, isFolder: boolean) => {
+      const at = rows.indexOf(path);
+      const order = read.indexOf(path) + 1;
+      const [from, to] = [Math.min(...stops), Math.max(...stops)];
+      const line = Object.assign(document.createElement('div'), { className: 'row' });
+      const lane = Object.assign(document.createElement('span'), { className: 'lane', ariaHidden: 'true' });
+      if (at > from && at <= to) lane.dataset.above = '';
+      if (at >= from && at < to) lane.dataset.below = '';
+      if (order) lane.append(Object.assign(document.createElement('span'), { className: 'number', textContent: String(order) }));
+      if (isFolder) {
+        const name = Object.assign(document.createElement('span'), { className: 'folder-name' });
+        name.append(find<HTMLTemplateElement>('[data-folder-icon]').content.cloneNode(true), code(label));
+        line.append(name, lane);
+      } else {
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'file' });
+        button.dataset.open = path;
+        button.setAttribute('aria-pressed', String(path === open));
+        button.append(code(label));
+        if (order) button.append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: `, opened by the AI, ${order} of ${read.length}` }));
+        line.append(button, lane);
+      }
+      return line;
+    };
+    const item = (...inside: Node[]) => { const one = document.createElement('li'); one.append(...inside); return one; };
+    const fileItems = (folder: string) => files.filter(({ inside }) => inside === folder).map(({ path, name: label }) => item(row(path, label, false)));
+    find('[data-list]').replaceChildren(...fileItems(''), ...folders.map((folder) => {
+      const list = document.createElement('ul');
+      list.setAttribute('role', 'list');
+      list.append(...fileItems(folder));
+      return item(row(folder, folder, true), list);
     }));
     const add = find('[data-new]');
     add.hidden = !makes || typing;
     add.textContent = action.kind === 'folder' ? 'New folder' : 'New file';
     naming.hidden = !makes || !typing;
+    // What goes in a folder inside yours is made further in.
+    for (const one of [add, naming]) one.toggleAttribute('data-inside', 'inside' in action && Boolean(action.inside));
     find('[data-name-label]').textContent = action.kind === 'folder' ? 'Name of the folder' : 'Name of the file';
   };
 
   const renderFile = () => {
     const action = actionOf(state);
-    const file = viewOf(state).files.find((one) => one.name === open);
+    const file = viewOf(state).files.find((one) => one.path === open);
     root.toggleAttribute('data-has-file', Boolean(file));
     if (!file) return;
-    find('[data-file-name]').textContent = file.name;
-    const waiting = action.kind === 'lines' && !state.answered && action.file === file.name ? action.lines : [];
+    find('[data-file-name]').textContent = file.path;
+    const waiting = action.kind === 'lines' && !state.answered && action.file === file.path ? action.lines : [];
     const line = (text: string, kind: string) => {
       const item = document.createElement('li');
       if (kind) item.dataset[kind] = '';
@@ -130,11 +158,14 @@ export function mountFolder(root: HTMLElement) {
     const { files } = viewOf(state);
     // The file this is about: the one to write in, or the newest.
     if (action.kind === 'lines') open = action.file;
-    else if (!files.some((file) => file.name === open)) open = files.at(-1)?.name ?? '';
+    else if (!files.some((file) => file.path === open)) open = files.at(-1)?.path ?? '';
     root.removeAttribute('data-opening');
     render();
     find('[data-title]').focus({ preventScroll: true });
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
+    // The button to press is on screen too, unless that would hide what to do.
+    const press = all('.solid').find((button) => button.checkVisibility())!;
+    if (press.getBoundingClientRect().bottom - find('[data-title]').getBoundingClientRect().top < innerHeight - 32) press.scrollIntoView({ block: 'nearest' });
     find('[data-status]').textContent = state.answered ? `The AI says: ${viewOf(state).answer!.says}` : '';
   };
 
@@ -170,7 +201,12 @@ export function mountFolder(root: HTMLElement) {
   find('[data-next]').addEventListener('click', () => show(next(state)));
   find('[data-back]').addEventListener('click', () => show(back(state)));
   for (const button of all('[data-start]')) button.addEventListener('click', () => show(state));
-  for (const button of all('[data-again]')) button.addEventListener('click', () => show(START));
+  find('[data-again]').addEventListener('click', () => show(START));
+  find('[data-download]').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([zip(filesToTake(state))], { type: 'application/zip' }));
+    Object.assign(document.createElement('a'), { href: url, download: `${state.folder}.zip` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   find('[data-list]').addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLElement>('[data-open]');
     if (!button) return;

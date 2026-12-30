@@ -4,7 +4,8 @@ import type { Made } from './steps.ts';
 export type Answer = { made: Made; says: string; read: string[]; lesson: string; why: string; next?: string };
 export type Action = { title: string; why: string } & (
   | { kind: 'ask'; answer: Answer }
-  | { kind: 'folder' | 'file'; name: string }
+  /** `inside` is the folder it goes in. Without one, it's the first folder, or a file at the top. */
+  | { kind: 'folder' | 'file'; name: string; inside?: string }
   | { kind: 'lines'; file: string; lines: string[] }
 );
 
@@ -87,7 +88,38 @@ export const STEPS: { name: string; actions: Action[] }[] = [
         answer: {
           made: 'red', read: ['AGENTS.md', 'DESIGN.md'], says: 'AGENTS.md sent me to DESIGN.md. Your main colour is red.',
           lesson: 'Now it follows your files',
-          why: 'First AGENTS.md, then DESIGN.md. One file says where things are, and each of the others holds one subject.',
+          why: 'First AGENTS.md, then DESIGN.md. The colour is yours now, but the words aren’t: it still says “Submit”.',
+          next: 'Next: fix the words',
+        },
+      },
+    ],
+  },
+  {
+    name: 'Give each part its own rules',
+    actions: [
+      {
+        kind: 'folder', name: 'components', inside: '', title: 'Make a folder for the parts',
+        why: 'Buttons, cards and fields are the parts of your site, often called components. Each one gets its own file, and a folder keeps them together.',
+      },
+      {
+        kind: 'lines', file: 'AGENTS.md', lines: ['- How to use each part: components/'], title: 'Connect it, like before',
+        why: 'One line for the whole folder is enough. Whatever you put in it later, the AI knows where to look.',
+      },
+      {
+        kind: 'file', name: 'button.md', inside: 'components', title: 'Add a file for the button',
+        why: 'One file for one part. When the AI makes a button, it doesn’t have to read about cards.',
+      },
+      {
+        kind: 'lines', file: 'components/button.md', lines: ['# Button', 'The label says what happens:', '“Book a class”, not “Submit”.'], title: 'Write the rule for its words',
+        why: 'An example of what’s right, and one of what’s wrong, make a rule easy to follow.',
+      },
+      {
+        kind: 'ask', title: 'Ask the same thing, one last time',
+        why: 'Same question as at the start. The folder is what changed.',
+        answer: {
+          made: 'right', read: ['AGENTS.md', 'DESIGN.md', 'components/button.md'], says: 'AGENTS.md sent me to DESIGN.md for the colour, and to components for the words.',
+          lesson: 'That’s your button',
+          why: 'You made three files, and each one has one job: where things are, how they look, and how one part works.',
         },
       },
     ],
@@ -102,15 +134,19 @@ export const START: State = { at: 0, answered: false, folder: '' };
 export const actionOf = (state: State) => ACTIONS[state.at]!;
 export const isEnd = ({ at, answered }: State) => answered && at === ACTIONS.length - 1;
 
+const isFirstFolder = (action: Action) => action.kind === 'folder' && action.inside === undefined;
+
 /** What's wrong with a name, or '' when it's right. */
 export function nameProblem(action: Action, typed: string): string {
   if (action.kind !== 'folder' && action.kind !== 'file') return '';
   const name = typed.trim();
   if (!name) return 'Type a name first.';
-  if (/[/\\:]/.test(name)) return 'Leave out / \\ and : because names can’t have them.';
-  if (action.kind === 'folder' || name === action.name) return '';
-  if (name.toLowerCase() === action.name.toLowerCase()) return `Nearly. Use capital letters: ${action.name}`;
-  if (`${name}.md`.toLowerCase() === action.name.toLowerCase()) return `Nearly. Add .md at the end: ${action.name}`;
+  if (/[/\\:*?"<>|]/.test(name)) return 'Leave out / \\ : * ? " < > and | because names can’t have them.';
+  if (name.startsWith('.')) return 'Start with a letter. A dot at the start hides it.';
+  // The first folder can have any name. The others are named in the files.
+  if (isFirstFolder(action) || name === action.name) return '';
+  if (name.toLowerCase() === action.name.toLowerCase()) return `Nearly. Use ${action.kind === 'folder' || action.inside ? 'small' : 'capital'} letters: ${action.name}`;
+  if (action.kind === 'file' && `${name}.md`.toLowerCase() === action.name.toLowerCase()) return `Nearly. Add .md at the end: ${action.name}`;
   return `The name matters here. Type ${action.name}`;
 }
 
@@ -119,7 +155,7 @@ export function act(state: State, typed = ''): State {
   const action = actionOf(state);
   if (state.answered || nameProblem(action, typed)) return state;
   if (action.kind === 'ask') return { ...state, answered: true };
-  return { ...state, at: state.at + 1, ...(action.kind === 'folder' ? { folder: typed.trim() } : {}) };
+  return { ...state, at: state.at + 1, ...(isFirstFolder(action) ? { folder: typed.trim() } : {}) };
 }
 export const next = (state: State): State => (state.answered && !isEnd(state) ? { ...state, at: state.at + 1, answered: false } : state);
 /** Undoes one thing. */
@@ -127,29 +163,42 @@ export function back(state: State): State {
   if (state.answered) return { ...state, answered: false };
   if (!state.at) return state;
   const at = state.at - 1;
-  return { ...state, at, answered: ACTIONS[at]!.kind === 'ask', folder: ACTIONS[at]!.kind === 'folder' ? '' : state.folder };
+  return { ...state, at, answered: ACTIONS[at]!.kind === 'ask', folder: isFirstFolder(ACTIONS[at]!) ? '' : state.folder };
 }
 
 export type Line = { text: string; added: boolean };
-export type View = { files: { name: string; lines: Line[] }[]; answer: Answer | null; read: string[]; pane: 'folder' | 'file' | 'ai' };
+/** Files are in the order you made them. `path` is from the top of your folder. */
+export type View = { folders: string[]; files: { path: string; name: string; inside: string; lines: Line[] }[]; answer: Answer | null; read: string[]; pane: 'folder' | 'file' | 'ai' };
 
 export function viewOf(state: State): View {
   const files: View['files'] = [];
+  const folders: string[] = [];
   let answer: Answer | null = null;
   ACTIONS.slice(0, state.at + (state.answered ? 1 : 0)).forEach((action, i) => {
-    if (action.kind === 'file') files.push({ name: action.name, lines: [] });
+    if (action.kind === 'folder' && !isFirstFolder(action)) folders.push(action.name);
+    if (action.kind === 'file') {
+      const inside = action.inside ?? '';
+      files.push({ path: inside ? `${inside}/${action.name}` : action.name, name: action.name, inside, lines: [] });
+    }
     if (action.kind === 'lines') {
       // The lines from just before are marked.
-      files.find(({ name }) => name === action.file)!.lines.push(...action.lines.map((text) => ({ text, added: i === state.at - 1 && Boolean(text) })));
+      files.find(({ path }) => path === action.file)!.lines.push(...action.lines.map((text) => ({ text, added: i === state.at - 1 && Boolean(text) })));
     }
     if (action.kind === 'ask') answer = action.answer;
   });
   const { kind } = actionOf(state);
   return {
-    files: files.sort((a, b) => a.name.localeCompare(b.name, 'en')),
+    folders,
+    files,
     // About to ask: the old answer goes, so the new one is clearly new.
     answer: kind === 'ask' && !state.answered ? null : answer,
     read: state.answered ? answer!.read : [],
     pane: kind === 'ask' ? 'ai' : kind === 'lines' ? 'file' : 'folder',
   };
 }
+
+/** What you made, to download. CLAUDE.md is extra: it sends older versions of Claude Code to AGENTS.md. */
+export const filesToTake = (state: State) => [
+  ...viewOf(state).files.map(({ path, lines }) => ({ path: `${state.folder}/${path}`, text: `${lines.map(({ text }) => text).join('\n')}\n` })),
+  { path: `${state.folder}/CLAUDE.md`, text: '@AGENTS.md\n' },
+];

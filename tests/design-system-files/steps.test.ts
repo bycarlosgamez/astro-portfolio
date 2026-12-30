@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { test } from 'node:test';
-import { folderToTake, zip } from '../../src/experiments/design-system-files/download.ts';
+import { folderToTake } from '../../src/experiments/design-system-files/download.ts';
+import { zip } from '../../src/experiments/design-system-files/zip.ts';
 import { FINISH, STEPS } from '../../src/experiments/design-system-files/steps.ts';
 import { END, FINISHED, go, isOpen, outcomeOf, placesFor, put, START, takeOut, textOf, treeOf, viewOf, type State } from '../../src/experiments/design-system-files/state.ts';
 
