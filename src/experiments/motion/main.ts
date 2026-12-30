@@ -1,244 +1,213 @@
-import { act, ACTIONS, actionOf, back, choicesFor, codeFor, compare, END, explain, isEnd, momentsOf, next, progress, settingsAfter, settingsOf, START, STEPS, textOf, type Ease, type Line, type State, type Word } from './lesson.ts';
+import { codeFor, cssFor, dotsOf, FINISHED, goal, LAST, LEVELS, levelOf, matches, open, scoped, START, yours, type State } from './lesson.ts';
 
 export function mountMotion(root: HTMLElement) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const all = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
   const make = (tag: string, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
-  const menu = find('[data-menu]');
+  const text = (selector: string, words: string) => { find(selector).textContent = words; };
+  const show = (selector: string, on: boolean) => { for (const one of all(selector)) one.hidden = !on; };
+  const lanes = { goal: find("[data-side='goal']"), yours: find("[data-side='yours']") };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  /** The code on the page is the code that moves the menu. */
+  /** The code on the page is the code that moves the knob. */
   const running = document.head.appendChild(document.createElement('style'));
 
   let state: State = START;
   /** Where you were, while you look at the finished code. */
   let kept: State | null = null;
-  let word: Word | null = null;
   /** Counts the plays, so an old one stops when a new one starts. */
   let play = 0;
+  let playing = false;
 
-  const label = () => {
-    const { kind } = actionOf(state);
-    if (kind === 'play') return state.at ? 'Open it again' : 'Open it';
-    return compare(codeFor(settingsOf(state)), codeFor(settingsAfter(state))).some(({ is }) => is === 'old') ? 'Change these lines' : 'Add these lines';
-  };
+  const settingsOf = (side: string) => (side === 'goal' ? goal(state) : yours(state));
+  const isLevel = () => Boolean(levelOf(state));
 
   const renderCoach = () => {
-    const action = actionOf(state);
-    const lesson = state.done ? action.lesson! : null;
-    find('[data-title]').textContent = kept ? 'The finished code' : (lesson?.title ?? action.title);
-    find('[data-why]').textContent = kept ? 'This is all it takes to open the menu. Press any word in the code to see what it does, and its part in the drawing.' : (lesson?.why ?? action.why);
-    const todo = find('[data-todo]');
-    todo.hidden = Boolean(lesson);
-    todo.replaceChildren(action.kind === 'play' ? 'Under the menu, press ' : 'Under the code, press ', make('strong', '', label()), '.');
-    find('[data-next]').hidden = !lesson?.next || Boolean(kept);
-    find('[data-next]').textContent = lesson?.next ?? '';
-    find('[data-return]').hidden = !kept;
-    find('[data-return]').textContent = kept === START ? 'Make it step by step' : 'Back to where you were';
-    const copy = find('[data-copy]');
-    copy.hidden = !isEnd(state);
-    copy.className = kept ? 'outlined' : 'solid';
-    for (const one of all('[data-back], [data-again]')) one.hidden = Boolean(kept) || (!state.at && !state.done);
-    find('[data-progress]').hidden = Boolean(kept);
-    find('[data-steps]').replaceChildren(...STEPS.map((name, step) => {
-      const done = step < action.step || isEnd(state);
+    const level = levelOf(state);
+    const end = state.at === LAST;
+    text('[data-count]', level ? `Level ${state.at} of ${LEVELS.length}` : '');
+    show('[data-count]', Boolean(level));
+    text('[data-title]', level?.title ?? (kept ? 'The finished code' : end ? 'You made it move well' : 'Learn to make things move, with code'));
+    text('[data-why]', level?.why ?? (kept ? 'This is the code the five levels build. These are the parts that make the switch move well.' : end
+      ? 'After level 1, the knob only jumped. Now it slides and stops gently. These are the parts of the code that do it.'
+      : 'This switch moves well. In five short levels you’ll write the code that does it, one small change at a time. You don’t need to know any code.'));
+    show('[data-recap]', end);
+    show('[data-levels]', !end);
+    find('[data-list]').replaceChildren(...LEVELS.map(({ name }, i) => {
+      const is = i + 1 < state.at ? 'done' : i + 1 === state.at ? 'now' : 'later';
       const item = make('li');
-      item.dataset.state = done ? 'done' : step === action.step ? 'now' : 'later';
-      if (step === action.step) item.setAttribute('aria-current', 'step');
+      item.dataset.state = is;
+      if (is === 'now') item.setAttribute('aria-current', 'step');
       item.append(find<HTMLTemplateElement>('[data-tick]').content.cloneNode(true), name);
-      if (done) item.append(make('span', 'sr-only', ', done'));
+      if (is === 'done') item.append(make('span', 'sr-only', ', done'));
       return item;
     }));
+    show('[data-back]', state.at > 0 && !kept);
+    show('[data-again]', state.at > 1 && !kept);
   };
 
   const renderCode = () => {
-    const action = actionOf(state);
-    const now = codeFor(settingsOf(state));
-    const changing = action.kind === 'change' && !state.done;
-    const before = ACTIONS[state.at - 1];
-    // What was just added is marked, until you play it.
-    const shown = changing ? compare(now, codeFor(settingsAfter(state)))
-      : !state.done && before?.kind === 'change' ? compare(codeFor(settingsOf({ ...state, at: state.at - 1 })), now).filter(({ is }) => is !== 'old').map(({ line, is }) => ({ line, is: is === 'new' ? 'added' : is }))
-      : isEnd(state) && !kept ? compare(codeFor(settingsOf({ ...state, done: false })), now).map(({ line, is }) => ({ line, is: is === 'new' ? 'added' : is }))
-      : now.map((line) => ({ line, is: 'same' }));
-    const parts = (line: Line, live: boolean) => line.map((part) => {
-      if (typeof part === 'string') return part;
-      if (!live) return make('span', 'word', part.text);
-      const button = Object.assign(make('button', 'word', part.text) as HTMLButtonElement, { type: 'button' });
-      button.dataset.word = part.word;
-      button.setAttribute('aria-pressed', String(part.word === word));
-      return button;
-    });
-    find('[data-code]').replaceChildren(...shown.map(({ line, is }) => {
+    const level = levelOf(state);
+    const at = state.at || LAST;
+    find('[data-code]').replaceChildren(...codeFor(at, yours(state)).map(({ parts, isNew }) => {
       const item = make('li');
-      item.dataset.is = is;
-      if (is === 'old') {
-        const text = textOf(line);
-        item.append(/^ */.exec(text)![0], make('del', '', text.trimStart()));
-      } else item.append(...parts(line, is !== 'new'));
+      if (isNew) item.dataset.new = '';
+      if (String(parts[0]).startsWith('/*')) item.className = 'note';
+      item.append(...parts.map((part) => (typeof part === 'string' ? part : make('mark', '', part.value))));
       return item;
     }));
-    find('[data-change]').hidden = !changing;
-    find('[data-change]').textContent = changing ? label() : '';
-    running.textContent = now.map(textOf).join('\n').replaceAll('.menu', '[data-motion] .menu');
-  };
-
-  const renderWord = () => {
-    const settings = settingsOf(state);
-    const code = codeFor(settings).flat().filter((part) => typeof part !== 'string');
-    if (!code.some((part) => part.word === word)) word = null;
-    const at = code.find((part) => part.word === word);
-    root.dataset.lit = word ?? '';
-    find('[data-hint]').hidden = Boolean(word);
-    find('[data-explain]').hidden = !word;
-    find('[data-name]').textContent = at?.text ?? '';
-    find('[data-means]').textContent = word ? explain(word, settings) : '';
-    for (const one of all('[data-word]')) one.setAttribute('aria-pressed', String(one.dataset.word === word));
-    const choices = choicesFor(word, settings, state);
-    const list = find('[data-choices]');
-    list.hidden = !choices.length;
-    list.setAttribute('aria-label', word === 'time' ? 'Other times to try' : 'Other speeds to try');
-    list.replaceChildren(...choices.map((choice) => {
-      const button = Object.assign(make('button', 'choice', typeof choice === 'number' ? `${choice}ms` : choice) as HTMLButtonElement, { type: 'button' });
-      button.setAttribute('aria-pressed', String(choice === settings.ms || choice === settings.ease));
+    find('[data-options]').replaceChildren(...Object.keys(level?.options ?? {}).map((value) => {
+      const button = Object.assign(make('button', 'choice', value) as HTMLButtonElement, { type: 'button' });
+      button.setAttribute('aria-pressed', String(value === state.pick));
       button.addEventListener('click', () => {
-        state = { ...state, ...(typeof choice === 'number' ? { ms: choice } : { ease: choice as Ease }) };
+        state = { ...state, pick: value, tried: true };
         renderCode();
-        renderWord();
-        renderDrawing();
-        [...list.querySelectorAll('button')].find((one) => one.textContent === button.textContent)!.focus();
+        [...find('[data-options]').children].forEach((one) => { if (one.textContent === value) (one as HTMLElement).focus({ preventScroll: true }); });
         run();
       });
       return button;
     }));
+    // On the start page and at the end, the other switch has its own code.
+    const other = isLevel() ? state.at : LAST;
+    running.textContent = [scoped(cssFor(other, goal(state)), 'goal', level?.calm), scoped(cssFor(at, yours(state)), 'yours', level?.calm)].join('\n');
   };
 
-  /** Whether the menu has played with this code. Before that, only the start and the end are known. */
-  const isSeen = () => state.done || actionOf(state).kind === 'change';
-
-  const renderDrawing = () => {
-    const settings = settingsOf(state);
-    const moments = momentsOf(settings);
-    const last = moments.at(-1)!.ms;
-    const x = (ms: number) => ms / 480;
-    find('[data-frames]').replaceChildren(...moments.map(({ ms, done }, i) => {
-      const frame = make('span', 'frame');
-      frame.dataset.ms = String(ms);
-      frame.dataset.is = i === 0 ? 'start' : i === moments.length - 1 ? 'end' : 'between';
-      frame.style.cssText = `--x: ${x(ms)}; --y: ${done}`;
-      return frame;
-    }));
-    const points = settings.moves ? Array.from({ length: 41 }, (_, i) => [x((last * i) / 40) * 100, progress(settings.ease, i / 40) * 100]) : [[0, 0], [0, 100]];
-    find('[data-curve]').setAttribute('points', points.map((point) => point.join()).join(' '));
-    find('[data-time]').style.setProperty('--x', String(x(last)));
-    find('[data-time]').textContent = settings.moves ? `${last} ms` : '0 ms';
-    find('[data-trace]').setAttribute('aria-label', settings.moves
-      ? `The movement from left to right: ${moments.length} little menus, one every 40 milliseconds, over ${last} milliseconds. The steps down are ${{ linear: 'all the same', 'ease-out': 'big at first and small at the end', 'ease-in': 'small at first and big at the end' }[settings.ease]}.`
-      : 'Only the start and the end, at the same moment. Nothing between.');
-    find('[data-caption]').textContent = settings.moves ? 'One little menu every 40 ms. The distance is drawn larger than it is.' : 'Only the start and the end. There’s nothing between them yet.';
-    reveal(isSeen() ? Infinity : -1);
+  /** The dots. They come as the knob gets to them. */
+  const hasDots = () => state.at === LAST || Boolean(levelOf(state)?.trail) || (calm.matches && state.at >= 2 && !levelOf(state)?.calm);
+  const renderDots = () => {
+    show('.dots, [data-dots-help]', hasDots());
+    for (const [side, lane] of Object.entries(lanes)) {
+      lane.querySelector('.dots')!.replaceChildren(...dotsOf(settingsOf(side)).map(({ ms, x }) => {
+        const dot = make('span', 'dot');
+        dot.dataset.ms = String(ms);
+        dot.style.setProperty('--x', `${x}px`);
+        return dot;
+      }));
+    }
   };
-  /** The start and the end are always there. The rest comes as the menu gets to it. */
-  const reveal = (ms: number) => {
-    for (const frame of all('.frame')) frame.toggleAttribute('data-seen', frame.dataset.is !== 'between' || Number(frame.dataset.ms) <= ms);
-    root.toggleAttribute('data-drawn', ms === Infinity);
+  const reveal = (side: string, ms: number) => {
+    for (const dot of lanes[side as 'goal'].querySelectorAll<HTMLElement>('.dot')) dot.toggleAttribute('data-seen', Number(dot.dataset.ms) <= ms);
   };
 
-  const place = (open: boolean) => {
-    menu.style.transition = 'none';
-    menu.classList.toggle('open', open);
-    menu.getBoundingClientRect();
-    menu.style.transition = '';
-  };
-
-  const renderPlay = () => {
-    const waiting = actionOf(state).kind === 'play' && !state.done;
+  /** What to press now, and what happened. */
+  const renderDoing = () => {
+    const level = levelOf(state);
+    const solved = matches(state) && state.watched && !playing;
+    const { tried } = state;
+    lanes.goal.hidden = state.at === 0;
+    text("[data-side='goal'] .who", state.at === LAST ? 'Level 1' : 'Goal');
+    text("[data-side='yours'] .who", state.at === LAST ? 'Finished' : state.at ? 'Yours' : 'The switch');
+    show('[data-number]', isLevel());
+    text('[data-watch]', level ? 'Watch both switches' : state.at === LAST ? 'Compare them' : 'Try it');
     const main = find('[data-play]');
-    main.className = waiting ? 'solid' : 'outlined';
-    main.textContent = waiting ? label() : 'Play again';
-    find('[data-slow]').hidden = !settingsOf(state).moves;
+    main.textContent = !state.at ? (state.watched ? 'Play again' : 'Play') : state.watched ? 'Play both again' : 'Play both';
+    main.className = state.watched || state.at === LAST ? 'outlined' : 'solid';
+    show('[data-slow]', state.at === LAST || (state.watched && Boolean(level?.trail)));
+    text('[data-saw]', level && state.watched && !tried && !playing ? level.saw : '');
+    show('[data-change]', state.at === LAST || (Boolean(level) && state.watched));
+    text('[data-ask]', level ? 'Change the marked part until yours matches the goal' : 'The code');
+    show('[data-options]', Boolean(level));
+    find('[data-options]').setAttribute('aria-label', 'Values to try');
+    const verdict = find('[data-verdict]');
+    verdict.replaceChildren();
+    verdict.dataset.is = solved ? 'match' : '';
+    if (level && tried && !playing) {
+      if (solved) verdict.append(find<HTMLTemplateElement>('[data-tick]').content.cloneNode(true), make('strong', '', 'It matches.'), ' ', level.learned);
+      else verdict.append(make('strong', '', 'Not yet.'), ' ', level.options[state.pick]!);
+    }
+    show('[data-start]', !state.at && solved);
+    show('[data-next]', isLevel() && solved);
+    text('[data-next]', state.at === LEVELS.length ? 'See what you made' : `Go to level ${state.at + 1}`);
+    show('[data-copy]', state.at === LAST);
+    show('[data-return]', Boolean(kept));
+    find('[data-copy]').className = kept ? 'outlined' : 'solid';
+    text('[data-return]', kept?.at ? `Back to level ${kept.at}` : 'Back to the start');
+    show('[data-finished]', state.at !== LAST);
   };
 
-  /** Plays the menu with the code on the page, and draws where it is on the way. */
-  function run(slowly = false) {
+  const place = (on: boolean) => {
+    for (const lane of Object.values(lanes)) {
+      const knob = lane.querySelector<HTMLElement>('.knob')!;
+      knob.style.transition = 'none';
+      lane.classList.toggle('on', on);
+      knob.getBoundingClientRect();
+      knob.style.transition = '';
+    }
+  };
+
+  /** Both go back to the start, wait a moment, and go at the same time. */
+  async function run(slowly = false) {
     const mine = ++play;
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    playing = true;
     place(false);
-    reveal(-1);
-    menu.classList.add('open');
-    const [movement, ...others] = menu.getAnimations();
-    const finish = () => {
-      reveal(Infinity);
-      if (actionOf(state).kind === 'play' && !state.done) show(act(state));
-    };
-    if (!movement) return finish();
-    for (const one of [movement, ...others]) one.playbackRate = slowly ? 0.125 : 1;
-    const follow = () => {
-      if (mine !== play) return;
-      if (movement.playState !== 'running') return finish();
-      reveal(Number(movement.currentTime));
-      requestAnimationFrame(follow);
-    };
-    follow();
+    renderDots();
+    renderDoing();
+    // On a small screen, the switches come into view before they move.
+    toView(lanes.yours);
+    if (state.at) toView(lanes.goal);
+    await wait(350);
+    if (mine !== play) return;
+    for (const lane of Object.values(lanes)) lane.classList.add('on');
+    await Promise.all(Object.entries(lanes).map(async ([side, lane]) => {
+      const [movement] = lane.querySelector('.knob')!.getAnimations();
+      if (movement) {
+        movement.playbackRate = slowly ? 0.15 : 1;
+        while (mine === play && movement.playState === 'running') {
+          reveal(side, Number(movement.currentTime));
+          await new Promise(requestAnimationFrame);
+        }
+      }
+      if (mine === play) reveal(side, Infinity);
+    }));
+    await wait(250);
+    if (mine !== play) return;
+    playing = false;
+    const first = !state.watched;
+    state = { ...state, watched: true };
+    renderDoing();
+    // The next thing to press is on screen.
+    const next = find('[data-next]');
+    if (!next.hidden) toView(next);
+    else if (first && isLevel()) toView(find('[data-options]'));
   }
+  const toView = (element: HTMLElement) => element.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
 
   const render = () => {
-    root.toggleAttribute('data-peek', Boolean(kept));
+    root.dataset.at = String(state.at);
     renderCoach();
     renderCode();
-    renderWord();
-    renderDrawing();
-    renderPlay();
-    const doing = !state.done && !kept ? (actionOf(state).kind === 'play' ? 'menu' : 'code') : (actionOf(state).kind === 'play' || kept ? 'menu' : 'code');
-    root.dataset.doing = doing;
-    for (const one of all('[data-pane]')) one.toggleAttribute('data-now', one.dataset.pane === doing);
+    renderDots();
+    renderDoing();
   };
 
-  /** Shows a new moment, and starts reading it from the top. */
-  function show(to: State) {
+  /** Opens a level, and starts reading it from the top. */
+  function go(to: State) {
     play++;
+    playing = false;
     state = to;
-    if (state.done && actionOf(state).lesson!.word) word = actionOf(state).lesson!.word!;
-    else if (!state.done) word = null;
     render();
-    place(isSeen());
-    find('[data-status]').textContent = '';
+    place(state.at === LAST);
+    if (state.at === LAST) for (const side of Object.keys(lanes)) reveal(side, Infinity);
+    text('[data-status]', '');
     find('[data-title]').focus({ preventScroll: true });
-    if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
-    const press = all('.solid').find((button) => button.checkVisibility())!;
-    if (press.getBoundingClientRect().bottom - find('[data-title]').getBoundingClientRect().top < innerHeight - 16) press.scrollIntoView({ block: 'nearest' });
+    if (root.getBoundingClientRect().top < 0 || find('[data-play]').getBoundingClientRect().bottom > innerHeight) root.scrollIntoView();
   }
 
   find('[data-play]').addEventListener('click', () => run());
   find('[data-slow]').addEventListener('click', () => run(true));
-  find('[data-change]').addEventListener('click', () => show(act(state)));
-  find('[data-next]').addEventListener('click', () => show(next(state)));
-  find('[data-back]').addEventListener('click', () => show(back(state)));
-  find('[data-again]').addEventListener('click', () => show(START));
-  find('[data-finished]').addEventListener('click', () => {
-    kept = state;
-    show({ ...END, ms: state.ms, ease: state.ease });
-    word = 'ease';
-    renderWord();
-  });
-  find('[data-return]').addEventListener('click', () => {
-    const to = kept!;
-    kept = null;
-    show(to);
-  });
-  find('[data-code]').addEventListener('click', (event) => {
-    const button = (event.target as Element).closest<HTMLElement>('[data-word]');
-    if (!button) return;
-    word = button.dataset.word === word ? null : (button.dataset.word as Word);
-    renderWord();
-  });
+  for (const one of all('[data-start], [data-next]')) one.addEventListener('click', () => go(open(state.at + 1)));
+  find('[data-back]').addEventListener('click', () => go(open(state.at - 1)));
+  find('[data-again]').addEventListener('click', () => go(START));
+  find('[data-finished]').addEventListener('click', () => { const from = state; kept = from; go(open(LAST)); });
+  find('[data-return]').addEventListener('click', () => { const to = kept!; kept = null; go(to); });
   find('[data-copy]').addEventListener('click', async () => {
-    const text = codeFor(settingsOf(state)).map(textOf).join('\n');
-    const worked = await navigator.clipboard.writeText(text).then(() => true, () => false);
-    find('[data-status]').textContent = worked ? 'Copied.' : 'Your browser didn’t allow copying. Select the code instead.';
+    const worked = await navigator.clipboard.writeText(cssFor(LAST, FINISHED)).then(() => true, () => false);
+    text('[data-status]', worked ? 'Copied.' : 'Your browser didn’t allow copying. Select the code instead.');
   });
 
-  root.toggleAttribute('data-calm', calm.matches);
-  calm.addEventListener('change', () => root.toggleAttribute('data-calm', calm.matches));
-  render();
+  const setCalm = () => { root.toggleAttribute('data-calm', calm.matches); render(); };
+  calm.addEventListener('change', setCalm);
+  setCalm();
   place(false);
   root.dataset.ready = '';
 }

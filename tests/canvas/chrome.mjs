@@ -25,7 +25,7 @@ export async function withPage(run, { limitMs = 60_000, path = '/experiments/can
   const server = spawn('node_modules/.bin/astro', ['preview', '--port', String(webPort)], { stdio: 'ignore' });
   const chrome = spawn(
     CHROME,
-    ['--headless=new', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'],
+    ['--headless=new', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'],
     { stdio: 'ignore' },
   );
   let timer;

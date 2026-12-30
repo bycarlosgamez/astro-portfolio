@@ -1,80 +1,83 @@
 ---
-import { ACTIONS } from '../motion/lesson.ts';
+import { LEVELS } from '../motion/lesson.ts';
+const RECAP = [
+  ['translate', 'where it is, off and on'],
+  ['transition', 'what changes little by little'],
+  ['300ms', 'how long it takes'],
+  ['ease-out', 'fast first, then a gentle stop'],
+  ['prefers-reduced-motion', 'no sliding for people who ask for that'],
+];
 ---
 
 <div class='motion' data-motion>
-  <section class='coach' aria-label='What to do'>
+  <section class='coach' aria-label='About this level'>
     <h1>How motion works in CSS</h1>
     <div class='now'>
-      <h2 tabindex='-1' data-title></h2>
+      <p class='soft' data-count hidden></p>
+      <h2 tabindex='-1' data-title>Learn to make things move, with code</h2>
       <p data-why></p>
-      <p class='todo' data-todo></p>
-      <div class='pair'>
-        <button type='button' class='solid' data-next hidden></button>
-        <button type='button' class='solid' data-return hidden></button>
-        <button type='button' class='solid' data-copy hidden>Copy the code</button>
+      <dl data-recap hidden>{RECAP.map(([word, what]) => <div><dt>{word}</dt><dd>{what}</dd></div>)}</dl>
+    </div>
+    <div class='levels'>
+      <div data-levels>
+        <h3>Five short levels</h3>
+        <ol role='list' data-list></ol>
       </div>
-      <p role='status' data-status></p>
-      <div class='pair'>
+      <template data-tick><svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13'></rect><path d='M4.5 8.5l2.5 2.5 4.5-5.5'></path></svg></template>
+      <div class='row'>
         <button type='button' class='plain' data-back hidden>Back</button>
         <button type='button' class='plain' data-again hidden>Start again</button>
-      </div>
-    </div>
-    <div class='progress' data-progress>
-      <h3>Three things make a movement</h3>
-      <ol role='list' data-steps></ol>
-      <template data-tick><svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13'></rect><path d='M4.5 8.5l2.5 2.5 4.5-5.5'></path></svg></template>
-      <button type='button' class='plain' data-finished>See the finished code</button>
-    </div>
-  </section>
-
-  <section class='code' aria-label='The code' data-pane='code'>
-    <p class='title name'>menu.css</p>
-    <div class='body'>
-      <ol role='list' class='lines' data-code></ol>
-      <button type='button' class='solid' data-change hidden></button>
-    </div>
-    <div class='body word-box'>
-      <p class='soft' data-hint>Press an underlined word to see what it does.</p>
-      <div data-explain hidden>
-        <h3 class='name' data-name></h3>
-        <p aria-live='polite' data-means></p>
-        <div class='choices' role='group' data-choices hidden></div>
+        <button type='button' class='plain' data-finished>See the finished code</button>
       </div>
     </div>
   </section>
 
-  <section class='stage' aria-label='The menu' data-pane='menu'>
-    <p class='title'>The menu</p>
-    <div class='body'>
-      <div class='page'>
-        <span class='trigger'>Sort</span>
-        <ul class='menu' role='list' data-menu><li>Soonest</li><li>Nearest</li><li>Cheapest</li></ul>
+  <section class='doing' aria-label='Do it here'>
+    <div class='step'>
+      <h3><span class='number' data-number hidden>1</span><span data-watch>Try it</span></h3>
+      <div class='lanes'>
+        {['goal', 'yours'].map((side) => (
+          <div class='lane' data-side={side}>
+            <span class='who'></span>
+            <div>
+              <div class='track'><span class='knob'></span></div>
+              <div class='dots' aria-hidden='true' hidden></div>
+            </div>
+          </div>
+        ))}
       </div>
-      <div class='pair'>
-        <button type='button' class='solid' data-play></button>
+      <p class='soft calm'>Your device asks for less motion, so the switches jump here. From level 2, dots show how they would move.</p>
+      <div class='row'>
+        <button type='button' class='solid' data-play>Play</button>
         <button type='button' class='outlined' data-slow hidden>Play slowly</button>
       </div>
-      <p class='soft calm'>Your device asks for less motion, so the menu opens without moving. The drawing shows the movement.</p>
+      <p class='soft' data-dots-help hidden>The dots show where the knob was every 50 ms. Big gaps are fast, small gaps are slow.</p>
+      <p role='status' data-saw></p>
     </div>
-    <div class='body drawing-box'>
-      <h3>The movement, drawn</h3>
-      <div class='trace' role='img' data-trace>
-        <span class='level from'><span>start</span></span>
-        <span class='level to'><span>end</span></span>
-        <span class='far'><span>16px</span></span>
-        <svg viewBox='0 0 100 100' preserveAspectRatio='none' aria-hidden='true'><polyline vector-effect='non-scaling-stroke' data-curve></polyline></svg>
-        <span data-frames></span>
-        <span class='time'><span data-time></span></span>
+
+    <div class='step' data-change hidden>
+      <h3><span class='number' data-number>2</span><span data-ask></span></h3>
+      <div class='edit'>
+        <ol role='list' class='lines' data-code></ol>
+        <div class='answer'>
+          <div class='choices' role='group' data-options></div>
+          <p role='status' data-verdict></p>
+          <button type='button' class='solid' data-next hidden></button>
+        </div>
       </div>
-      <p class='soft' data-caption></p>
+    </div>
+    <div class='row next'>
+      <button type='button' class='solid' data-start hidden>Start level 1</button>
+      <button type='button' class='solid' data-return hidden></button>
+      <button type='button' class='solid' data-copy hidden>Copy the code</button>
+      <span role='status' data-status></span>
     </div>
   </section>
 
   <noscript>
     <div class='bar'>
-      <p>Playing the menu needs JavaScript. These are the ideas:</p>
-      <ol>{ACTIONS.map(({ title, why, lesson }) => <li><strong>{title}.</strong> {why} {lesson?.why}</li>)}</ol>
+      <p>The levels need JavaScript. This is what they teach:</p>
+      <ol>{LEVELS.map(({ title, learned }) => <li><strong>{title}.</strong> {learned}</li>)}</ol>
     </div>
   </noscript>
 </div>
@@ -85,7 +88,7 @@ import { ACTIONS } from '../motion/lesson.ts';
     --edge: 1.5px solid var(--ink);
     align-self: start;
     display: grid;
-    grid-template-columns: 23rem minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-columns: 24rem minmax(0, 1fr);
     justify-self: start;
     width: 100%;
     max-width: 96rem;
@@ -99,12 +102,9 @@ import { ACTIONS } from '../motion/lesson.ts';
     --surface: hsl(var(--color-slate-900));
   }
 
-  :where(.motion) :is(h1, h2, h3, p, ul, ol) {
+  :where(.motion :is(h1, h2, h3, p, ul, ol, dl, dd)) {
     margin: 0;
     padding: 0;
-  }
-
-  .motion :is(ul, ol) {
     list-style: none;
   }
 
@@ -116,9 +116,8 @@ import { ACTIONS } from '../motion/lesson.ts';
     text-wrap: pretty;
   }
 
-  .name {
-    font-family: var(--font-family-mono);
-    overflow-wrap: anywhere;
+  .motion p:empty {
+    display: none;
   }
 
   .soft {
@@ -126,12 +125,13 @@ import { ACTIONS } from '../motion/lesson.ts';
   }
 
   .motion :is(h1, h3) {
+    margin: 0;
     font-size: 1.0625rem;
     font-weight: 500;
     line-height: 1.5;
   }
 
-  /* What to do, and why */
+  /* What this level is about */
   .coach {
     display: flex;
     flex-direction: column;
@@ -142,14 +142,14 @@ import { ACTIONS } from '../motion/lesson.ts';
     padding: 1.25rem 1.5rem;
   }
 
-  .coach h1,
-  .title {
-    padding-block: 0.75rem;
+  .motion h1 {
+    padding: 0.75rem 1.5rem;
     border-bottom: 1px solid var(--hatch);
   }
 
   .motion h2 {
-    font-size: 1.75rem;
+    margin: 0;
+    font-size: 1.875rem;
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.015em;
@@ -160,73 +160,89 @@ import { ACTIONS } from '../motion/lesson.ts';
     outline: none;
   }
 
-  .now p:not(:empty) {
+  .now [data-why] {
     margin-top: 0.75rem;
+    font-size: 1.125rem;
   }
 
-  .now .todo {
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--hatch);
-  }
-
-  .todo :global(strong) {
-    font-weight: 600;
-  }
-
-  .pair {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.25rem;
+  dl {
     margin-top: 1.25rem;
   }
 
-  .pair:not(:has(> :not([hidden]))) {
-    display: none;
+  dl div {
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--construction);
   }
 
-  .progress {
+  dt {
+    font-family: var(--font-family-mono);
+  }
+
+  dd {
+    color: var(--ink-soft);
+  }
+
+  .levels {
     margin-top: auto;
     border-top: 1px solid var(--hatch);
   }
 
-  .progress ol {
+  .levels ol {
     display: grid;
     gap: 0.375rem;
-    margin-block: 0.625rem;
+    margin-top: 0.625rem;
   }
 
-  .progress ol :global(li) {
+  .levels ol :global(li) {
     display: grid;
     grid-template-columns: 1rem minmax(0, 1fr);
     gap: 0.625rem;
     color: var(--ink-soft);
   }
 
-  .progress ol :global([data-state='now']) {
+  .levels ol :global([data-state='now']) {
     color: var(--ink);
     font-weight: 500;
   }
 
-  .progress ol :global(svg) {
-    margin-top: 0.3125rem;
+  .motion :global(svg) {
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.5;
   }
 
-  .progress ol :global(li:not([data-state='done']) path) {
+  .levels ol :global(svg) {
+    margin-top: 0.3125rem;
+  }
+
+  .levels ol :global(li:not([data-state='done']) path) {
     display: none;
   }
 
-  .progress ol :global([data-state='now'] rect) {
+  .levels ol :global([data-state='now'] rect) {
     fill: currentcolor;
   }
 
-  /* One of these at a time: the next thing to do. */
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .row:not(:has(> button:not([hidden]))) {
+    display: none;
+  }
+
+  .levels .row {
+    margin-top: 0.625rem;
+  }
+
+  /* One of these at a time: the next thing to press. */
   .solid,
   .outlined,
   .choices :global(.choice) {
-    scroll-margin: 1rem;
+    scroll-margin: 1.5rem;
     min-height: 2.75rem;
     padding: 0.375rem 1.125rem;
     color: var(--ink);
@@ -268,310 +284,196 @@ import { ACTIONS } from '../motion/lesson.ts';
     color: var(--ink);
   }
 
-  /* The code and the menu. The one in use is lighter. */
-  .code,
-  .stage {
+  /* Where you do it: watch, change, go on */
+  .doing {
     min-width: 0;
-  }
-
-  .stage {
-    border-left: var(--edge);
-  }
-
-  :is(.code, .stage):global([data-now]) {
     background: var(--surface);
   }
 
-  .title {
-    padding-inline: 1.25rem;
-    font-size: 1.0625rem;
+  .step,
+  .next {
+    padding: 1.25rem 1.5rem;
   }
 
-  .motion .title {
-    padding: 0.75rem 1.25rem;
+  .step + .step {
+    border-top: 1px solid var(--hatch);
   }
 
-  .body {
-    padding: 1.25rem;
+  .next {
+    padding-top: 0;
   }
 
-  .body > .solid {
-    margin-top: 1rem;
+  .step h3 {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .number {
+    flex: none;
+    width: 1.625rem;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-family-mono);
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  .step > :not(h3) {
+    margin-top: 0.875rem;
+  }
+
+  /* The two switches, one under the other, so they're easy to compare */
+  .lanes {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    align-items: start;
+  }
+
+  .who {
+    line-height: 3.5rem;
+    font-weight: 500;
+  }
+
+  .track {
+    box-sizing: border-box;
+    width: 256px;
+    height: 56px;
+    padding: 2.5px;
+    border: 1.5px solid var(--ink);
+    border-radius: 28px;
+  }
+
+  .knob {
+    display: block;
+    width: 48px;
+    height: 48px;
+    background: var(--ink-soft);
+    border-radius: 50%;
+  }
+
+  [data-side='yours'] .knob {
+    background: var(--ink);
+  }
+
+  /* Whoever asks for less motion gets it in every level, not only at the end. */
+  @media (prefers-reduced-motion: reduce) {
+    .knob {
+      transition: none !important;
+    }
+  }
+
+  .dots {
+    position: relative;
+    height: 0.875rem;
+    margin-top: 0.375rem;
+  }
+
+  .dots :global(.dot) {
+    position: absolute;
+    left: calc(28px + var(--x));
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    translate: -50% 0;
+  }
+
+  .dots :global(.dot[data-seen]) {
+    opacity: 1;
+  }
+
+  .step > .calm {
+    display: none;
+  }
+
+  .motion:global([data-calm]) .step > .calm {
+    display: block;
+  }
+
+  .edit {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1rem 2rem;
+  }
+
+  .motion:global([data-at='6']) .edit {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lines {
-    font: 0.9375rem/1.7 var(--font-family-mono);
+    font: 0.9375rem/1.65 var(--font-family-mono);
   }
 
   .lines :global(li) {
-    min-height: 1.7em;
-    padding-inline: 0.625rem;
+    padding-inline: 0.5rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
-  .lines :global([data-is='added']) {
+  .lines :global(.note) {
+    color: var(--ink-soft);
+  }
+
+  .lines :global(li + .note) {
+    margin-top: 0.625rem;
+  }
+
+  .lines :global([data-new]) {
     background: var(--solid);
   }
 
-  .lines :global([data-is='old']) {
-    color: var(--ink-soft);
+  .lines :global([data-new].note) {
+    color: var(--ink);
   }
 
-  /* Not in the code yet */
-  .lines :global([data-is='new']) {
-    color: var(--ink-soft);
-    border-inline: 1px dashed var(--hatch);
-  }
-
-  .lines :global(li:not([data-is='new']) + [data-is='new']) {
-    border-top: 1px dashed var(--hatch);
-  }
-
-  .lines :global([data-is='new']:not(:has(+ [data-is='new']))) {
-    border-bottom: 1px dashed var(--hatch);
-  }
-
-  .lines :global(button.word) {
-    padding: 0;
-    color: inherit;
-    background: none;
-    border: 0;
-    font: inherit;
-    text-align: left;
-    text-decoration: underline;
-    text-decoration-color: var(--hatch);
-    text-underline-offset: 0.3em;
-    cursor: pointer;
-  }
-
-  .lines :global(button.word:hover) {
-    text-decoration-color: currentcolor;
-    text-decoration-thickness: 2px;
-  }
-
-  /* The word, and its part of the drawing */
-  .lines :global(button.word[aria-pressed='true']) {
+  /* The one part to change */
+  .lines :global(mark) {
+    padding: 0.125rem 0.25rem;
     color: var(--paper);
     background: var(--accent);
-    text-decoration: none;
-  }
-
-  .word-box,
-  .drawing-box {
-    border-top: 1px solid var(--hatch);
-  }
-
-  .word-box p {
-    margin-top: 0.25rem;
   }
 
   .choices {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.875rem;
+    scroll-margin: 6rem;
   }
 
   .choices :global(.choice) {
-    padding-inline: 0.75rem;
-    border-width: 1px;
-    border-color: var(--hatch);
+    padding-inline: 0.875rem;
     font-family: var(--font-family-mono);
     font-size: 1rem;
   }
 
   .choices :global(.choice[aria-pressed='true']) {
-    background: var(--solid);
-    border-color: var(--ink);
-  }
-
-  /* Someone else's page, so it keeps its own colours in both themes. */
-  .page {
-    height: 13.5rem;
-    padding: 1rem;
-    color: #2b211b;
-    background: #faf5ee;
-  }
-
-  .trigger {
-    display: inline-block;
-    padding: 0.375rem 0.875rem;
-    border: 1px solid #8a7c72;
-    border-radius: 0.375rem;
-  }
-
-  .page .menu {
-    width: min(12rem, 100%);
-    margin-top: 0.5rem;
-    background: #fff;
-    border: 1px solid #8a7c72;
-    border-radius: 0.375rem;
-  }
-
-  .menu li {
-    padding: 0.4375rem 0.875rem;
-  }
-
-  .menu li + li {
-    border-top: 1px solid #e6ddd2;
-  }
-
-  /* Before the lesson gets to this rule, the page already follows it. */
-  @media (prefers-reduced-motion: reduce) {
-    .menu {
-      transition: none !important;
-    }
-  }
-
-  .body .calm {
-    display: none;
-    margin-top: 0.875rem;
-  }
-
-  .motion:global([data-calm]) .calm {
-    display: block;
-  }
-
-  /* The trace: time goes right, distance goes down. */
-  .trace {
-    --wide: 1.75rem;
-    --tall: 2.25rem;
-    position: relative;
-    height: 11rem;
-    margin: 1rem 3.5rem 2.75rem 0;
-  }
-
-  .trace > svg {
-    position: absolute;
-    inset: 0 calc(var(--wide) / 2) var(--tall);
-    width: calc(100% - var(--wide));
-    height: calc(100% - var(--tall));
-    overflow: visible;
-  }
-
-  polyline {
-    fill: none;
-    stroke: var(--ink-soft);
-    stroke-width: 1.5;
-    opacity: 0;
-  }
-
-  .motion:global([data-drawn]) polyline {
-    opacity: 1;
-  }
-
-  .level {
-    position: absolute;
-    inset-inline: 0 -3.5rem;
-    border-top: 1px dashed var(--construction);
-  }
-
-  .to {
-    top: calc(100% - var(--tall));
-  }
-
-  .level span {
-    position: absolute;
-    top: 0.125rem;
-    right: 0;
-    color: var(--ink-soft);
-    font-size: 0.9375rem;
-    line-height: 1.3;
-  }
-
-  .trace :global(.frame) {
-    position: absolute;
-    top: calc(var(--y) * (100% - var(--tall)));
-    left: calc(var(--x) * (100% - var(--wide)));
-    width: var(--wide);
-    height: var(--tall);
-    border: 1.5px solid var(--ink-soft);
-    border-radius: 0.25rem;
-    isolation: isolate;
-    visibility: hidden;
-  }
-
-  .trace :global(.frame::before) {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--hatch);
-    opacity: var(--y);
-  }
-
-  .trace :global(.frame[data-seen]) {
-    visibility: visible;
-  }
-
-  .trace :global(.frame[data-is='start']) {
-    border-style: dashed;
-  }
-
-  /* How far: a measure at the right, only when it's asked for. */
-  .far {
-    position: absolute;
-    top: 0;
-    right: -0.75rem;
-    bottom: var(--tall);
-    border-left: 2px solid var(--accent);
-    opacity: 0;
-  }
-
-  .far span {
-    position: absolute;
-    top: 50%;
-    left: 0.5rem;
-    color: var(--accent);
-    font: 0.9375rem/1 var(--font-family-mono);
-    translate: 0 -50%;
-  }
-
-  .time {
-    position: absolute;
-    inset: calc(100% + 0.625rem) calc(var(--wide) / 2) auto;
-    border-top: 1px solid var(--construction);
-  }
-
-  .time span {
-    position: absolute;
-    top: 0;
-    left: 0;
-    min-width: 1px;
-    width: calc(var(--x) * 100%);
-    padding-top: 0.25rem;
-    border-top: 2px solid var(--ink-soft);
-    color: var(--ink-soft);
-    font: 0.9375rem/1.4 var(--font-family-mono);
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  /* The part of the drawing that the word is about */
-  .motion:global([data-lit='distance']) .far {
-    opacity: 1;
-  }
-
-  .motion:global([data-lit='time']) .time span {
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .motion:global([data-lit='ease'][data-drawn]) polyline {
-    stroke: var(--accent);
-    stroke-width: 3;
-  }
-
-  .motion:global([data-lit='start']) .trace :global([data-is='start']),
-  .motion:global([data-lit='end']) .trace :global([data-is='end']),
-  .motion:global([data-lit='transition']) .trace :global([data-is='between']) {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
-  }
-
-  .motion:global([data-lit='opacity']) .trace :global(.frame::before) {
+    color: var(--paper);
     background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .answer > :not(.choices) {
+    margin-top: 1rem;
+  }
+
+  [data-verdict] :global(svg) {
+    margin-right: 0.5rem;
+    vertical-align: -0.125rem;
+  }
+
+  [data-verdict] :global(strong) {
+    font-weight: 600;
+  }
+
+  [data-verdict]:global([data-is='match']) :global(:is(svg, strong)) {
+    color: var(--accent);
   }
 
   .bar {
@@ -580,65 +482,23 @@ import { ACTIONS } from '../motion/lesson.ts';
     border-top: var(--edge);
   }
 
-  @media (max-width: 78rem) {
+  @media (max-width: 70rem) {
     .motion {
-      grid-template: 'coach stage' auto 'coach code' 1fr / 19rem minmax(0, 1fr);
+      grid-template-columns: 18rem minmax(0, 1fr);
     }
 
-    .coach {
-      grid-area: coach;
+    .edit {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .stage {
-      grid-area: stage;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-      border-left: 0;
-    }
-
-    .stage .title {
-      grid-column: 1 / -1;
-    }
-
-    .stage .drawing-box {
-      border-top: 0;
-      border-left: 1px solid var(--hatch);
-    }
-
-    .code {
-      grid-area: code;
-      display: grid;
-      grid-template: auto 1fr / minmax(0, 1.35fr) minmax(0, 1fr);
-      border-top: var(--edge);
-    }
-
-    .code .title {
-      grid-column: 1 / -1;
-    }
-
-    .code .word-box {
-      border-top: 0;
-      border-left: 1px solid var(--hatch);
+    /* The values stay close to the switches, so you see what they do. */
+    .answer {
+      order: -1;
     }
   }
 
-  /* The code goes first while it's the thing to change. */
-  @media (min-width: 60.01rem) and (max-width: 78rem) {
-    .motion:global([data-doing='code']) {
-      grid-template: 'coach code' auto 'coach stage' 1fr / 19rem minmax(0, 1fr);
-    }
-
-    .code:global([data-now]) {
-      border-top: 0;
-    }
-
-    .code:global([data-now]) + .stage {
-      border-top: var(--edge);
-    }
-  }
-
-  /* One column: what to do, then the part you do it in, then the rest. */
-  @media (max-width: 60rem) {
+  /* One column: the level, then where you do it. The list of levels goes last. */
+  @media (max-width: 52rem) {
     .motion {
       display: flex;
       flex-direction: column;
@@ -649,38 +509,14 @@ import { ACTIONS } from '../motion/lesson.ts';
       display: contents;
     }
 
-    .coach > * {
-      order: -5;
-    }
-
-    .motion .progress {
+    .doing {
       order: 1;
-      margin: 0;
-    }
-
-    /* A word's other values stay right under the drawing they change. */
-    .code {
-      display: contents;
-    }
-
-    .stage {
-      order: -2;
-    }
-
-    .code .word-box {
-      order: -1;
       border-top: 1px solid var(--hatch);
-      border-left: 0;
     }
 
-    .code:global([data-now]) > :not(.word-box) {
-      order: -4;
-      background: var(--surface);
-    }
-
-    .progress,
-    .code .title,
-    .stage {
+    .levels {
+      order: 2;
+      margin: 0;
       border-top: var(--edge);
     }
   }
@@ -690,7 +526,8 @@ import { ACTIONS } from '../motion/lesson.ts';
       border-inline: 0;
     }
 
-    .coach > * {
+    .coach > *,
+    .motion h1 {
       padding-inline: 0;
     }
 
@@ -698,22 +535,21 @@ import { ACTIONS } from '../motion/lesson.ts';
       font-size: 1.5rem;
     }
 
-    .stage {
-      display: block;
+    .now [data-why] {
+      font-size: 1.0625rem;
     }
 
-    .stage .drawing-box {
-      border-top: 1px solid var(--hatch);
-      border-left: 0;
-    }
-
-    .motion .title,
-    .body {
+    .step,
+    .next {
       padding-inline: 0.75rem;
     }
 
-    .trace {
-      --wide: 1.125rem;
+    .lane {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .who {
+      line-height: 1.5;
     }
   }
 </style>

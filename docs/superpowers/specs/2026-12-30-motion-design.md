@@ -1,33 +1,32 @@
 # How motion works in CSS
 
-Approved 30 December 2026. An experiment for designers who can see that a movement feels right or wrong, but can't say why, or write it.
+30 December 2026. For designers who can see that a movement feels right or wrong, but can't say why, or write it. No code needed before.
 
-## Why
+## Why it changed
 
-Other motion tools give you sliders: you move one, and the motion changes. They don't explain the code. Here **the code is the control**, and every word in it lights up the part of the movement it's for.
-
-The one thing to understand: you write the start and the end, and the browser draws everything between.
+The first version showed code, a menu and a drawing at once. It was unclear what to do and why. Lessons that work for beginners (Flexbox Froggy, CSS Diner) put a target on the screen, ask for one small change, and answer at once. This follows them.
 
 ## How it works
 
-- One real thing: a menu that opens. The code on the page is the code that moves it, nothing else does.
-- A loop: see the problem, change the code, play it.
-- **The trace.** After it plays, the movement stays as a drawing: one little menu every 40 ms, from left to right. Its height is the distance, its fill is the opacity, and the line through them is the easing. More time makes the drawing longer.
-- Press a word in the code: its part of the drawing lights up, and one sentence says what it does. Some words have other values to try.
+- One object: a switch. Its start and end are always visible.
+- **A goal to match.** Two switches, one under the other: the goal and yours. The code on the page is the code that moves yours.
+- **Every level has the same two actions:** 1, watch both. 2, change the marked part until yours matches.
+- Picking a value plays both at once. If it doesn't match, one sentence says what's different. If it does, one sentence says why, and the next level opens.
+- The second action only shows after the first. One solid button at a time.
+- Left: what the level is about. Right: where you do it.
+- No points, lives or timers. Nothing moves until something is pressed.
 - "See the finished code" is there from the start, and keeps your place.
-- One solid button at a time. Nothing moves until you press something. "Play slowly" is the same movement, eight times slower.
-- For people who ask for less motion, the menu just opens, from the first step on. The trace shows the movement without moving.
 
-## Concepts
+## Levels
 
-1. Start and end: two rules. It jumps.
-2. Time: `transition`, `240ms`.
-3. Speed: `linear`, `ease-out`, `ease-in`. Then `prefers-reduced-motion`.
-4. What to move: `translate` and `opacity`, compared with `top` and `height`. Not built.
-5. More than two moments: `@keyframes`. Not built. Times as tokens come with the ending.
+1. Where it ends: `translate`.
+2. What changes: `transition`.
+3. How long: `300ms`.
+4. How it stops: `ease-out`. Only here, dots show where the knob was every 50 ms, because the eye needs help.
+5. Less motion: `prefers-reduced-motion`. Both switches act as if the device asks for it.
 
-Springs, scroll effects and delays are left out.
+The end puts the first version beside yours, with the code to copy.
 
-## Order
+People who ask for less motion see no movement. From level 2, the dots show the difference instead.
 
-1 to 3 first, to feel if the drawing explains it. Then 4 and 5.
+Later, maybe: what's smooth to move, and `@keyframes`.

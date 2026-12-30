@@ -1,26 +1,19 @@
 ---
-// "How motion works in CSS": where a menu is at equal moments, with ease-out.
-import { momentsOf } from '../../experiments/motion/lesson.ts';
-const moments = momentsOf({ ms: 240, ease: 'ease-out', moves: true, less: false }).map(({ ms, done }) => ({ x: 1 + ms * 1.75, y: 8 + done * 120, done }));
-const line = moments.map(({ x, y }, i) => `${i ? 'L' : 'M'}${x + 24} ${y}`).join('');
+// "How motion works in CSS": a switch that goes from off to on, and where its knob was on the way.
+import { dotsOf, FINISHED } from '../../experiments/motion/lesson.ts';
+const dots = dotsOf(FINISHED).map(({ x }) => 58 + x * 1.75);
 ---
 
-<svg class='plan' viewBox='0 0 600 226' role='img' aria-label='Seven little menus from left to right, going down in big steps first and small ones at the end, joined by a line. Under them, 240 milliseconds.'>
-  <path class='helper' d='M1 8H560M1 128H560'></path>
-  {moments.map(({ x, y, done }, i) => (
-    <>
-      <rect x={x} y={y} width='48' height='60' rx='6' fill='var(--solid)' fill-opacity={done} />
-      <rect class:list={['outline', { first: !i }]} x={x} y={y} width='48' height='60' rx='6' fill='none' />
-    </>
-  ))}
-  <path class='measure' fill='none' d={line}></path>
-  <path class='measure' d='M25 204H445'></path>
-  <text class='size' x='460' y='210'>240ms</text>
-  <text class='size' x='510' y='100'>ease-out</text>
+<svg class='plan' viewBox='0 0 600 200' role='img' aria-label='A switch that goes from off to on. Dots under it show where the knob was: far apart at first, and close together where it stops.'>
+  <rect class='outline' x='1' y='30' width='466' height='114' rx='57' fill='none' />
+  {dots.map((x, i) => <circle class:list={['outline', { way: i < dots.length - 1 }]} cx={x} cy='87' r='46' fill={i < dots.length - 1 ? 'none' : 'var(--solid)'} />)}
+  {dots.map((x) => <circle cx={x} cy='172' r='6' fill='var(--accent)' />)}
+  <text class='size' x='490' y='93'>ease-out</text>
+  <text class='size' x='490' y='178'>300ms</text>
 </svg>
 
 <style>
-  .first {
+  .way {
     stroke-dasharray: 4 4;
   }
 

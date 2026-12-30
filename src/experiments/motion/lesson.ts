@@ -1,65 +1,120 @@
 export type Ease = 'linear' | 'ease-out' | 'ease-in';
-/** What a word in the code is about. It's also the part of the drawing that lights up. */
-export type Word = 'start' | 'end' | 'opacity' | 'distance' | 'transition' | 'time' | 'ease' | 'less';
-export type Settings = { ms: number; ease: Ease; moves: boolean; less: boolean };
+/** Every value in the code that a level can change. */
+export type Settings = { end: string; what: string; ms: string; ease: Ease; less: string };
+type Key = keyof Settings;
 
-export const TIMES = [120, 240, 480];
-export const EASES: Ease[] = ['linear', 'ease-out', 'ease-in'];
-/** One little menu in the drawing for every one of these. */
-export const EVERY = 40;
+const FIRST: Settings = { end: '0px', what: 'opacity', ms: '900ms', ease: 'linear', less: 'translate 300ms' };
+export const FINISHED: Settings = { end: '200px', what: 'translate', ms: '300ms', ease: 'ease-out', less: 'none' };
 
-export const WORDS: Record<Word, string> = {
-  start: 'How the menu looks while it’s closed. This is the start.',
-  end: 'How it looks when it’s open. This is the end. The page adds the word “open” when you press the button.',
-  opacity: 'How solid it is: 0 is invisible, 1 is solid. In the drawing, the little menus fill up.',
-  distance: 'How far it is from its own place. 0 -16px is 16 pixels higher, and 0 0 is exactly in place.',
-  transition: 'Asks the browser to draw everything between the start and the end. After it comes what changes, for how long, and how.',
-  time: 'How long it takes. 1000ms is one second. More time makes the drawing longer.',
-  ease: '',
-  less: 'For people who ask their device for less motion. The menu still opens, but it doesn’t move.',
+export type Level = {
+  name: string;
+  title: string;
+  why: string;
+  /** What you just saw, said after playing both. */
+  saw: string;
+  /** The one value this level is about. */
+  key: Key;
+  /** Every value to try. The ones that don't match say what's different. */
+  options: Record<string, string>;
+  learned: string;
+  /** Draws where the knob was, when the difference is hard to see. */
+  trail?: true;
+  /** Plays as if the device asks for less motion. */
+  calm?: true;
 };
-export const EASE_WORDS: Record<Ease, string> = {
-  linear: 'The same speed all the way, so every step is the same size.',
-  'ease-out': 'Starts fast and slows down at the end. Good for things that come in, because they react at once.',
-  'ease-in': 'Starts slowly and gets faster. Good for things that leave. When something comes in, it can feel late.',
-};
-export const explain = (word: Word, { ease }: Settings) => (word === 'ease' ? EASE_WORDS[ease] : WORDS[word]);
 
-type Part = string | { text: string; word: Word };
-export type Line = Part[];
-export const textOf = (line: Line) => line.map((part) => (typeof part === 'string' ? part : part.text)).join('');
+export const LEVELS: Level[] = [
+  {
+    name: 'Where it ends', title: 'Move the knob to the other side', key: 'end',
+    why: 'The code has two parts. The first says where the knob is when the switch is off. The second says where it is when the switch is on.',
+    saw: 'The goal ends on the right. Yours stays on the left.',
+    options: { '0px': 'Yours stays on the left. 0px means it doesn’t move at all.', '100px': 'Yours stops halfway. It has to go further.', '200px': '' },
+    learned: 'You write where it starts and where it ends. Here, it ends 200 pixels to the right.',
+  },
+  {
+    name: 'What changes', title: 'Make it slide', key: 'what',
+    why: 'There’s a new line: transition. It tells the browser what to change little by little. Without the right word there, the knob jumps.',
+    saw: 'The goal slides. Yours jumps.',
+    options: { opacity: 'Yours still jumps. opacity is how see-through something is, and that doesn’t change here.', color: 'Yours still jumps. The colour of the knob doesn’t change, so there’s nothing to do slowly.', translate: '' },
+    learned: 'translate is the position, and that’s what changes. You wrote the start and the end, and the browser drew everything between.',
+  },
+  {
+    name: 'How long', title: 'Make it quicker', key: 'ms',
+    why: 'The number says how long the slide takes. ms means milliseconds, and 1000ms is one second.',
+    saw: 'The goal arrives first. Yours is still on its way.',
+    options: { '900ms': 'Yours is too slow. It takes almost a second.', '300ms': '', '100ms': 'Yours is too quick now. It arrives before the goal, and it’s hard to see that it moved.' },
+    learned: '300ms is less than a third of a second. You can follow it with your eyes, and you don’t have to wait.',
+  },
+  {
+    name: 'How it stops', title: 'Make it stop gently', key: 'ease', trail: true,
+    why: 'Both take 300ms, but the goal feels softer. The last word says how the speed changes on the way.',
+    saw: 'The goal slows down, so its dots get closer near the end. Yours are all the same distance apart.',
+    options: { linear: 'Yours has the same speed all the way, then stops hard. The dots are all the same distance apart.', 'ease-in': 'Yours does the opposite. It starts slowly and stops at full speed.', 'ease-out': '' },
+    learned: 'ease-out starts fast and slows down at the end. It answers your press at once, then stops gently.',
+  },
+  {
+    name: 'Less motion', title: 'Let people turn it off', key: 'less', calm: true,
+    why: 'Movement can make some people feel ill, so they ask their device for less of it. The new part of the code is only for them. In this level, both switches act as if you had asked for that too.',
+    saw: 'The goal just jumps, and here that’s right. Yours still slides.',
+    options: { 'translate 300ms': 'Yours still slides. For these people it shouldn’t move at all.', 'translate 100ms': 'Yours is quicker, but it still slides.', none: '' },
+    learned: 'none means no transition. The switch still works, it just doesn’t slide.',
+  },
+];
 
-/** The code on the page. The same text is what moves the menu. */
-export function codeFor({ ms, ease, moves, less }: Settings): Line[] {
-  const change = (what: string, word: Word, end: string): Line => ['    ', { text: what, word }, ' ', { text: `${ms}ms`, word: 'time' }, ' ', { text: ease, word: 'ease' }, end];
+/** 0 is the start page, then the levels, then the end. */
+export type State = { at: number; watched: boolean; pick: string; tried?: boolean };
+export const LAST = LEVELS.length + 1;
+export const levelOf = ({ at }: State): Level | undefined => LEVELS[at - 1];
+export const open = (at: number): State => ({ at, watched: false, pick: LEVELS[at - 1] ? FIRST[LEVELS[at - 1]!.key] : '' });
+export const START = open(0);
+export const matches = (state: State) => !levelOf(state) || state.pick === FINISHED[levelOf(state)!.key];
+
+/** Earlier levels are solved, later ones haven't happened. */
+function until(at: number, pick: (key: Key) => string): Settings {
+  return Object.fromEntries(LEVELS.map(({ key }, i) => [key, i + 1 < at ? FINISHED[key] : i + 1 === at ? pick(key) : FIRST[key]])) as Settings;
+}
+export const yours = ({ at, pick }: State): Settings => until(at || LAST, () => pick);
+export const goal = ({ at }: State): Settings => (at === LAST ? until(1, (key) => FINISHED[key]) : until(at || LAST, (key) => FINISHED[key]));
+
+export type Part = string | { value: string };
+export type Line = { parts: Part[]; isNew?: boolean };
+export const textOf = ({ parts }: Line) => parts.map((part) => (typeof part === 'string' ? part : part.value)).join('');
+
+/** The code at a level. The value to change is marked, and what the level adds is new. */
+export function codeFor(at: number, { end, what, ms, ease, less }: Settings): Line[] {
+  const now = LEVELS[at - 1]?.key;
+  const value = (key: Key, text: string): Part => (key === now ? { value: text } : text);
   return [
-    [{ text: '.menu', word: 'start' }, ' {'],
-    ['  ', { text: 'opacity', word: 'opacity' }, ': 0;'],
-    ['  ', { text: 'translate', word: 'distance' }, ': 0 -16px;'],
-    ...(moves ? [['  ', { text: 'transition', word: 'transition' }, ':'] as Line, change('opacity', 'opacity', ','), change('translate', 'distance', ';')] : []),
-    ['}'],
-    [''],
-    [{ text: '.menu.open', word: 'end' }, ' {'],
-    ['  ', { text: 'opacity', word: 'opacity' }, ': 1;'],
-    ['  ', { text: 'translate', word: 'distance' }, ': 0 0;'],
-    ['}'],
-    ...(less ? [[''], ['@media (', { text: 'prefers-reduced-motion', word: 'less' }, ': reduce) {'], ['  .menu { transition: none; }'], ['}']] as Line[] : []),
+    { parts: ['/* off: where it starts */'] },
+    { parts: ['.knob {'] },
+    { parts: ['  translate: 0px;'] },
+    ...(at >= 2 ? [{ parts: ['  transition: ', value('what', what), ' ', value('ms', ms), ' ', value('ease', ease), ';'], isNew: at === 2 }] : []),
+    { parts: ['}'] },
+    { parts: ['/* on: where it ends */'] },
+    { parts: ['.on .knob {'] },
+    { parts: ['  translate: ', value('end', end), ';'] },
+    { parts: ['}'] },
+    ...(at >= 5
+      ? [
+          { parts: ['/* for people who ask for less motion */'], isNew: at === 5 },
+          { parts: ['@media (prefers-reduced-motion: reduce) {'], isNew: at === 5 },
+          { parts: ['  .knob { transition: ', value('less', less), '; }'], isNew: at === 5 },
+          { parts: ['}'], isNew: at === 5 },
+        ]
+      : []),
   ];
 }
+export const cssFor = (at: number, settings: Settings) => codeFor(at, settings).map(textOf).join('\n');
 
-/** Both versions as one list: what stays, what goes, and what's new under it. */
-export function compare(now: Line[], then: Line[]): { line: Line; is: 'same' | 'old' | 'new' }[] {
-  const [has, gets] = [now, then].map((lines) => new Set(lines.map(textOf)));
-  const list: ReturnType<typeof compare> = [];
-  let i = 0;
-  let j = 0;
-  while (i < now.length || j < then.length) {
-    if (i < now.length && !gets!.has(textOf(now[i]!))) list.push({ line: now[i++]!, is: 'old' });
-    else if (j < then.length && (i === now.length || !has!.has(textOf(then[j]!)))) list.push({ line: then[j++]!, is: 'new' });
-    else { list.push({ line: then[j++]!, is: 'same' }); i++; }
-  }
-  return list;
+/** The same code, for one of the two switches on the page. */
+export function scoped(css: string, side: string, calm = false) {
+  const here = `[data-side='${side}']`;
+  const own = css.replaceAll('.on .knob', '\0').replaceAll('.knob', `${here} .knob`).replaceAll('\0', `${here}.on .knob`);
+  return calm ? own.replace('(prefers-reduced-motion: reduce)', 'all') : own;
 }
+
+/** One dot for every one of these, in milliseconds. */
+export const EVERY = 50;
 
 /** Where a movement is at a moment, both from 0 to 1. The same curves the browser uses for these words. */
 export function progress(ease: Ease, at: number): number {
@@ -75,69 +130,10 @@ export function progress(ease: Ease, at: number): number {
   return curve(y1!, y2!, low);
 }
 
-export type Moment = { ms: number; done: number };
-/** The little menus: where the menu is every 40 ms. Without a transition there's only the start and the end. */
-export const momentsOf = ({ ms, ease, moves }: Settings): Moment[] =>
-  moves ? Array.from({ length: ms / EVERY + 1 }, (_, i) => ({ ms: i * EVERY, done: progress(ease, (i * EVERY) / ms) })) : [{ ms: 0, done: 0 }, { ms: 0, done: 1 }];
-
-type Lesson = { title: string; why: string; next?: string; word?: Word };
-/** Playing it, or changing the code. The lesson comes after it. */
-export type Action = { step: number; title: string; why: string; kind: 'play' | 'change'; lesson?: Lesson };
-
-export const STEPS = ['Start and end', 'Time', 'Speed'];
-export const ACTIONS: Action[] = [
-  {
-    step: 0, kind: 'play', title: 'Open a menu',
-    why: 'The code has two rules for the same menu. The first says how it looks closed, the second how it looks open. You always write the start and the end.',
-    lesson: { title: 'It jumps', why: 'It went from the start to the end, with nothing between. The code says where to go, but not how to get there.', next: 'Next: give it time' },
-  },
-  {
-    step: 1, kind: 'change', title: 'Give it time',
-    why: 'The word transition asks the browser to draw what’s between. After it you say what changes, how long it takes, and how.',
-  },
-  {
-    step: 1, kind: 'play', title: 'Open it again',
-    why: 'The start and the end are the same as before. Only the way between them is new.',
-    lesson: { title: 'The browser drew the rest', why: 'In the drawing, each little menu is 40 ms later than the one before. Press 120ms or 480ms, and see the drawing get shorter or longer.', next: 'Next: change the speed', word: 'time' },
-  },
-  {
-    step: 2, kind: 'change', title: 'Change the speed on the way',
-    why: 'With linear, the speed is the same from start to end, like a machine. Most things you see slow down before they stop. One word does that.',
-  },
-  {
-    step: 2, kind: 'play', title: 'Open it again',
-    why: 'The start, the end and the time are the same. Look at the steps between the little menus.',
-    lesson: { title: 'Same time, different feeling', why: 'Big steps first, small ones at the end: it reacts at once, then arrives gently. Now press ease-in. It takes the same time, but it can feel late.', next: 'Next: one last rule', word: 'ease' },
-  },
-  {
-    step: 2, kind: 'change', title: 'Let people turn it off',
-    why: 'Movement can make some people feel ill, so they ask their device for less of it. This rule listens to that.',
-    lesson: { title: 'A movement you can explain', why: 'Where it starts and ends, how long it takes, and how the speed changes. Press any word in the code to see its part in the drawing.', word: 'less' },
-  },
-];
-
-export type State = { at: number; done: boolean; ms: number; ease: Ease };
-export const START: State = { at: 0, done: false, ms: 240, ease: 'ease-out' };
-export const END: State = { ...START, at: ACTIONS.length - 1, done: true };
-export const actionOf = ({ at }: State) => ACTIONS[at]!;
-export const isEnd = ({ at, done }: State) => done && at === ACTIONS.length - 1;
-const CHANGES = ACTIONS.flatMap(({ kind }, i) => (kind === 'change' ? [i] : []));
-
-/** What the code says now. */
-export function settingsOf({ at, done, ms, ease }: State): Settings {
-  const [moves, eased, less] = CHANGES.map((i) => at > i || (at === i && done));
-  return { ms, ease: eased ? ease : 'linear', moves: moves!, less: less! };
+export type Dot = { ms: number; x: number };
+/** Where the knob is every 50 ms. When it jumps, there's only the start and the end. */
+export function dotsOf({ end, what, ms, ease }: Settings): Dot[] {
+  const [far, long] = [parseInt(end), parseInt(ms)];
+  if (what !== 'translate') return [{ ms: 0, x: 0 }, { ms: 0, x: far }];
+  return Array.from({ length: long / EVERY + 1 }, (_, i) => ({ ms: i * EVERY, x: far * progress(ease, (i * EVERY) / long) }));
 }
-export const act = (state: State): State => (state.done ? state : actionOf(state).lesson ? { ...state, done: true } : { ...state, at: state.at + 1 });
-export const next = (state: State): State => (state.done && !isEnd(state) ? { ...state, at: state.at + 1, done: false } : state);
-export function back(state: State): State {
-  if (state.done) return { ...state, done: false };
-  if (!state.at) return state;
-  const at = state.at - 1;
-  return { ...state, at, done: Boolean(ACTIONS[at]!.lesson) };
-}
-/** The code after the action on screen, when it changes the code. */
-export const settingsAfter = (state: State) => settingsOf(act(state));
-/** Other values to try for a word, once it's been explained. */
-export const choicesFor = (word: Word | null, { moves, ease }: Settings, state: State): (number | Ease)[] =>
-  word === 'time' && moves ? TIMES : word === 'ease' && (ease !== 'linear' || state.at > CHANGES[1]!) ? EASES : [];

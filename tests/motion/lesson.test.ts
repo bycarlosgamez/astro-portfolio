@@ -1,45 +1,58 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { act, ACTIONS, actionOf, back, codeFor, compare, END, explain, isEnd, momentsOf, next, progress, settingsAfter, settingsOf, START, textOf, type State } from '../../src/experiments/motion/lesson.ts';
+import { codeFor, cssFor, dotsOf, FINISHED, goal, LAST, LEVELS, matches, open, progress, scoped, START, textOf, yours } from '../../src/experiments/motion/lesson.ts';
 
-const forward = (state: State) => (state.done ? next(state) : act(state));
-const all = () => { const states = [START]; while (!isEnd(states.at(-1)!)) states.push(forward(states.at(-1)!)); return states; };
-const text = (state: State) => codeFor(settingsOf(state)).map(textOf).join('\n');
-
-test('the code grows from two rules to the whole movement', () => {
-  assert.doesNotMatch(text(START), /transition/);
-  assert.match(text(all()[3]!), /transition:\n {4}opacity 240ms linear,\n {4}translate 240ms linear;/);
-  assert.match(text(END), /translate 240ms ease-out;/);
-  assert.match(text(END), /@media \(prefers-reduced-motion: reduce\) \{\n {2}\.menu \{ transition: none; \}\n\}$/);
-  assert.equal(text(all().at(-1)!), text(END));
-});
-
-test('going back undoes exactly one thing', () => {
-  const states = all();
-  for (let i = states.length - 1; i > 0; i--) assert.deepEqual(back(states[i]!), states[i - 1]);
-  assert.equal(back(START), START);
-});
-
-test('a change shows what goes and what comes, and nothing else moves', () => {
-  const changes = all().filter((state) => actionOf(state).kind === 'change' && !state.done).map((state) => {
-    const list = compare(codeFor(settingsOf(state)), codeFor(settingsAfter(state)));
-    assert.deepEqual(list.filter(({ is }) => is !== 'new').map(({ line }) => textOf(line)), codeFor(settingsOf(state)).map(textOf));
-    assert.deepEqual(list.filter(({ is }) => is !== 'old').map(({ line }) => textOf(line)), codeFor(settingsAfter(state)).map(textOf));
-    return ['old', 'new'].map((kind) => list.filter(({ is }) => is === kind).length);
+test('every level starts wrong, has one right answer, and explains every wrong one', () => {
+  LEVELS.forEach(({ key, options }, i) => {
+    const state = open(i + 1);
+    assert.ok(state.pick in options && !matches(state), key);
+    assert.deepEqual(Object.keys(options).filter((pick) => matches({ ...state, pick })), [FINISHED[key]]);
+    for (const [pick, says] of Object.entries(options)) assert.equal(Boolean(says), pick !== FINISHED[key], pick);
   });
-  assert.deepEqual(changes, [[0, 3], [2, 2], [0, 4]]);
 });
 
-test('the drawing: same start and end, and the steps show the speed', () => {
-  const steps = (ease: 'linear' | 'ease-out' | 'ease-in') => { const list = momentsOf({ ms: 240, ease, moves: true, less: false }).map(({ done }) => done); assert.deepEqual([list.length, list[0], list.at(-1)], [7, 0, 1]); return list.slice(1).map((one, i) => one - list[i]!); };
-  for (const step of steps('linear')) assert.ok(Math.abs(step - 1 / 6) < 1e-9);
-  assert.deepEqual(steps('ease-out'), [...steps('ease-out')].sort((a, b) => b - a));
-  assert.deepEqual(steps('ease-in'), [...steps('ease-in')].sort((a, b) => a - b));
-  assert.ok(progress('ease-out', 0.25) > 0.35 && progress('ease-in', 0.25) < 0.15);
-  assert.equal(momentsOf(settingsOf(START)).length, 2);
+test('a level changes one value, and the answer is where the next level starts', () => {
+  LEVELS.forEach(({ key }, i) => {
+    const state = open(i + 1);
+    const [now, then] = [yours(state), goal(state)];
+    assert.deepEqual(Object.keys(now).filter((one) => now[one as 'end'] !== then[one as 'end']), [key]);
+    assert.equal(codeFor(i + 1, now).flatMap(({ parts }) => parts).filter((part) => typeof part !== 'string').length, 1);
+    assert.deepEqual(yours({ ...state, pick: FINISHED[key] }), then);
+    if (LEVELS[i + 1]) assert.deepEqual(yours(open(i + 2)), then);
+  });
+  assert.deepEqual(yours(open(LAST)), FINISHED);
+  assert.deepEqual(yours(START), FINISHED);
 });
 
-test('every word in the code is explained', () => {
-  for (const part of codeFor(settingsOf(END)).flat()) if (typeof part !== 'string') assert.ok(explain(part.word, settingsOf(END)), part.text);
-  assert.equal(ACTIONS.filter(({ kind, lesson }) => kind === 'play' && !lesson).length, 0);
+test('the finished code', () => {
+  assert.equal(cssFor(LAST, FINISHED), `/* off: where it starts */
+.knob {
+  translate: 0px;
+  transition: translate 300ms ease-out;
+}
+/* on: where it ends */
+.on .knob {
+  translate: 200px;
+}
+/* for people who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .knob { transition: none; }
+}`);
+  assert.equal(codeFor(1, yours(open(1))).map(textOf).some((line) => /transition/.test(line)), false);
+});
+
+test('each switch only gets its own code', () => {
+  const css = scoped(cssFor(5, FINISHED), 'yours', true);
+  assert.equal(css.match(/\.knob/g)!.length, css.match(/\[data-side='yours'\](\.on)? \.knob/g)!.length);
+  assert.match(css, /@media all/);
+  assert.match(css, /\[data-side='yours'\]\.on \.knob/);
+});
+
+test('the dots show the speed', () => {
+  const gaps = (ease: 'linear' | 'ease-out' | 'ease-in') => { const dots = dotsOf({ ...FINISHED, ease }).map(({ x }) => x); assert.deepEqual([dots.length, dots[0], dots.at(-1)], [7, 0, 200]); return dots.slice(1).map((x, i) => x - dots[i]!); };
+  for (const gap of gaps('linear')) assert.ok(Math.abs(gap - 200 / 6) < 1e-9);
+  assert.deepEqual(gaps('ease-out'), [...gaps('ease-out')].sort((a, b) => b - a));
+  assert.deepEqual(gaps('ease-in'), [...gaps('ease-in')].sort((a, b) => a - b));
+  assert.equal(dotsOf({ ...FINISHED, what: 'opacity' }).length, 2);
+  assert.ok(progress('ease-out', 0.25) > 0.35);
 });

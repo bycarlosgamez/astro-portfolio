@@ -1,6 +1,6 @@
 ---
 title: 'How motion works in CSS'
-description: 'Make a menu open, one line of code at a time. Press any word in the code to see which part of the movement it controls.'
+description: 'Learn to make things move with code, in five short levels. Watch the goal, then change the code, one part at a time, until yours moves the same way.'
 category: design
 display: full-page
 published: true
