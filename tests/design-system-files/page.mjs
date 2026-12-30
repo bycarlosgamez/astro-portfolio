@@ -66,6 +66,8 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
       assert.equal(await inPage(() => document.activeElement.hasAttribute('data-title')), true, `focus after ${one}`);
       if (one === '[data-ask]') answers.push([now.made, now.numbers]);
       if (one === '[data-add]') assert.ok(now.marked.length, 'new lines are marked');
+      const add = await inPage(() => { const el = document.querySelector('[data-add]'); return el.checkVisibility() && { label: el.textContent, todo: document.querySelector('[data-todo]').textContent }; });
+      if (add) assert.ok(add.todo.includes(`press ${add.label}.`), 'the instructions and the button say the same');
     }
     assert.deepEqual(answers, [['nothing', []], ['blue', ['1']], ['blue', ['1']], ['red', ['1', '2']], ['right', ['1', '2', '3']]]);
     const now = await read();

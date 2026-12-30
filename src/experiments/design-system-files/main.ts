@@ -21,11 +21,12 @@ export function mountFolder(root: HTMLElement) {
     const action = actionOf(state);
     if (action.kind === 'ask') return ['In the AI panel, press ', bold(askLabel()), '.'];
     if (action.kind === 'open') return ['In the AI panel, press ', bold(openLabel()), '.'];
-    if (action.kind === 'lines') return ['In ', code(action.file), ', press ', bold('Add these lines'), '.'];
+    if (action.kind === 'lines') return ['In ', code(action.file), ', press ', bold(addLabel(action.lines)), '.'];
     const make = action.kind === 'folder' ? 'New folder' : 'New file';
     const where = isFirstFolder(action) ? ['In ', code('Documents'), ', press '] : ['In ', code(action.inside || state.folder), ', press '];
     return [...where, bold(make), isFirstFolder(action) ? ' and give it a name, like:' : ' and name it exactly:'];
   };
+  const addLabel = (lines: string[]) => (lines.filter(Boolean).length === 1 ? 'Add this line' : 'Add these lines');
   const openLabel = () => `Open ${state.folder}`;
   const askLabel = () => (state.at === 0 ? 'Ask the AI' : 'Ask again');
 
@@ -133,6 +134,7 @@ export function mountFolder(root: HTMLElement) {
     };
     find('[data-lines]').replaceChildren(...file.lines.map(({ text, added }) => line(text, added ? 'added' : '')), ...waiting.map((text) => line(text, 'waiting')));
     find('[data-add]').hidden = !waiting.length;
+    find('[data-add]').textContent = addLabel(waiting);
     find('[data-blank]').hidden = Boolean(file.lines.length || waiting.length);
   };
 
