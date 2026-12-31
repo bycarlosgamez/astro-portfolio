@@ -1,6 +1,6 @@
 ---
 // What the AI made: a button beside the one you want, or the booking page and its notes.
-import type { Made } from './steps.ts';
+import type { Made } from './lesson.ts';
 type Props = { made: Made; under?: [string, string] };
 const { made, under: labels } = Astro.props;
 const isButton = made === 'nothing' || made === 'blue' || made === 'red' || made === 'right';

@@ -1,4 +1,8 @@
-import type { Made } from './steps.ts';
+/** What the AI made, drawn. The first ones are buttons, the rest are about the booking page. */
+export type Made =
+  | 'nothing' | 'blue' | 'red' | 'right'
+  | 'page-typed' | 'page-tokens' | 'page-parts' | 'page-checked'
+  | 'at-once' | 'vague' | 'notes' | 'notes-no-design' | 'notes-no-parts' | 'lost' | 'fixed';
 
 /** What the AI says and makes, and what there is to learn from it. Without a `next`, it's a good place to stop. */
 export type Answer = { made: Made; says: string; read: string[]; lesson: string; why: string; next?: string };

@@ -73,7 +73,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
 
   await check('every part of the token goes somewhere real', async () => {
     const paths = await inPage(() => [...document.querySelectorAll('[data-token] a')].map((a) => a.pathname));
-    assert.deepEqual(paths, ['/about', '/projects', '/projects/design-system', '/experiments/design-system-files']);
+    assert.deepEqual(paths, ['/about', '/projects', '/projects/design-system', '/experiments/build-a-folder-for-ai']);
     for (const path of paths) assert.equal(await evaluate(`fetch(${JSON.stringify(path)}).then((r) => r.status)`), 200, path);
   });
 
@@ -123,7 +123,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     assert.notEqual(dark.page, light.page);
     await go('/');
     assert.deepEqual(await state(), dark);
-    for (const page of [...PAGES, '/experiments/design-system-files', '/experiments/how-motion-works-in-css']) {
+    for (const page of [...PAGES, '/experiments/build-a-folder-for-ai', '/experiments/how-motion-works-in-css']) {
       await go(page);
       assert.equal(await evaluate('getComputedStyle(document.body).backgroundColor'), dark.page, page);
       await evaluate(`localStorage.setItem('theme', 'light')`);
@@ -147,7 +147,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     assert.equal(await label(), 'Contact');
   });
 
-  const WITH_ADDRESS = ['/about', '/experiments/design-system-files', '/experiments/how-motion-works-in-css'];
+  const WITH_ADDRESS = ['/about', '/experiments/build-a-folder-for-ai', '/experiments/how-motion-works-in-css'];
   const clipboard = (works) => inPage((works) => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { if (!works) throw new Error('not allowed'); window.copied = text; } } });
     document.querySelector('[data-copy-email]').click();
@@ -242,7 +242,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
 
   await check('text and controls are readable in both themes', async () => {
     for (const theme of ['light', 'dark']) {
-      for (const page of [...PAGES, '/experiments/design-system-files', '/experiments/how-motion-works-in-css']) {
+      for (const page of [...PAGES, '/experiments/build-a-folder-for-ai', '/experiments/how-motion-works-in-css']) {
       await inPage((t) => localStorage.setItem('theme', t), theme);
       await go(page);
       const weak = await inPage(() => {
@@ -282,8 +282,16 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     }
   });
 
+  await check('old addresses still lead to the experiment', async () => {
+    for (const old of ['/experiments/design-system-files', '/experiments/design-system-files/']) {
+      await go(old);
+      for (let n = 0; n < 50 && !(await evaluate('location.pathname').catch(() => '')).startsWith('/experiments/build'); n++) await sleep(100);
+      assert.match(await evaluate('location.pathname'), /^\/experiments\/build-a-folder-for-ai\/?$/, old);
+    }
+  });
+
   await check('the menu says where you are', async () => {
-    for (const [page, label] of [['/', null], ['/projects', 'Projects'], ['/projects/design-system', 'Projects'], ['/experiments', 'Experiments'], ['/experiments/design-system-files', 'Experiments'], ['/about', 'About']]) {
+    for (const [page, label] of [['/', null], ['/projects', 'Projects'], ['/projects/design-system', 'Projects'], ['/experiments', 'Experiments'], ['/experiments/build-a-folder-for-ai', 'Experiments'], ['/about', 'About']]) {
       await go(page);
       const current = await inPage(() => document.querySelector('nav [aria-current="page"]')?.textContent.replace(/^\d+/, '').trim() ?? null);
       assert.equal(current, label, page);
@@ -306,7 +314,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
   });
 
   await check('lists lead to the work', async () => {
-    for (const [page, paths] of [['/projects', ['/projects/design-system']], ['/experiments', ['/experiments/design-system-files', '/experiments/how-motion-works-in-css']], ['/', ['/projects/design-system', '/experiments/design-system-files', '/experiments/how-motion-works-in-css']]]) {
+    for (const [page, paths] of [['/projects', ['/projects/design-system']], ['/experiments', ['/experiments/build-a-folder-for-ai', '/experiments/how-motion-works-in-css']], ['/', ['/projects/design-system', '/experiments/build-a-folder-for-ai', '/experiments/how-motion-works-in-css']]]) {
       await go(page);
       const links = await inPage(() => [...document.querySelectorAll('main h2 a')].map((a) => a.pathname));
       assert.deepEqual(links, paths);

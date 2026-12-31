@@ -8,7 +8,7 @@ type Props = { href: string; title: string; text: string; slug: string; /** Says
 const { href, title, text, slug, kind } = Astro.props;
 
 // Each piece gets a drawing that explains it. Without one, the slot is used (a picture).
-const Drawing = { 'design-system': SearchBoxes, 'design-system-files': FolderPath, 'how-motion-works-in-css': SwitchDots, spacing: SpacingCard }[slug];
+const Drawing = { 'design-system': SearchBoxes, 'build-a-folder-for-ai': FolderPath, 'how-motion-works-in-css': SwitchDots, spacing: SpacingCard }[slug];
 ---
 
 <li>

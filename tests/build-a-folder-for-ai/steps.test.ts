@@ -4,10 +4,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { test } from 'node:test';
-import { folderToTake } from '../../src/experiments/design-system-files/download.ts';
-import { zip } from '../../src/experiments/design-system-files/zip.ts';
-import { FINISH, STEPS } from '../../src/experiments/design-system-files/steps.ts';
-import { END, FINISHED, go, isOpen, outcomeOf, placesFor, put, START, takeOut, textOf, treeOf, viewOf, type State } from '../../src/experiments/design-system-files/state.ts';
+import { folderToTake } from '../../src/experiments/build-a-folder-for-ai/download.ts';
+import { zip } from '../../src/experiments/build-a-folder-for-ai/zip.ts';
+import { FINISH, STEPS } from '../../src/experiments/build-a-folder-for-ai/steps.ts';
+import { END, FINISHED, go, isOpen, outcomeOf, placesFor, put, START, takeOut, textOf, treeOf, viewOf, type State } from '../../src/experiments/build-a-folder-for-ai/state.ts';
 
 /** The state at the start of a step, with every step before it right. */
 const upTo = (at: number): State => ({ ...FINISHED, at, picks: FINISHED.picks.map((pick, i) => (i < at ? pick : null)) });

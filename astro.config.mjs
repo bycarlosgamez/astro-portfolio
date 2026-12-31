@@ -14,5 +14,6 @@ export default defineConfig({
     '/projects/form-redesign': '/projects',
     '/experiments/all': '/experiments',
     '/experiments/spacing': '/experiments',
+    '/experiments/design-system-files': '/experiments/build-a-folder-for-ai',
   },
 });

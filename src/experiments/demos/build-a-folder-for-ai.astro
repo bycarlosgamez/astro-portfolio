@@ -1,8 +1,8 @@
 ---
 import Onward from '../../components/Onward.astro';
-import Made from '../design-system-files/Made.astro';
-import PageMade from '../design-system-files/PageMade.astro';
-import { GROW, STEPS, WORDS } from '../design-system-files/lesson.ts';
+import Made from '../build-a-folder-for-ai/Made.astro';
+import PageMade from '../build-a-folder-for-ai/PageMade.astro';
+import { GROW, STEPS, WORDS } from '../build-a-folder-for-ai/lesson.ts';
 
 // Part 2 asks for something else, and it's extra.
 const part1 = STEPS.filter(({ ask }) => ask === STEPS[0]!.ask);
@@ -75,7 +75,7 @@ const long = `${part1.flatMap(({ actions }) => actions).length} small actions, i
       <h3>Already have a project?</h3>
       <p>Put these files straight into its folder. If there’s an AGENTS.md already, add your lines to it.</p>
       <p class='soft'>There’s one extra file, CLAUDE.md. It sends older versions of Claude Code to AGENTS.md.</p>
-      <div data-onward><Onward from='design-system-files' /></div>
+      <div data-onward><Onward from='build-a-folder-for-ai' /></div>
     </div>
     <div class='pair undo'>
       <button type='button' class='plain' data-back hidden>Back</button>
@@ -1024,6 +1024,6 @@ const long = `${part1.flatMap(({ actions }) => actions).length} small actions, i
 </style>
 
 <script>
-  import { mountFolder } from '../design-system-files/main.ts';
+  import { mountFolder } from '../build-a-folder-for-ai/main.ts';
   document.querySelectorAll<HTMLElement>('[data-folder]').forEach(mountFolder);
 </script>

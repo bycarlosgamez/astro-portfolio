@@ -4,8 +4,8 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { ABOUT, act, ACTIONS, actionOf, back, END, filesToTake, isEnd, isStop, nameProblem, next, START, viewOf, type State, restore } from '../../src/experiments/design-system-files/lesson.ts';
-import { zip } from '../../src/experiments/design-system-files/zip.ts';
+import { ABOUT, act, ACTIONS, actionOf, back, END, filesToTake, isEnd, isStop, nameProblem, next, START, viewOf, type State, restore } from '../../src/experiments/build-a-folder-for-ai/lesson.ts';
+import { zip } from '../../src/experiments/build-a-folder-for-ai/zip.ts';
 
 const nameFor = (state: State) => { const action = actionOf(state); return 'name' in action ? action.name : ''; };
 const forward = (state: State) => (state.answered ? next(state) : act(state, nameFor(state)));

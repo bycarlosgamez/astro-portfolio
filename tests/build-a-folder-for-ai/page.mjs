@@ -329,4 +329,4 @@ await withPage(async ({ send, open: visit, evaluate, errors, sleep }) => {
   assert.deepEqual(errors, []);
   if (failed) throw new Error(`${failed} failed`);
   console.log('all passed');
-}, { path: '/experiments/design-system-files', ready: '[data-folder][data-ready]' });
+}, { path: '/experiments/build-a-folder-for-ai', ready: '[data-folder][data-ready]' });
