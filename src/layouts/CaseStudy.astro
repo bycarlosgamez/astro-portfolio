@@ -584,6 +584,13 @@ const body = buildFigures(await Astro.slots.render('default'))
     padding-block: 0.75rem;
   }
 
+  /* Tall enough to tap, in the same place. */
+  .cs__article :global(.cs-back a) {
+    display: inline-block;
+    margin-block: -0.625rem;
+    padding-block: 0.625rem;
+  }
+
   @media (min-width: 40em) {
     .cs__article :global(.cs-diagram ol) {
       grid-template-columns: repeat(3, minmax(0, 1fr));

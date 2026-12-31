@@ -242,7 +242,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     await size(390, 844);
     for (const page of PAGES) {
     await go(page);
-    const small = await inPage(() => [...document.querySelectorAll('header a, .cta, [data-token] a, [data-token] button, [data-contact] a, [data-contact] button')].filter((el) => { const r = el.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).map((el) => el.textContent.trim()));
+    const small = await inPage(() => [...document.querySelectorAll('header a, .cta, [data-token] a, [data-token] button, [data-contact] a, [data-contact] button, .cs-back a')].filter((el) => { const r = el.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).map((el) => el.textContent.trim()));
     assert.deepEqual(small, [], page);
     }
   });

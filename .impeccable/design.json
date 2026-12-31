@@ -1,281 +1,465 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T12:00:00Z",
+  "generatedAt": "2026-12-31T19:06:43Z",
   "title": "Design System: Carlos Gamez — Portfolio",
   "extensions": {
     "colorMeta": {
-      "void": {
-        "role": "neutral",
-        "displayName": "Void",
-        "canonical": "hsl(229 85% 5%)",
+      "paper": {
+        "role": "primary",
+        "displayName": "Paper",
+        "canonical": "hsl(210 40% 96%)",
         "tonalRamp": [
           "hsl(229 85% 5%)",
           "hsl(223 48% 11%)",
           "hsl(218 36% 18%)",
           "hsl(215 28% 27%)",
-          "hsl(215 22% 35%)",
-          "hsl(215 18% 47%)",
-          "hsl(212 29% 84%)",
-          "hsl(210 40% 96%)"
-        ]
-      },
-      "bench-white": {
-        "role": "primary",
-        "displayName": "Bench White",
-        "canonical": "hsl(0 0% 100%)",
-        "tonalRamp": [
-          "hsl(0 0% 100% / 0.04)",
-          "hsl(0 0% 100% / 0.06)",
-          "hsl(0 0% 100% / 0.1)",
-          "hsl(0 0% 100% / 0.25)",
-          "hsl(0 0% 100% / 0.35)",
-          "hsl(0 0% 100% / 0.4)",
-          "hsl(0 0% 100% / 0.65)",
-          "hsl(0 0% 100%)"
-        ]
-      },
-      "graphite": {
-        "role": "neutral",
-        "displayName": "Graphite",
-        "canonical": "hsl(215 23% 65%)",
-        "tonalRamp": [
-          "hsl(223 48% 11%)",
-          "hsl(218 36% 18%)",
-          "hsl(215 28% 27%)",
-          "hsl(215 22% 35%)",
           "hsl(215 18% 47%)",
           "hsl(215 23% 65%)",
           "hsl(212 29% 84%)",
           "hsl(210 40% 96%)"
         ]
       },
-      "teal-signal": {
-        "role": "tertiary",
-        "displayName": "Teal Signal",
-        "canonical": "hsl(174 100% 37%)",
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "hsl(229 85% 5%)",
         "tonalRamp": [
-          "hsl(179 92% 10%)",
-          "hsl(177 100% 19%)",
-          "hsl(176 100% 24%)",
-          "hsl(175 100% 29%)",
-          "hsl(174 100% 37%)",
-          "hsl(172 81% 60%)",
-          "hsl(168 86% 78%)",
-          "hsl(166 76% 97%)"
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
         ]
       },
-      "ring-steel": {
+      "ink-soft": {
         "role": "neutral",
-        "displayName": "Ring Steel",
-        "canonical": "#d1d5db"
+        "displayName": "Ink soft",
+        "canonical": "hsl(215 22% 35%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
       },
-      "glass": {
+      "construction": {
         "role": "neutral",
-        "displayName": "Glass"
+        "displayName": "Construction",
+        "canonical": "hsl(215 23% 65%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
       },
-      "hairline": {
+      "solid": {
         "role": "neutral",
-        "displayName": "Hairline"
+        "displayName": "Solid",
+        "canonical": "hsl(212 29% 84%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
       },
-      "stamped-index": {
+      "hatch": {
         "role": "neutral",
-        "displayName": "Stamped Index"
+        "displayName": "Hatch",
+        "canonical": "hsl(215 18% 47%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
       },
-      "underline-rest": {
-        "role": "neutral",
-        "displayName": "Underline Rest"
+      "accent": {
+        "role": "tertiary",
+        "displayName": "Accent",
+        "canonical": "hsl(176 100% 24%)",
+        "tonalRamp": [
+          "hsl(179 92% 10%)",
+          "hsl(176 76% 18%)",
+          "hsl(177 100% 19%)",
+          "hsl(176 100% 24%)",
+          "hsl(174 100% 37%)",
+          "hsl(174 100% 42%)",
+          "hsl(172 81% 60%)",
+          "hsl(168 86% 89%)"
+        ]
       },
-      "idle-text": {
+      "surface": {
         "role": "neutral",
-        "displayName": "Idle Text"
+        "displayName": "Surface",
+        "canonical": "hsl(210 40% 98%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
       },
-      "hover-text": {
+      "paper-dark": {
+        "role": "primary",
+        "displayName": "Paper dark",
+        "canonical": "hsl(229 85% 5%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
+      },
+      "ink-dark": {
+        "role": "primary",
+        "displayName": "Ink dark",
+        "canonical": "hsl(210 40% 98%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
+      },
+      "ink-soft-dark": {
         "role": "neutral",
-        "displayName": "Hover Text"
+        "displayName": "Ink soft dark",
+        "canonical": "hsl(215 23% 65%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
+      },
+      "construction-dark": {
+        "role": "neutral",
+        "displayName": "Construction dark",
+        "canonical": "hsl(215 22% 35%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
+      },
+      "solid-dark": {
+        "role": "neutral",
+        "displayName": "Solid dark",
+        "canonical": "hsl(218 36% 18%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
+      },
+      "hatch-dark": {
+        "role": "neutral",
+        "displayName": "Hatch dark",
+        "canonical": "hsl(215 18% 47%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
+      },
+      "accent-dark": {
+        "role": "tertiary",
+        "displayName": "Accent dark",
+        "canonical": "hsl(174 100% 42%)",
+        "tonalRamp": [
+          "hsl(179 92% 10%)",
+          "hsl(176 76% 18%)",
+          "hsl(177 100% 19%)",
+          "hsl(176 100% 24%)",
+          "hsl(174 100% 37%)",
+          "hsl(174 100% 42%)",
+          "hsl(172 81% 60%)",
+          "hsl(168 86% 89%)"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface dark",
+        "canonical": "hsl(223 48% 11%)",
+        "tonalRamp": [
+          "hsl(229 85% 5%)",
+          "hsl(223 48% 11%)",
+          "hsl(218 36% 18%)",
+          "hsl(215 28% 27%)",
+          "hsl(215 18% 47%)",
+          "hsl(215 23% 65%)",
+          "hsl(212 29% 84%)",
+          "hsl(210 40% 96%)"
+        ]
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "The C∆RLOS wordmark only."
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "C∆RLOS on Home."
       },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "Large Mono readouts; fluid 1.5 → 2.5 → 3.5rem."
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "One on each page."
       },
-      "title": {
-        "displayName": "Numbered Title",
-        "purpose": "Section titles with a quarter-white two-digit index; fluid 1 → 1.25 → 1.75rem."
+      "tool-opening": {
+        "displayName": "Tool opening",
+        "purpose": "The first page of the folder experiment."
+      },
+      "chapter": {
+        "displayName": "Chapter",
+        "purpose": "The parts of a case study."
+      },
+      "work-title": {
+        "displayName": "Work title",
+        "purpose": "A project or an experiment in a list."
+      },
+      "task": {
+        "displayName": "Task",
+        "purpose": "What to do now in an experiment."
+      },
+      "task-narrow": {
+        "displayName": "Task narrow",
+        "purpose": "The same, in a narrower column."
+      },
+      "opening-line": {
+        "displayName": "Opening line",
+        "purpose": "The first sentence on About."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Inside a chapter."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The sentence that says the most."
+      },
+      "intro": {
+        "displayName": "Intro",
+        "purpose": "The text on Home."
+      },
+      "task-text": {
+        "displayName": "Task text",
+        "purpose": "What a task is about."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Reading text, 50–65ch measure."
+        "purpose": "Reading text."
       },
-      "nav": {
-        "displayName": "Nav",
-        "purpose": "Primary nav and sidebar items."
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code, file names and token names."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Metadata, text links, empty states."
+      "code-field": {
+        "displayName": "Code field",
+        "purpose": "The box where you write code."
+      },
+      "marker": {
+        "displayName": "Marker",
+        "purpose": "Numbers in small circles on the diagrams."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Under pictures and in tables."
       }
     },
     "shadows": [],
-    "glass": {
-      "value": "background: hsl(0 0% 100% / 0.05); backdrop-filter: blur(1.5rem)",
-      "fallback": "hsl(229 85% 5% / 0.95)",
-      "purpose": "Floating chrome only: primary nav, experiment sidebar, mobile bar."
-    },
     "motion": [
       {
-        "name": "ring-rotation",
-        "value": "rotate 80s–350s linear infinite, alternating direction",
-        "purpose": "Ambient mechanical background rings (home). Held still under prefers-reduced-motion."
-      },
-      {
-        "name": "drawer",
-        "value": "transform 500ms ease-in-out",
-        "purpose": "Mobile nav and experiment sidebar drawers. No slide under prefers-reduced-motion."
-      },
-      {
-        "name": "orb-halo",
-        "value": "opacity 500ms linear, transform 750ms ease-in-out (scale 1.5)",
-        "purpose": "Orb CTA hover/focus halo."
+        "name": "home-drawing",
+        "value": "4s linear, once",
+        "purpose": "Home's drawing lights up when the page opens. Off with less motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "sm",
-        "value": "35em"
-      },
-      {
-        "name": "md",
+        "name": "menu-line",
         "value": "45em"
       },
       {
-        "name": "lg",
-        "value": "63em"
+        "name": "one-column",
+        "value": "44rem"
       },
       {
-        "name": "xl",
-        "value": "75em"
+        "name": "chapter-list",
+        "value": "64em"
+      },
+      {
+        "name": "motion-one-column",
+        "value": "60rem"
       }
     ]
   },
   "components": [
     {
-      "name": "Orb CTA",
+      "name": "Solid button",
       "kind": "button",
-      "refersTo": "button-orb",
-      "description": "Signature circular call to action; one per view.",
-      "html": "<a class=\"ds-orb\" href=\"#\">Explore</a>",
-      "css": ".ds-orb { position: relative; z-index: 1; display: inline-grid; place-items: center; aspect-ratio: 1; padding: 0 2em; border-radius: 50%; background: hsl(0 0% 100%); color: hsl(229 85% 5%); font-family: 'IBM Plex Mono', monospace; font-size: 2rem; text-transform: uppercase; text-decoration: none; } .ds-orb::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: hsl(0 0% 100% / 0.15); opacity: 0; transition: opacity 500ms linear, transform 750ms ease-in-out; } .ds-orb:hover::after, .ds-orb:focus-visible::after { opacity: 1; transform: scale(1.5); } .ds-orb:focus-visible { outline: 2px solid hsl(0 0% 100%); outline-offset: 6px; }"
+      "refersTo": "button-solid",
+      "description": "The next thing to do. One at a time.",
+      "html": "<button class='ds-solid'>Try it</button>",
+      "css": ".ds-solid { min-height: 2.75rem; padding: 0.375rem 1.125rem; border: 1.5px solid hsl(229 85% 5%); border-radius: 0.5rem; font-family: 'IBM Plex Sans', sans-serif; font-size: 1.0625rem; font-weight: 500; cursor: pointer; color: hsl(210 40% 96%); background: hsl(229 85% 5%); } .ds-solid:hover { background: hsl(215 22% 35%); } .ds-solid:focus-visible { outline: 2px solid hsl(229 85% 5%); outline-offset: 4px; }"
     },
     {
-      "name": "Primary Nav",
+      "name": "Outlined button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Something else you can do.",
+      "html": "<button class='ds-outlined'>Play both again</button>",
+      "css": ".ds-outlined { min-height: 2.75rem; padding: 0.375rem 1.125rem; border: 1.5px solid hsl(229 85% 5%); border-radius: 0.5rem; font-family: 'IBM Plex Sans', sans-serif; font-size: 1.0625rem; font-weight: 500; cursor: pointer; color: hsl(229 85% 5%); background: none; } .ds-outlined:hover { background: hsl(212 29% 84%); } .ds-outlined:focus-visible { outline: 2px solid hsl(229 85% 5%); outline-offset: 4px; }"
+    },
+    {
+      "name": "Plain button",
+      "kind": "button",
+      "refersTo": "button-plain",
+      "description": "Ways back and extras.",
+      "html": "<button class='ds-plain'>Start again</button>",
+      "css": ".ds-plain { min-height: 2rem; padding: 0.25rem 0; border: 0; background: none; color: hsl(215 22% 35%); font-family: 'IBM Plex Sans', sans-serif; font-size: 1.0625rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; } .ds-plain:hover { color: hsl(229 85% 5%); } .ds-plain:focus-visible { outline: 2px solid hsl(229 85% 5%); outline-offset: 4px; }"
+    },
+    {
+      "name": "Name field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A visible label over a field with an ink line.",
+      "html": "<label class='ds-field'>Name of the file<input value='AGENTS.md'></label>",
+      "css": ".ds-field { display: grid; gap: 0.375rem; color: hsl(229 85% 5%); font-family: 'IBM Plex Sans', sans-serif; font-size: 1.0625rem; } .ds-field input { min-height: 2.75rem; padding: 0.375rem 0.75rem; color: hsl(229 85% 5%); background: hsl(210 40% 96%); border: 1.5px solid hsl(229 85% 5%); border-radius: 0.375rem; font: 400 1.0625rem 'IBM Plex Mono', monospace; } .ds-field input:focus-visible { outline: 2px solid hsl(229 85% 5%); outline-offset: 4px; }"
+    },
+    {
+      "name": "Menu",
       "kind": "nav",
       "refersTo": "nav-link",
-      "description": "Glass bar of indexed, underlined Condensed links.",
-      "html": "<ul class=\"ds-nav\"><li class=\"ds-active\"><a href=\"#\" aria-current=\"page\"><span>00</span>Home</a></li><li><a href=\"#\"><span>01</span>Experiments</a></li><li><a href=\"#\"><span>02</span>Projects</a></li></ul>",
-      "css": ".ds-nav { display: flex; gap: 2.5rem; list-style: none; margin: 0; padding: 0 3rem; border-radius: 1em 0 0 1em; background: hsl(0 0% 100% / 0.05); backdrop-filter: blur(1.5rem); } .ds-nav li { padding: 1.5rem 0; border-bottom: 0.2rem solid transparent; } .ds-nav li:hover, .ds-nav li:focus-within { border-color: hsl(0 0% 100% / 0.5); } .ds-nav li.ds-active { border-color: hsl(0 0% 100%); } .ds-nav a { display: inline-flex; gap: 0.5em; color: hsl(0 0% 100%); font-family: 'IBM Plex Sans Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; text-decoration: none; } .ds-nav a span { font-weight: 700; }"
+      "description": "Three links. The current page is underlined.",
+      "html": "<nav class='ds-menu'><a href='#'>Projects</a><a href='#' aria-current='page'>Experiments</a><a href='#'>About</a></nav>",
+      "css": ".ds-menu { display: flex; gap: 2.25rem; } .ds-menu a { padding-block: 0.5rem; color: hsl(229 85% 5%); font-family: 'IBM Plex Sans', sans-serif; font-size: 1.0625rem; text-decoration: none; text-underline-offset: 0.25em; } .ds-menu a:hover, .ds-menu a[aria-current] { text-decoration: underline; } .ds-menu a:focus-visible { outline: 2px solid hsl(229 85% 5%); outline-offset: 4px; }"
     },
     {
-      "name": "Sidebar Item",
+      "name": "Working drawing",
       "kind": "custom",
-      "refersTo": "sidebar-item",
-      "description": "Experiment picker list with idle, hover and current states.",
-      "html": "<ul class=\"ds-side\"><li><button aria-current=\"true\">Animation 1</button></li><li><button>Form states</button></li><li><button>Token pipeline</button></li></ul>",
-      "css": ".ds-side { list-style: none; margin: 0; padding: 0; width: 16rem; } .ds-side button { display: block; width: 100%; text-align: start; padding: 0.65rem 1rem; border: 0; background: transparent; color: hsl(0 0% 100% / 0.55); font-family: 'IBM Plex Sans Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; } .ds-side button:hover, .ds-side button:focus-visible { background: hsl(0 0% 100% / 0.04); color: hsl(0 0% 100% / 0.8); } .ds-side button[aria-current='true'] { background: hsl(0 0% 100% / 0.06); color: hsl(0 0% 100%); border-inline-start: 0.2rem solid hsl(0 0% 100%); padding-inline-start: 0.8rem; border-radius: 0 0.35em 0.35em 0; }"
-    },
-    {
-      "name": "Numbered Title",
-      "kind": "custom",
-      "refersTo": "title",
-      "description": "Section title stamped with a quarter-white catalogue index.",
-      "html": "<h2 class=\"ds-numbered\"><span aria-hidden=\"true\">01</span>Experiments</h2>",
-      "css": ".ds-numbered { margin: 0; color: hsl(0 0% 100%); font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 400; font-size: 1.75rem; text-transform: uppercase; letter-spacing: 0.1em; } .ds-numbered span { color: hsl(0 0% 100% / 0.25); font-weight: 700; margin-right: 0.5em; }"
-    },
-    {
-      "name": "Experiment Card",
-      "kind": "card",
-      "refersTo": "experiment-card",
-      "description": "Flat hairline-bordered container for an experiment preview.",
-      "html": "<article class=\"ds-card\"><h3>Animation 1</h3><p>Exploring easing curves for component state changes.</p><a href=\"#\">Open exploration ↗</a></article>",
-      "css": ".ds-card { max-width: 22rem; padding: 1.25rem; border: 1px solid hsl(0 0% 100% / 0.1); border-radius: 8px; background: hsl(229 85% 5% / 0.35); color: hsl(0 0% 100%); font-family: 'IBM Plex Sans', sans-serif; } .ds-card h3 { margin: 0 0 0.5rem; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.05em; } .ds-card p { margin: 0 0 1rem; color: hsl(215 23% 65%); } .ds-card a { color: hsl(0 0% 100%); font-family: 'IBM Plex Mono', monospace; font-size: 0.875rem; text-transform: uppercase; text-decoration: none; border-bottom: 0.15rem solid hsl(0 0% 100% / 0.35); padding-bottom: 0.15rem; } .ds-card a:hover, .ds-card a:focus-visible { border-color: hsl(0 0% 100%); }"
-    },
-    {
-      "name": "Text Link",
-      "kind": "custom",
-      "refersTo": "text-link",
-      "description": "Mono uppercase link with a weighted underline.",
-      "html": "<a class=\"ds-link\" href=\"#\">All experiments →</a>",
-      "css": ".ds-link { color: hsl(0 0% 100%); font-family: 'IBM Plex Mono', monospace; font-size: 0.875rem; text-transform: uppercase; text-decoration: none; border-bottom: 0.15rem solid hsl(0 0% 100% / 0.35); padding-bottom: 0.15rem; } .ds-link:hover, .ds-link:focus-visible { border-color: hsl(0 0% 100%); }"
+      "description": "Solid is chosen, hatched is replaced, dashes help, teal measures.",
+      "html": "<svg class='ds-plan' viewBox='0 0 300 100' role='img' aria-label='A hatched box and a solid one, with the solid one measured: 44 px'><defs><pattern id='ds-hatch' width='7' height='7' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><path d='M0 0V7'/></pattern></defs><rect x='1' y='34' width='90' height='32' fill='url(#ds-hatch)'/><rect class='ds-chosen' x='106' y='28' width='90' height='44' rx='8'/><path class='ds-helper' d='M196 28h30M196 72h30'/><path class='ds-measure' d='M220 28V72'/><text x='234' y='55'>44 px</text></svg>",
+      "css": ".ds-plan { width: 300px; } .ds-plan rect { stroke: hsl(229 85% 5%); stroke-width: 1.5; } .ds-plan pattern path { stroke: hsl(215 18% 47%); stroke-width: 1.5; } .ds-plan .ds-chosen { fill: hsl(212 29% 84%); } .ds-plan .ds-helper { fill: none; stroke: hsl(215 22% 35%); stroke-dasharray: 4 4; } .ds-plan .ds-measure { stroke: hsl(176 100% 24%); stroke-width: 1.75; } .ds-plan text { fill: hsl(176 100% 24%); font: 400 16px 'IBM Plex Mono', monospace; }"
     }
   ],
   "narrative": {
-    "northStar": "The Night Workshop",
-    "overview": "A maker's bench after dark. The room is deep slate, nearly black, and everything on the bench is lit in white at measured intensities: full white for what's in hand, a quarter-white for stamped index numbers, a tenth-white for the hairlines that mark out the work surface. Behind it all, dashed rings turn slowly like gears in a machine that has been running for hours. The mood is precise and mechanical. Type behaves like stamped spec plates and part labels; controls are instrument-panel quiet. Color is almost entirely withheld; the work on the bench provides whatever color a page needs.",
+    "northStar": "Working drawings",
+    "overview": "The site looks like the drawings a maker works from: slate lines on pale paper, real measurements, and hatching on what doesn't fit. A drawing is there to explain something true, faster than its text can. If it only decorates, it goes.\n\nThe page is quiet, so the work can be read. Titles and text are IBM Plex Sans in sentence case. IBM Plex Mono is for things a person could type or measure: token names, sizes, code. The C∆RLOS wordmark is the one exception.\n\nThere's a light theme and a dark one, with the same roles in both. Light is the default. Every page follows this document. The tokens are in `src/styles/drawing.css`, and the slate and teal scales are in `src/styles/global.css`.",
     "keyCharacteristics": [
-      "Deep slate void with white rendered in opacity tiers, not gray hexes",
-      "IBM Plex trio: Mono for readouts and the wordmark, Sans Condensed for stamped titles and nav, Sans for reading",
-      "Two-digit section indices (`01 Experiments`) in quarter-white",
-      "Slow, continuous mechanical rotation of dashed ring graphics on the home page",
-      "Flat surfaces; frosted glass only for floating chrome",
-      "Teal as a near-invisible signal, never a fill"
+      "Slate ink on paper, in light and dark",
+      "Teal only for special cases: a measurement, or something that worked",
+      "Solid, hatched and dashed each mean one thing, on every page",
+      "Square corners for raw values, rounded ones for components",
+      "Flat, with lines instead of shadows",
+      "Things change when the visitor does something"
     ],
     "rules": [
       {
-        "name": "The Pilot Light Rule",
-        "body": "Teal is a signal, not a color scheme. It's only ever used for hairlines or tiny indicators at low opacity; it never fills a surface, never colors body text, and never becomes a button.",
+        "name": "The Special Cases Rule",
+        "body": "Teal means \"this was measured\" or \"this worked\". It's never decoration, never a button, and never a large area.",
         "section": "colors"
       },
       {
-        "name": "The Opacity Ladder Rule",
-        "body": "New states and surfaces step along the white-alpha ladder above. Don't introduce new gray hexes for text or borders.",
+        "name": "The One Meaning Rule",
+        "body": "Solid means chosen. Hatching means off the scale, or replaced. Dashes are helper lines. A drawing never uses them for anything else.",
         "section": "colors"
       },
       {
-        "name": "The Readable Floor Rule",
-        "body": "Text a visitor must read never goes below 55% white (≈5:1 on void). The 10–35% steps are for hairlines, underlines and `aria-hidden` index numbers only.",
+        "name": "The Both Themes Rule",
+        "body": "Use the role (`--ink`, `--solid`), never a slate step or a hex value. Then the dark theme works by itself.",
         "section": "colors"
       },
       {
-        "name": "The Stamped Plate Rule",
-        "body": "Anything that names or indexes (section titles, nav, list items) is uppercase Condensed or Mono with positive tracking. Reading text is never uppercase.",
+        "name": "The Type It Rule",
+        "body": "Mono is for what someone could type or measure. If it's a sentence, it's Sans.",
         "section": "typography"
       },
       {
-        "name": "The Catalogue Number Rule",
-        "body": "Top-level sections carry a two-digit index (`00`–`03`) at quarter-white, hidden from assistive tech (`aria-hidden`).",
+        "name": "The Sentence Case Rule",
+        "body": "No uppercase labels, no section numbers, and no small label above a title. What kind of work it is comes after the title.",
         "section": "typography"
       },
       {
-        "name": "The No-Shadow Rule",
-        "body": "Never add a `box-shadow` for elevation. If something must sit above, it becomes glass or steps up the opacity ladder.",
-        "section": "elevation"
+        "name": "The Fourteen Pixel Rule",
+        "body": "Words in a drawing are never smaller than 14px on screen. They're sized by the width of the drawing, not of the window, and the shapes make room for them.",
+        "section": "typography"
       },
       {
-        "name": "The Glass-Is-Chrome Rule",
-        "body": "Frosted glass is reserved for navigation chrome that floats. Content cards and panels stay flat with a hairline border.",
+        "name": "The Line Weight Rule",
+        "body": "1.5px ink divides the main parts and outlines what you can press. 1px slate divides what's inside a part. Dashes never divide; they connect or measure.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do express every state change by stepping white opacity or drawing an underline/left bar (rest 55% → hover 80% → active 100% for text; 25% → 50% → 100% for strokes and indicators).",
-      "Do prefix top-level section titles with a quarter-white two-digit index in Condensed bold.",
-      "Do keep chrome on glass (`white / 0.05` + `blur(1.5rem)`) with the void/95% fallback, and keep content surfaces flat with 1px hairlines.",
-      "Do keep mechanical motion slow and linear (tens to hundreds of seconds per revolution) so it reads as ambient machinery, not animation.",
-      "Do set the name as **C∆RLOS** in Mono at display size; the ∆ is a fixed brand mark (it echoes the ∆ cut-out in the circular logo).",
-      "Do rely on the global focus ring (2px solid white, 4px offset) or a stronger designed equivalent. The site's accessibility claim requires WCAG 2.1 AA.",
-      "Do mark links that open a new tab with visually hidden \"(opens in new tab)\" text next to the `↗`."
+      "Do start a drawing from something true: a real size, a real order, a real difference.",
+      "Do use the role variables, and check both themes.",
+      "Do keep one solid button in view: the next thing to do.",
+      "Do make menu links and main controls at least 40px high, and keep the focus ring visible (2px ink, 4px away).",
+      "Do say in words what a colour or a drawing shows, so it never depends on seeing it.",
+      "Do write the name as C∆RLOS in Mono on Home, with \"Carlos\" for screen readers.",
+      "Do meet WCAG 2.1 AA, by keyboard and at 320px too."
     ],
     "donts": [
-      "Don't use teal as a fill, text color, or button. It stays a hairline-scale signal.",
-      "Don't add drop shadows, gradients, or new gray hex values.",
-      "Don't set reading text in uppercase, Condensed, or Mono.",
-      "Don't use more than one orb CTA in a view.",
-      "Don't introduce rounded \"pill\" or soft-card styling. Radii stay at 0.35em / 6px / 8px, or a full circle.",
-      "Don't add motion without a `prefers-reduced-motion` fallback that keeps the end state (rings hold still, drawers appear without sliding)."
+      "Don't use teal to decorate, or for a button.",
+      "Don't add shadows, glass, gradients or new greys.",
+      "Don't set sentences in Mono or in uppercase.",
+      "Don't put a number or a small label above a title.",
+      "Don't let anything move by itself again and again.",
+      "Don't take patterns from the older rules in `src/styles/global.css` (glass, rings, uppercase titles). No page uses that look any more."
     ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "0a6cbc562e0565fade48f65901107dd0ae4afab04287bc623c8bd869c2904d0d"
   }
 }
