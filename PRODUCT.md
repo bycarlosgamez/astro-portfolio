@@ -44,7 +44,7 @@ A designer who builds. The site itself is evidence: live, working experiments an
 - Bio and About copy (home, About page).
 - Private résumé with work history 2016–present (`src/pages/_resume.md`; not published, and its percentage metrics are unconfirmed, so don't reuse them).
 - Images `src/assets/images/ds.png`, `src/assets/images/form.png` (from earlier design-system and form-redesign case studies).
-- Experiments: currently one template entry (`animation1`), unpublished.
+- Experiments: `design-system-files` and `how-motion-works-in-css` are published. `spacing` and `canvas` are finished but hidden. `subscribe-form`, `floating-delta` and `empty-card` are hidden drafts.
 - Case study: `design-system` (a design system for a software suite; anonymized, numbers verified against the source repos).
 - **Absent:** testimonials, client names. Never invent projects, clients, metrics, or testimonials; mark placeholders as in progress instead.
 
