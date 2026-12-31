@@ -24,7 +24,7 @@ export function mountMotion(root: HTMLElement) {
   const renderCoach = () => {
     const level = levelOf(state);
     const end = state.at === LAST;
-    text('[data-count]', level ? `Level ${state.at} of ${LEVELS.length}` : 'Five short levels');
+    text('[data-count]', level ? `Level ${state.at} of ${LEVELS.length}` : 'Five levels');
     show('[data-count]', !end);
     text('[data-title]', level?.title ?? (kept ? 'The finished code' : end ? 'You made it move well' : 'Learn to make things move, with code'));
     text('[data-why]', level?.why ?? (kept ? 'This is the code the five levels build. These are the parts that make the switch move well.' : end

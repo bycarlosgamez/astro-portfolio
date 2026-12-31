@@ -44,10 +44,10 @@ const RECAP = [
 
   <section class='work' aria-label='Do it here'>
     <form data-change novalidate>
-      <h3 hidden><span class='number' data-number hidden>1</span><span data-step></span></h3>
-      <p role='status' data-saw></p>
       <p class='soft calm'>Your device asks for less motion, so the switches jump here. From level 2, dots show how they would move.</p>
       <p class='soft' data-dots-help hidden></p>
+      <h3 hidden><span class='number' data-number hidden>1</span><span data-step></span></h3>
+      <p role='status' data-saw></p>
       <div class='help' data-help hidden>
         <p id='motion-hint' data-hint></p>
         <dl data-words></dl>
@@ -190,6 +190,20 @@ const RECAP = [
     margin-top: 1.25rem;
   }
 
+  .now dl div {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+  }
+
+  .now dt {
+    flex: 0 0 min(14.5rem, 100%);
+  }
+
+  .now dd {
+    flex: 1 1 11rem;
+  }
+
   dl div {
     padding-block: 0.5rem;
     border-top: 1px solid var(--construction);
@@ -299,6 +313,11 @@ const RECAP = [
     display: flex;
     gap: 0.75rem;
     align-items: baseline;
+    text-wrap: balance;
+  }
+
+  p:not([hidden]) + h3 {
+    margin-top: 0.5rem;
   }
 
   .number {
@@ -326,9 +345,12 @@ const RECAP = [
   /* The two switches, one under the other, so they're easy to compare */
   .lanes {
     position: sticky;
-    top: 1.25rem;
+    top: 1.5rem;
     display: grid;
+    align-content: center;
+    justify-content: center;
     gap: 0.75rem;
+    min-height: calc(100dvh - 14.75rem);
   }
 
   .lane {
@@ -571,6 +593,8 @@ const RECAP = [
 
     .lanes {
       position: static;
+      justify-content: start;
+      min-height: 0;
     }
   }
 
