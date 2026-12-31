@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { demoModules, demoPathForSlug, hasDemo } from '../../experiments/demo-registry';
+import EmailCopy from '../../components/EmailCopy.astro';
 import Main from '../../layouts/Main.astro';
 
 export async function getStaticPaths() {
@@ -36,6 +37,10 @@ const Demo = module.default;
     <div class='experiment-detail__stage'>
       <Demo />
     </div>
+    <div class='tell-me' data-tell-me>
+      <p>Found a mistake, or an idea to make this better? Write to me:</p>
+      <EmailCopy />
+    </div>
   </main>
 </Main>
 
@@ -59,6 +64,14 @@ const Demo = module.default;
     display: inline-block;
     margin-block: -0.625rem;
     padding-block: 0.625rem;
+  }
+
+  .tell-me {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.875rem;
+    padding-bottom: 1.5rem;
   }
 
   .experiment-detail__stage {

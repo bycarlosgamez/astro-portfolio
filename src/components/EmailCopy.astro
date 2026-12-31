@@ -1,0 +1,48 @@
+---
+// My address, to read or to copy. It never opens a mail app. One per page.
+const EMAIL = 'carlos.gamez.glez@gmail.com';
+---
+
+<div>
+  <span class='address' data-address>{EMAIL}</span>
+  <button type='button' data-copy-email={EMAIL}>Copy<span class='sr-only'> email address</span></button>
+  <span role='status' data-copy-status></span>
+</div>
+
+<style>
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.875rem;
+  }
+
+  .address {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    min-height: 2.5rem;
+    padding: 0.25rem 0.875rem;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--ink-soft);
+    border-radius: 0.5rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--solid);
+    border-color: var(--ink);
+  }
+
+  [data-copy-status] {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  import '../scripts/copy-email';
+</script>

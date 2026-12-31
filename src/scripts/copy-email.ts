@@ -1,4 +1,6 @@
-// One [data-copy-email] button and its [data-copy-status] text per page.
+// One [data-copy-email] button and its [data-copy-status] text per page. It never opens a mail app.
+export {};
+
 const button = document.querySelector<HTMLButtonElement>('[data-copy-email]');
 const status = document.querySelector<HTMLElement>('[data-copy-status]');
 const resting = status?.textContent ?? '';
@@ -9,8 +11,13 @@ button?.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(email);
   } catch {
-    // No clipboard access (old browser, insecure page): open the mail app instead.
-    window.location.href = `mailto:${email}`;
+    // Copying isn't allowed (old browser, insecure page). Home doesn't show the address, About does.
+    const address = document.querySelector('[data-address]');
+    if (!address) window.location.href = '/about/';
+    else {
+      window.getSelection()?.selectAllChildren(address);
+      if (status) status.textContent = 'Selected, to copy by hand';
+    }
     return;
   }
   if (!status) return;

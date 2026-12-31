@@ -133,7 +133,7 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     }
   });
 
-  await check('the email is copied, or the mail app opens', async () => {
+  await check('the email is copied from Home', async () => {
     const label = () => inPage(() => document.querySelector('[data-copy-status]').textContent.trim());
     assert.equal(await label(), 'Contact');
     await inPage(() => {
@@ -147,25 +147,59 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     assert.equal(await label(), 'Contact');
   });
 
-  await check('the email can be copied on About too', async () => {
-    await go('/about');
-    await inPage(() => {
-      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.copied = text; } } });
-      document.querySelector('[data-copy-email]').click();
-    });
-    await sleep(60);
-    assert.equal(await inPage(() => document.querySelector('[data-copy-status]').textContent.trim()), 'Copied');
+  const WITH_ADDRESS = ['/about', '/experiments/design-system-files', '/experiments/how-motion-works-in-css'];
+  const clipboard = (works) => inPage((works) => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { if (!works) throw new Error('not allowed'); window.copied = text; } } });
+    document.querySelector('[data-copy-email]').click();
+  }, works);
+  const says = () => inPage(() => document.querySelector('[data-copy-status]').textContent.trim());
+
+  await check('the address can be read and copied on About and in the experiments, and no mail app opens', async () => {
+    for (const path of WITH_ADDRESS) for (const width of [1280, 320]) {
+      await size(width, 800);
+      await go(path);
+      const { address, copies, name, small, wide } = await inPage(() => {
+        const button = document.querySelector('[data-copy-email]'), { width, height } = button.getBoundingClientRect();
+        return { address: document.querySelector('[data-address]')?.innerText.trim(), copies: button?.dataset.copyEmail, name: button?.textContent.trim(), small: Math.min(width, height), wide: document.documentElement.scrollWidth > innerWidth };
+      });
+      assert.deepEqual([address, name, wide], [copies, 'Copy email address', false], `${path} ${width}`);
+      assert.ok(small >= 40, `${path} ${width}: ${small}`);
+      await clipboard(true);
+      await sleep(60);
+      assert.deepEqual([await says(), await evaluate('window.copied')], ['Copied', address], path);
+      assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'), false, `${path} ${width}, copied`);
+    }
+    for (const path of [...PAGES, ...WITH_ADDRESS]) {
+      await go(path);
+      assert.equal(await inPage(() => document.querySelectorAll('a[href^="mailto:"]').length), 0, path);
+    }
   });
 
-  await check('the email address can be read, written to and copied on About', async () => {
-    await go('/about');
-    const { address, href, copies, name } = await inPage(() => {
-      const link = document.querySelector('[data-contact] a[href^="mailto:"]'), button = document.querySelector('[data-copy-email]');
-      return { address: link?.innerText.trim(), href: link?.getAttribute('href'), copies: button.dataset.copyEmail, name: button.textContent.trim() };
-    });
-    assert.deepEqual([address, href, name], [copies, `mailto:${copies}`, 'Copy email address']);
+  await check('when copying is not allowed, the address is there to copy by hand', async () => {
+    for (const path of WITH_ADDRESS) {
+      await go(path);
+      await clipboard(false);
+      await sleep(60);
+      assert.equal(await evaluate('getSelection().toString().trim()'), await inPage(() => document.querySelector('[data-address]').textContent.trim()), path);
+      assert.match(await says(), /by hand/);
+    }
     await go('/');
     assert.equal(await inPage(() => document.querySelector('[data-copy-email]').textContent.trim()), 'Copy email');
+    await clipboard(false);
+    await sleep(800);
+    assert.match(await evaluate('location.pathname'), /^\/about/, 'Home has no address, so it goes to About');
+  });
+
+  await check('the experiments say how to tell me about a mistake', async () => {
+    for (const path of WITH_ADDRESS.slice(1)) {
+      await go(path);
+      const { text, below } = await inPage(() => {
+        const el = document.querySelector('[data-tell-me]');
+        return { text: el?.innerText ?? '', below: el && el.getBoundingClientRect().top >= document.querySelector('.experiment-detail__stage').getBoundingClientRect().bottom };
+      });
+      assert.match(text, /^Found a mistake, or an idea to make this better\?/, path);
+      assert.equal(below, true);
+    }
   });
 
   await check('the words in the drawings can be read at every size', async () => {
