@@ -1,11 +1,13 @@
 ---
-// My address, to read or to copy. It never opens a mail app. One per page.
+// My address. Press it to copy it. It never opens a mail app. One per page.
 const EMAIL = 'carlos.gamez.glez@gmail.com';
 ---
 
 <div>
-  <span class='address' data-address>{EMAIL}</span>
-  <button type='button' data-copy-email={EMAIL}>Copy<span class='sr-only'> email address</span></button>
+  <button type='button' data-copy-email={EMAIL}>
+    <span class='sr-only'>Copy </span><span class='address' data-address>{EMAIL}</span>
+    <svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'><path d='M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3'></path></svg>
+  </button>
   <span role='status' data-copy-status></span>
 </div>
 
@@ -14,28 +16,46 @@ const EMAIL = 'carlos.gamez.glez@gmail.com';
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.875rem;
-  }
-
-  .address {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    gap: 0 0.875rem;
   }
 
   button {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-width: 0;
     min-height: 2.5rem;
-    padding: 0.25rem 0.875rem;
+    padding: 0;
     color: var(--ink);
     background: none;
-    border: 1px solid var(--ink-soft);
-    border-radius: 0.5rem;
+    border: 0;
     font: inherit;
+    text-align: left;
     cursor: pointer;
   }
 
-  button:hover {
-    background: var(--solid);
-    border-color: var(--ink);
+  /* It can be selected too, to copy by hand. */
+  .address {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.25em;
+    user-select: text;
+  }
+
+  button:hover .address {
+    text-decoration-thickness: 2px;
+  }
+
+  svg {
+    flex: none;
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1.5;
+  }
+
+  button:hover svg {
+    stroke: var(--ink);
   }
 
   [data-copy-status] {

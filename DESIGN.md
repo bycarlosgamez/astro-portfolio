@@ -265,7 +265,8 @@ Corners say what a thing is. A raw value is square: a colour, a size, a name tha
 - **Solid:** ink with paper text. The next thing to do, and one at a time. At least 2.75rem high; the one on Home is 3.375rem. Softer ink on hover.
 - **Outlined:** a 1.5px ink line, for something else you can do. `solid` fills it on hover.
 - **Plain:** underlined soft ink, 2rem high, for ways back and extras, like "Start again".
-- **Light outline:** a 1px line, for a small action beside its text, like "Copy" on About and the parts in Home's drawing.
+- **Light outline:** a 1px line, for the parts in Home's drawing.
+- **Email address:** underlined, with a small copy icon. Pressing it copies it and says so. It never opens a mail app.
 - A button says what it does, and stays where it was if you may press it again. The next step doesn't take its place.
 
 ### Links

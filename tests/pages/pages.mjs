@@ -162,7 +162,8 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
         const button = document.querySelector('[data-copy-email]'), { width, height } = button.getBoundingClientRect();
         return { address: document.querySelector('[data-address]')?.innerText.trim(), copies: button?.dataset.copyEmail, name: button?.textContent.trim(), small: Math.min(width, height), wide: document.documentElement.scrollWidth > innerWidth };
       });
-      assert.deepEqual([address, name, wide], [copies, 'Copy email address', false], `${path} ${width}`);
+      assert.deepEqual([address, name, wide], [copies, `Copy ${copies}`, false], `${path} ${width}`);
+      assert.equal(await inPage(() => document.querySelector('[data-address]').closest('button') === document.querySelector('[data-copy-email]')), true, 'the address is what you press');
       assert.ok(small >= 40, `${path} ${width}: ${small}`);
       await clipboard(true);
       await sleep(60);
