@@ -1,4 +1,5 @@
-import { ABOUT, act, ACTIONS, actionOf, back, END, filesToTake, isEnd, isFirstFolder, isStop, nameProblem, next, START, STEPS, viewOf } from './lesson.ts';
+import { ABOUT, act, ACTIONS, actionOf, back, END, filesToTake, isEnd, isFirstFolder, isStop, nameProblem, next, restore, START, STEPS, viewOf } from './lesson.ts';
+import { placeOf } from '../place.ts';
 import { zip } from './zip.ts';
 
 export function mountFolder(root: HTMLElement) {
@@ -11,6 +12,9 @@ export function mountFolder(root: HTMLElement) {
   let state = START;
   /** Where you were, while you look at the finished folder. */
   let kept: typeof state | null = null;
+  /** Where you were before Start again, until you go on. */
+  let before: typeof state | null = null;
+  const place = placeOf('folder');
   let open = '';
   /** Whether the name is being typed. */
   let typing = false;
@@ -18,6 +22,11 @@ export function mountFolder(root: HTMLElement) {
   const code = (text: string) => Object.assign(document.createElement('span'), { className: 'name', textContent: text });
   const bold = (text: string) => Object.assign(document.createElement('strong'), { textContent: text });
 
+  /** The words on the button to press in the panels. */
+  const pressLabel = () => {
+    const action = actionOf(state);
+    return action.kind === 'ask' ? askLabel() : action.kind === 'open' ? openLabel() : action.kind === 'lines' ? addLabel(action) : action.kind === 'folder' ? 'New folder' : 'New file';
+  };
   /** Says what to press, with the words that are on the button. */
   const todo = (): (Node | string)[] => {
     const action = actionOf(state);
@@ -56,8 +65,11 @@ export function mountFolder(root: HTMLElement) {
     if (kept) {
       find('[data-title]').textContent = 'The finished folder';
       find('[data-why]').textContent = 'Press a file to read it. The numbers show the order the AI opens them in when you ask for a page.';
-      find('[data-return]').textContent = kept === START ? 'Make it step by step' : 'Back to where you were';
+      find('[data-return]').textContent = kept.at === 0 && !kept.answered ? 'Make it step by step' : 'Back to where you were';
     }
+    find('[data-jump]').hidden = state.answered || Boolean(kept);
+    find('[data-jump]').textContent = `Go to “${pressLabel()}”`;
+    find('[data-undo]').hidden = !before || Boolean(kept);
     find('[data-end]').hidden = !isStop(state) || Boolean(kept);
     find('[data-grow]').hidden = !isEnd(state);
     find('[data-more]').hidden = isEnd(state);
@@ -194,9 +206,10 @@ export function mountFolder(root: HTMLElement) {
     for (const one of all('[data-pane]')) one.toggleAttribute('data-now', one.dataset.pane === doing);
   };
 
-  /** Shows a new moment, and starts reading it from the top. */
-  const show = (to: typeof state) => {
+  const settle = (to: typeof state) => {
     state = to;
+    place.keep(kept ?? state);
+    if (!kept && (state.at || state.answered)) before = null;
     typing = false;
     name.value = '';
     problem.textContent = '';
@@ -208,6 +221,11 @@ export function mountFolder(root: HTMLElement) {
     else if (!files.some((file) => file.path === open)) open = files.at(-1)?.path ?? '';
     root.removeAttribute('data-opening');
     render();
+  };
+
+  /** Shows a new moment, and starts reading it from the top. */
+  const show = (to: typeof state) => {
+    settle(to);
     find('[data-title]').focus({ preventScroll: true });
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
     // The button to press is on screen too, unless that would hide what to do.
@@ -258,7 +276,13 @@ export function mountFolder(root: HTMLElement) {
     kept = null;
     show(to);
   });
-  find('[data-again]').addEventListener('click', () => show(START));
+  find('[data-again]').addEventListener('click', () => {
+    before = state;
+    show(START);
+  });
+  find('[data-undo]').addEventListener('click', () => show(before!));
+  // By keyboard, straight to the button, past everything in between.
+  find('[data-jump]').addEventListener('click', () => (typing ? name : all('.body .solid').find((button) => button.checkVisibility()))?.focus());
   for (const button of all('[data-download]')) button.addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([zip(filesToTake(state))], { type: 'application/zip' }));
     Object.assign(document.createElement('a'), { href: url, download: `${state.folder}.zip` }).click();
@@ -282,6 +306,8 @@ export function mountFolder(root: HTMLElement) {
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
   });
 
-  render();
+  const from = restore(place.read());
+  if (from) settle(from);
+  else render();
   root.dataset.ready = '';
 }

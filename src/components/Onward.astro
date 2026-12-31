@@ -1,0 +1,23 @@
+---
+// The end of an experiment: the way to the next one.
+import { getCollection } from 'astro:content';
+
+const { from } = Astro.props as { from: string };
+const all = (await getCollection('experiments', ({ data }) => data.published)).sort((a, b) => (a.data.sidebarOrder ?? 0) - (b.data.sidebarOrder ?? 0));
+const next = all[(all.findIndex(({ id }) => id === from) + 1) % all.length];
+---
+
+{next && next.id !== from && <p>Another one to try: <a href={`/experiments/${next.id}/`}>{next.data.title}</a></p>}
+
+<style>
+  a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: var(--ink);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+</style>

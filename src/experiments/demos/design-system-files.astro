@@ -1,7 +1,12 @@
 ---
+import Onward from '../../components/Onward.astro';
 import Made from '../design-system-files/Made.astro';
 import PageMade from '../design-system-files/PageMade.astro';
 import { GROW, STEPS, WORDS } from '../design-system-files/lesson.ts';
+
+// Part 2 asks for something else, and it's extra.
+const part1 = STEPS.filter(({ ask }) => ask === STEPS[0]!.ask);
+const long = `${part1.flatMap(({ actions }) => actions).length} small actions, in ${part1.length} steps`;
 ---
 
 <div class='folder' data-folder data-opening>
@@ -9,7 +14,7 @@ import { GROW, STEPS, WORDS } from '../design-system-files/lesson.ts';
     <div class='lead'>
       <h1 id='opening-title' tabindex='-1' data-opening-title>Build a folder an AI can follow</h1>
       <p>An AI can work with your design system, but only if it can find your rules. You put them in a few text files, in a folder it can open.</p>
-      <p>Here you make those files yourself, one small action at a time. After each change you ask the AI again, and see what’s different. You don’t need to know any code.</p>
+      <p>Here you make those files yourself, one at a time: {long}. After each change you ask the AI again, and see what’s different. You don’t need to know any code.</p>
       <div class='pair'>
         <button type='button' class='solid' data-start>Start</button>
         <button type='button' class='outlined' data-finished>See the finished folder</button>
@@ -18,7 +23,7 @@ import { GROW, STEPS, WORDS } from '../design-system-files/lesson.ts';
     <div class='goal'>
       <div>
         <h2>The goal</h2>
-        <p>You ask for a button for your site, and the AI makes yours, not just any button. After that, you can go on to a whole page.</p>
+        <p>You ask for a button for your site, and the AI makes yours, not just any button. After that, you can stop, or build a whole page in {STEPS.length - part1.length} more steps.</p>
       </div>
       <Made made='blue' under={['Without your rules', 'With your rules']} />
     </div>
@@ -41,6 +46,7 @@ import { GROW, STEPS, WORDS } from '../design-system-files/lesson.ts';
         <p class='name' data-exact-name></p>
         <p class='soft' data-because></p>
       </div>
+      <button type='button' class='outlined jump' data-jump hidden></button>
       <button type='button' class='solid' data-next hidden></button>
     </div>
     <div class='finish peek'>
@@ -69,10 +75,12 @@ import { GROW, STEPS, WORDS } from '../design-system-files/lesson.ts';
       <h3>Already have a project?</h3>
       <p>Put these files straight into its folder. If there’s an AGENTS.md already, add your lines to it.</p>
       <p class='soft'>There’s one extra file, CLAUDE.md. It sends older versions of Claude Code to AGENTS.md.</p>
+      <div data-onward><Onward from='design-system-files' /></div>
     </div>
     <div class='pair undo'>
       <button type='button' class='plain' data-back hidden>Back</button>
       <button type='button' class='plain' data-again hidden>Start again</button>
+      <button type='button' class='plain' data-undo hidden>Undo start again</button>
     </div>
     <div class='progress'>
       <h3 data-step-name></h3>
@@ -447,6 +455,30 @@ import { GROW, STEPS, WORDS } from '../design-system-files/lesson.ts';
 
   .outlined:hover {
     background: var(--solid);
+  }
+
+  [data-onward] {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--hatch);
+  }
+
+  /* Only the keyboard needs it, so it shows when the keyboard is on it. */
+  .jump {
+    margin-top: 1.25rem;
+  }
+
+  .jump:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .lead .pair {

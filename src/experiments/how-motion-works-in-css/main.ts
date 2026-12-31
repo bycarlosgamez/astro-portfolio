@@ -1,4 +1,5 @@
-import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, learnedFrom, LEVELS, levelOf, matches, open, pageFor, scoped, START, understand, withLessMotion, yours, type State } from './lesson.ts';
+import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, learnedFrom, LEVELS, levelOf, matches, open, pageFor, restore, scoped, START, understand, withLessMotion, yours, type State } from './lesson.ts';
+import { placeOf } from '../place.ts';
 
 /** Asks the browser, so real CSS is never called unknown. */
 const isReal = (key: string, text: string) =>
@@ -17,9 +18,13 @@ export function mountMotion(root: HTMLElement) {
   /** The code on the page is the code that moves the knob. */
   const running = document.head.appendChild(document.createElement('style'));
 
-  let state: State = START;
+  const place = placeOf('motion');
+  let state: State = restore(place.read(), isReal);
   /** Where you were, while you look at the finished code. */
   let kept: State | null = null;
+  /** Where you were before Start again, until you start. */
+  let before: State | null = null;
+  const keep = () => place.keep(kept ?? state);
   /** Counts the plays, so an old one stops when a new one starts. */
   let play = 0;
   let playing = false;
@@ -48,6 +53,7 @@ export function mountMotion(root: HTMLElement) {
     }));
     show('[data-back]', state.at > 0 && !kept);
     show('[data-again]', state.at > 1 && !kept);
+    show('[data-undo]', state.at === 0 && Boolean(before));
   };
 
   const renderCode = () => {
@@ -67,7 +73,7 @@ export function mountMotion(root: HTMLElement) {
         if (typeof part === 'string') plain += part;
         else {
           flush();
-          item.append(field(part.value));
+          item.append(field(state.typed ?? part.value));
         }
       }
       flush();
@@ -90,8 +96,9 @@ export function mountMotion(root: HTMLElement) {
     input.setAttribute('aria-label', `The code to change: ${levelOf(state)!.name.toLowerCase()}`);
     input.setAttribute('aria-describedby', 'motion-hint motion-verdict');
     const fit = () => { input.style.width = `${Math.max(input.value.length, 4) + 1}ch`; };
-    input.addEventListener('input', fit);
+    input.addEventListener('input', () => { fit(); state = { ...state, typed: input.value }; keep(); });
     input.addEventListener('focus', () => input.select());
+    if (state.problem) input.setAttribute('aria-invalid', 'true');
     fit();
     return input;
   };
@@ -99,11 +106,11 @@ export function mountMotion(root: HTMLElement) {
     const level = levelOf(state)!;
     const input = find<HTMLInputElement>('[data-code] input');
     const read = understand(level.key, written, isReal);
-    const { problem, ...rest } = state;
+    const { problem, typed, ...rest } = state;
     if ('problem' in read) {
       play++;
       playing = false;
-      state = { ...rest, tried: true, problem: read.problem, misses: (state.misses ?? 0) + 1 };
+      state = { ...rest, tried: true, typed: written, problem: read.problem, misses: (state.misses ?? 0) + 1 };
       input.setAttribute('aria-invalid', 'true');
       input.focus({ preventScroll: true });
       renderDoing();
@@ -214,13 +221,15 @@ export function mountMotion(root: HTMLElement) {
     show('[data-next]', isLevel() && solved);
     text('[data-next]', state.at === LEVELS.length ? 'See what you made' : `Go to level ${state.at + 1}`);
     show('[data-copy], [data-copy-help]', state.at === LAST);
+    show('[data-onward]', state.at === LAST && !kept);
     show('[data-return]', Boolean(kept));
     find('[data-copy]').className = kept ? 'outlined' : 'solid';
     text('[data-return]', kept?.at ? `Back to level ${kept.at}` : 'Back to the start');
     show('[data-finished]', state.at !== LAST);
+    keep();
   };
 
-  const place = (on: boolean) => {
+  const put = (on: boolean) => {
     for (const lane of Object.values(lanes)) {
       const knob = lane.querySelector<HTMLElement>('.knob')!;
       knob.style.transition = 'none';
@@ -235,7 +244,7 @@ export function mountMotion(root: HTMLElement) {
     const mine = ++play;
     const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
     playing = true;
-    place(false);
+    put(false);
     renderDots();
     renderDoing();
     // On a small screen, the switches come into view before they move.
@@ -264,7 +273,7 @@ export function mountMotion(root: HTMLElement) {
     renderDoing();
     // The answer and the next thing to press are on screen.
     if (isLevel() && (first || state.tried)) toView(find('[data-answers]'));
-    // What's new comes before Play on the page, so the keyboard goes there, not past it.
+    // The keyboard goes to what's new, which is before Play in a level and after it on the start page.
     if (first && document.activeElement === find('[data-play]')) find(isLevel() ? 'h3' : '[data-start]').focus({ preventScroll: true });
   }
   /** Waits for the page to stop scrolling. Says if it moved. */
@@ -283,10 +292,18 @@ export function mountMotion(root: HTMLElement) {
 
   const render = () => {
     root.dataset.at = String(state.at);
+    // At the end there's a lot of code, so Play is above it, near the switches.
+    const plays = all('[data-play], [data-slow]');
+    if (state.at === LAST) find('[data-replay]').append(...plays);
+    else find('[data-start]').before(...plays);
     renderCoach();
     renderCode();
     renderDots();
     renderDoing();
+    // What you've watched is still there: where the knobs stopped, and the measures.
+    const seen = state.at === LAST || state.watched;
+    put(seen);
+    if (seen) for (const side of Object.keys(lanes)) reveal(side, Infinity);
   };
 
   /** Opens a level, and starts reading it from the top. */
@@ -295,8 +312,6 @@ export function mountMotion(root: HTMLElement) {
     playing = false;
     state = to;
     render();
-    place(state.at === LAST);
-    if (state.at === LAST) for (const side of Object.keys(lanes)) reveal(side, Infinity);
     text('[data-status]', '');
     find('[data-title]').focus({ preventScroll: true });
     if (root.getBoundingClientRect().top < 0 || find('[data-play]').getBoundingClientRect().bottom > innerHeight) root.scrollIntoView();
@@ -306,9 +321,10 @@ export function mountMotion(root: HTMLElement) {
   find('[data-change]').addEventListener('submit', (event) => { event.preventDefault(); if (isLevel() && state.watched) write(find<HTMLInputElement>('[data-code] input').value); });
   find('[data-answer]').addEventListener('click', () => { write(FINISHED[levelOf(state)!.key]); find('[data-try]').focus({ preventScroll: true }); });
   find('[data-slow]').addEventListener('click', () => run(true));
-  for (const one of all('[data-start], [data-next]')) one.addEventListener('click', () => go(open(state.at + 1)));
+  for (const one of all('[data-start], [data-next]')) one.addEventListener('click', () => { before = null; go(open(state.at + 1)); });
   find('[data-back]').addEventListener('click', () => go(open(state.at - 1)));
-  find('[data-again]').addEventListener('click', () => go(START));
+  find('[data-again]').addEventListener('click', () => { before = state; go(START); });
+  find('[data-undo]').addEventListener('click', () => { const to = before!; before = null; go(to); });
   find('[data-finished]').addEventListener('click', () => { const from = state; kept = from; go(open(LAST)); });
   find('[data-return]').addEventListener('click', () => { const to = kept!; kept = null; go(to); });
   find('[data-copy]').addEventListener('click', async () => {
@@ -319,6 +335,5 @@ export function mountMotion(root: HTMLElement) {
   const setCalm = () => { root.toggleAttribute('data-calm', calm.matches); render(); };
   calm.addEventListener('change', setCalm);
   setCalm();
-  place(false);
   root.dataset.ready = '';
 }

@@ -3,8 +3,10 @@
 import assert from 'node:assert/strict';
 import { withPage } from '../canvas/chrome.mjs';
 
-await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
+await withPage(async ({ send, open: visit, evaluate, errors, sleep }) => {
   const inPage = (fn, ...args) => evaluate(`(${fn})(...${JSON.stringify(args)})`);
+  // Your place is kept for the visit, so every check starts a new one.
+  const load = async (...how) => { await evaluate('try { Storage.prototype.setItem = () => {}; sessionStorage.clear(); } catch {}'); await visit(...how); };
   const parts = process.argv.slice(2);
   let failed = 0;
   const check = async (name, run) => {
@@ -214,6 +216,74 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.deepEqual((await read()).solid, ['Keep going']);
     await click('[data-start]');
     assert.deepEqual((await read()).files, ['AGENTS.md']);
+  });
+
+  await check('more: a reload keeps your place, and Start again can be undone', async () => {
+    await load(1280, 780);
+    for (const one of ['[data-start]', '[data-ask]', '[data-next]', 'My system', '[data-open-folder]', 'AGENTS.md', '[data-add]', '[data-ask]']) await doIt(one);
+    const before = await read();
+    await visit(1280, 780);
+    assert.deepEqual(await read(), before);
+    assert.equal(await inPage(() => document.querySelector('[data-folder-name]').textContent), 'My system');
+    await click('[data-again]');
+    assert.deepEqual([(await read()).title, (await read()).files], ['Ask for a button', []]);
+    await click('[data-undo]');
+    assert.deepEqual(await read(), before);
+    await click('[data-finished]');
+    await visit(1280, 780);
+    assert.deepEqual(await read(), before, 'looking at the finished folder is not your place');
+    await click('[data-again]'); await click('[data-ask]');
+    assert.equal(await inPage(() => document.querySelector('[data-undo]').checkVisibility()), false, 'once you go on, it goes');
+    await inPage(() => { for (const key of Object.keys(sessionStorage)) sessionStorage.setItem(key, '{"at":999}'); });
+    await visit(1280, 780);
+    assert.deepEqual((await read()).solid, ['Start'], 'a place that can not be read is a new start');
+  });
+
+  await check('more: the opening says how long it is', async () => {
+    await load(1280, 780);
+    const says = await inPage(() => document.querySelector('.opening').innerText);
+    await click('[data-start]');
+    const actions = WAY.filter((one) => one !== '[data-next]').length;
+    assert.ok(says.includes(`${actions} small actions, in 3 steps`), says);
+    assert.match(says, /3 more steps/);
+    assert.match(await inPage(() => document.querySelector('[data-step-name]').textContent), /^Step 1 of 3/);
+  });
+
+  await check('more: both endings lead to the other experiment', async () => {
+    await load(1280, 780);
+    const onward = () => inPage(() => { const el = document.querySelector('[data-onward]'); return el.checkVisibility() && [el.querySelector('a').textContent, el.querySelector('a').getAttribute('href')]; });
+    await click('[data-start]');
+    assert.equal(await onward(), false);
+    for (const one of WAY) await doIt(one);
+    const [title, href] = await onward();
+    assert.equal(title, 'How motion works in CSS');
+    assert.equal(await evaluate(`fetch('${href}').then((r) => r.ok)`), true);
+    for (const one of MORE) await doIt(one);
+    assert.ok(await onward());
+  });
+
+  await check('more: by keyboard, the button to press is one Tab away', async () => {
+    await load(1280, 780);
+    await click('[data-start]');
+    const focused = () => inPage(() => ({ solid: document.activeElement.matches('.solid'), says: document.activeElement.textContent, seen: document.activeElement.getBoundingClientRect().width > 40 }));
+    for (const one of [...WAY, ...MORE]) {
+      await press('Tab', 9);
+      let now = await focused();
+      if (!now.solid && one !== '[data-more]') {
+        assert.ok(now.seen && now.says.startsWith('Go to '), `${one}: ${JSON.stringify(now)}`);
+        await press('Enter', 13);
+        const there = await focused();
+        assert.deepEqual([there.solid, now.says], [true, `Go to “${there.says}”`]);
+        now = there;
+      }
+      await doIt(one);
+    }
+  });
+
+  await check('more: All experiments is big enough to tap', async () => {
+    await load(390, 844, { touch: true });
+    const height = await inPage(() => document.querySelector('.experiment-detail__back a').getBoundingClientRect().height);
+    assert.ok(height >= 40, `${height}`);
   });
 
   await check('use: it can all be done by keyboard', async () => {

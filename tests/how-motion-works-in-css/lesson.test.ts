@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, learnedFrom, LEVELS, matches, open, pageFor, progress, scoped, START, textOf, understand, withLessMotion, yours } from '../../src/experiments/how-motion-works-in-css/lesson.ts';
+import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, learnedFrom, LEVELS, matches, open, pageFor, progress, restore, scoped, START, textOf, understand, withLessMotion, yours } from '../../src/experiments/how-motion-works-in-css/lesson.ts';
 
 test('every level starts wrong, and says what is different for every word it lists', () => {
   LEVELS.forEach(({ key, words = {} }, i) => {
@@ -117,4 +117,12 @@ test('the copy is a whole page, with the finished code and something to press', 
   assert.match(page, /^<!DOCTYPE html>/);
   assert.ok(page.includes(cssFor(LAST, FINISHED)));
   assert.match(page, /<button[^>]*role="switch"/);
+});
+
+test('a saved place comes back, and one that makes no sense is a new start', () => {
+  const place = { at: 1, watched: true, pick: '100px', tried: true, misses: 1, typed: '15' };
+  assert.deepEqual(restore(JSON.stringify(place)), place);
+  assert.deepEqual(restore(JSON.stringify(open(LAST))), open(LAST));
+  for (const bad of [null, '', '{', 'null', '3', '{"at":99}', '{"at":1.5}', '{"at":"1"}']) assert.deepEqual(restore(bad), START, String(bad));
+  assert.deepEqual(restore('{"at":2,"watched":true,"pick":"x}*{color:red"}'), open(2));
 });

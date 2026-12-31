@@ -120,11 +120,30 @@ export function difference(key: Key, value: string): string {
 }
 
 /** 0 is the start page, then the levels, then the end. */
-export type State = { at: number; watched: boolean; pick: string; tried?: boolean; problem?: string; misses?: number };
+export type State = { at: number; watched: boolean; pick: string; tried?: boolean; problem?: string; misses?: number; /** In the box, but not tried yet. */ typed?: string };
 export const LAST = LEVELS.length + 1;
 export const levelOf = ({ at }: State): Level | undefined => LEVELS[at - 1];
 export const open = (at: number): State => ({ at, watched: false, pick: LEVELS[at - 1] ? FIRST[LEVELS[at - 1]!.key] : '' });
 export const START = open(0);
+/** A place that was kept. What makes no sense is a new start, because the value goes into the page's CSS. */
+export function restore(kept: string | null, isReal?: (key: Key, text: string) => boolean): State {
+  try {
+    const { at, watched, pick, tried, problem, misses, typed } = JSON.parse(kept ?? '');
+    if (!Number.isInteger(at) || at < 0 || at > LAST) return START;
+    const level = LEVELS[at - 1];
+    const read = level ? understand(level.key, String(pick), isReal) : { value: '' };
+    if (!('value' in read)) return open(at);
+    return {
+      at, watched: watched === true, pick: read.value,
+      ...(tried === true && { tried }),
+      ...(typeof problem === 'string' && { problem }),
+      ...(Number.isInteger(misses) && { misses }),
+      ...(typeof typed === 'string' && { typed }),
+    };
+  } catch {
+    return START;
+  }
+}
 /** Values that move just like the goal, and why the goal's own is better. */
 function alsoRight(state: State): string | undefined {
   const key = levelOf(state)?.key;

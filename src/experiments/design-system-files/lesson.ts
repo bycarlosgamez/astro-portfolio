@@ -274,6 +274,20 @@ export const isEnd = ({ at, answered }: State) => answered && at === ACTIONS.len
 
 export const isFirstFolder = (action: Action) => action.kind === 'folder' && action.inside === undefined;
 
+/** A place that was kept, or null when it makes no sense. */
+export function restore(kept: string | null): State | null {
+  try {
+    const { at, answered, folder } = JSON.parse(kept ?? '');
+    const action = ACTIONS[at];
+    if (!Number.isInteger(at) || !action) return null;
+    const first = ACTIONS.findIndex(isFirstFolder);
+    if (at > first && (typeof folder !== 'string' || nameProblem(ACTIONS[first]!, folder))) return null;
+    return { at, answered: answered === true && action.kind === 'ask', folder: at > first ? folder : '' };
+  } catch {
+    return null;
+  }
+}
+
 /** What's wrong with a name, or '' when it's right. */
 export function nameProblem(action: Action, typed: string): string {
   if (action.kind !== 'folder' && action.kind !== 'file') return '';

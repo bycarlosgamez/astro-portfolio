@@ -1,10 +1,12 @@
 // Five levels: watch both switches, change the code until yours matches the goal.
-// Parts: use, write, more, then one or more widths, as in `node page.mjs 1440 320`.
+// Parts: use, side, write, place, calm, more, then one or more widths, as in `node page.mjs 1440 320`.
 import assert from 'node:assert/strict';
 import { withPage } from '../canvas/chrome.mjs';
 
-await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
+await withPage(async ({ send, open: visit, evaluate, errors, sleep }) => {
   const inPage = (fn, ...args) => evaluate(`(${fn})(...${JSON.stringify(args)})`);
+  // Your place is kept for the visit, so every check starts a new one.
+  const load = async (...how) => { await evaluate('try { Storage.prototype.setItem = () => {}; sessionStorage.clear(); } catch {}'); await visit(...how); };
   const parts = process.argv.slice(2);
   let failed = 0;
   const check = async (name, run) => {
@@ -96,7 +98,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.deepEqual([await style('goal'), await style('yours')], ['none 0s ease', 'all 0.3s ease']);
   });
 
-  await check('use: the right side only shows the switches', async () => {
+  await check('side: the right side only shows the switches', async () => {
     await load(1280, 780);
     const onlySwitches = async (when) => {
       const found = await inPage(() => {
@@ -169,10 +171,84 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
   await check('write: Try it stays in its place when it matches', async () => {
     await load(1280, 780);
     await begin(); await watch();
-    const row = () => inPage(() => [...document.querySelectorAll('[data-answers] .row button')].filter((el) => el.checkVisibility()).map((el) => el.textContent));
+    const row = () => inPage(() => [...document.querySelectorAll('[data-answers] button')].filter((el) => el.checkVisibility()).map((el) => el.textContent));
     assert.deepEqual(await row(), ['Try it', 'Play both again']);
     await pick('200px');
-    assert.deepEqual(await row(), ['Try it', 'Go to level 2', 'Play both again']);
+    assert.deepEqual(await row(), ['Try it', 'Play both again', 'Go to level 2']);
+  });
+
+  await check('write: Play stays where it was, so a second press never opens a level', async () => {
+    for (const [width, height] of [[1280, 780], [320, 640]]) {
+      await load(width, height, { touch: width < 700 });
+      const where = () => inPage(() => { const [a, b] = ['[data-play]', '[data-answers]'].map((one) => document.querySelector(one).getBoundingClientRect()); return [a.left - b.left, a.top - b.top].map(Math.round); });
+      const start = await where();
+      await watch();
+      assert.deepEqual(await where(), start, `${width}: the start page`);
+      await click('[data-start]'); await watch();
+      const level = await where();
+      await pick('200px');
+      assert.deepEqual(await where(), level, `${width}: level 1`);
+    }
+  });
+
+  await check('place: on the last page, Play is above the code', async () => {
+    for (const [width, height] of [[1280, 720], [390, 700]]) {
+      await load(width, height, { touch: width < 700 });
+      await click('[data-finished]');
+      const { play, slow, code } = await inPage(() => Object.fromEntries([['play', '[data-play]'], ['slow', '[data-slow]'], ['code', '[data-code]']].map(([name, one]) => [name, document.querySelector(one).getBoundingClientRect()]).map(([name, { top, bottom }]) => [name, { top, bottom }])));
+      assert.ok(play.bottom <= code.top && slow.bottom <= code.top, `${width}: Play ends at ${play.bottom}, the code starts at ${code.top}`);
+      await click('[data-return]');
+      assert.equal(await inPage(() => Boolean(document.querySelector('[data-answers] [data-play]'))), true, 'and it goes back');
+    }
+  });
+
+  await check('place: what you typed is still there after the finished code, and after a reload', async () => {
+    await load(1280, 780);
+    await begin(); await watch(); await pick('100px');
+    await type('15');
+    await click('[data-finished]'); await click('[data-return]');
+    assert.equal((await read()).box, '15');
+    await visit(1280, 780);
+    let now = await read();
+    assert.deepEqual([now.title, now.box, now.at], ['Move the knob to the other side', '15', [200, 100]]);
+    assert.match(now.verdict, /^Not yet/);
+    await click('[data-try]');
+    await visit(1280, 780);
+    now = await read();
+    assert.match(now.verdict, /^Check the box\. Add px/);
+    assert.equal(await inPage(() => document.querySelector('[data-code] input').getAttribute('aria-invalid')), 'true');
+    // Looking at the finished code isn't your place.
+    await click('[data-finished]');
+    await visit(1280, 780);
+    assert.equal((await read()).box, '15');
+    // A place that can't be read is a new start.
+    await inPage(() => { for (const key of Object.keys(sessionStorage)) sessionStorage.setItem(key, '{"at":2,"watched":true,"pick":"x}*{color:red"}'); });
+    await visit(1280, 780);
+    assert.doesNotMatch(await inPage(() => [...document.querySelectorAll('head style')].map((el) => el.textContent).join()), /x\}/);
+  });
+
+  await check('place: Start again can be undone', async () => {
+    await load(1280, 780);
+    await begin(); await watch(); await pick('200px'); await click('[data-next]'); await watch(); await pick('color');
+    const before = await read();
+    await click('[data-again]');
+    assert.deepEqual((await read()).solid, ['Play']);
+    await click('[data-undo]');
+    assert.deepEqual(await read(), before);
+    await click('[data-again]'); await begin();
+    assert.equal(await inPage(() => document.querySelector('[data-undo]').checkVisibility()), false, 'once you start, it goes');
+  });
+
+  await check('place: the end leads to the other experiment, the finished code does not', async () => {
+    await load(1280, 780);
+    const onward = () => inPage(() => { const el = document.querySelector('[data-onward]'); return el.checkVisibility() && [el.querySelector('a').textContent, el.querySelector('a').getAttribute('href')]; });
+    await click('[data-finished]');
+    assert.equal(await onward(), false);
+    await click('[data-return]'); await begin();
+    for (const right of RIGHT) { await watch(); await pick(right); await click('[data-next]'); }
+    const [title, href] = await onward();
+    assert.equal(title, 'Build a folder an AI can follow');
+    assert.equal(await evaluate(`fetch('${href}').then((r) => r.ok)`), true);
   });
 
   await check('more: after watching, the next Tab reaches the box', async () => {
@@ -262,7 +338,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.match(now.verdict, /^Not yet/);
   });
 
-  await check('more: with less motion nothing slides, and the dots show the difference', async () => {
+  await check('calm: with less motion nothing slides, and the dots show the difference', async () => {
     await calm(true);
     await load(1280, 780);
     await begin();
@@ -281,7 +357,7 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     await calm(false);
   });
 
-  await check('more: with less motion, the last level still shows its lesson', async () => {
+  await check('calm: with less motion, the last level still shows its lesson', async () => {
     await calm(true);
     await load(1280, 780);
     await begin();

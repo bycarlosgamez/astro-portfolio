@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { ABOUT, act, ACTIONS, actionOf, back, END, filesToTake, isEnd, isStop, nameProblem, next, START, viewOf, type State } from '../../src/experiments/design-system-files/lesson.ts';
+import { ABOUT, act, ACTIONS, actionOf, back, END, filesToTake, isEnd, isStop, nameProblem, next, START, viewOf, type State, restore } from '../../src/experiments/design-system-files/lesson.ts';
 import { zip } from '../../src/experiments/design-system-files/zip.ts';
 
 const nameFor = (state: State) => { const action = actionOf(state); return 'name' in action ? action.name : ''; };
@@ -95,4 +95,12 @@ test('the download is what you made, in a folder with your name for it', () => {
   const words = (path: string) => filesToTake(state).find((one) => one.path.endsWith(path))!.text;
   assert.match(words('AGENTS.md'), /## Where things are\n- How things look: DESIGN\.md\n- How to use each part: components\/\n- Before you finish: review\.md\n$/);
   assert.match(execFileSync('unzip', ['-p', file, '*/button.md'], { encoding: 'utf8' }), /“Book a class”, not “Submit”/);
+});
+
+test('a saved place comes back, and one that makes no sense does not', () => {
+  const made = { at: 6, answered: false, folder: 'My system' };
+  assert.deepEqual(restore(JSON.stringify(made)), made);
+  assert.deepEqual(restore('{"at":0,"answered":true,"folder":""}'), { at: 0, answered: true, folder: '' });
+  for (const bad of [null, '', '{', 'null', '3', '{"at":999,"answered":false,"folder":"a"}', '{"at":-1}', '{"at":6,"answered":false,"folder":""}', '{"at":6,"answered":false,"folder":"a/b"}']) assert.equal(restore(bad), null, String(bad));
+  assert.equal(restore('{"at":6,"answered":"yes","folder":"a"}')?.answered ?? false, false);
 });

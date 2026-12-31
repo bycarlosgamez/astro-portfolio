@@ -1,4 +1,5 @@
 ---
+import Onward from '../../components/Onward.astro';
 import { LEVELS } from '../how-motion-works-in-css/lesson.ts';
 const RECAP = [
   ['translate', 'where it is, off and on'],
@@ -44,6 +45,7 @@ const RECAP = [
 
   <section class='work' aria-label='Do it here'>
     <form data-change novalidate>
+      <div class='row' data-replay></div>
       <p class='soft calm'>Your device asks for less motion, so the switches jump here. From level 2, dots and bars show how they would move.</p>
       <p class='soft' data-dots-help hidden></p>
       <h3 tabindex='-1' hidden><span class='number' data-number hidden>1</span><span data-step></span></h3>
@@ -57,21 +59,23 @@ const RECAP = [
       <div class='answers' data-answers>
         <div class='row'>
           <button type='submit' class='solid' data-try hidden>Try it</button>
-          <button type='button' class='solid' data-start hidden>Start level 1</button>
-          <button type='button' class='solid' data-next hidden></button>
-          <button type='button' class='solid' data-return hidden></button>
-          <button type='button' class='solid' data-copy hidden>Copy the code</button>
           <button type='button' class='solid' data-play>Play</button>
           <button type='button' class='outlined' data-slow hidden>Play slowly</button>
+          <button type='button' class='solid' data-start hidden>Start level 1</button>
+          <button type='button' class='solid' data-return hidden></button>
+          <button type='button' class='solid' data-copy hidden>Copy the code</button>
           <span role='status' data-status></span>
         </div>
         <p role='status' id='motion-verdict' data-verdict></p>
+        <button type='button' class='solid' data-next hidden></button>
         <button type='button' class='plain' data-answer hidden>Show me the answer</button>
+        <div data-onward hidden><Onward from='how-motion-works-in-css' /></div>
       </div>
     </form>
     <div class='row links'>
       <button type='button' class='plain' data-back hidden>Back</button>
       <button type='button' class='plain' data-again hidden>Start again</button>
+      <button type='button' class='plain' data-undo hidden>Undo start again</button>
       <button type='button' class='plain' data-finished>See the finished code</button>
     </div>
   </section>
