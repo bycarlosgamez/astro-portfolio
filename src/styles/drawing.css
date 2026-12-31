@@ -93,7 +93,17 @@ body.drawing {
 }
 
 /* Shared by the SVG drawings */
+/* A drawing is 600 units wide and shrinks with its box, so its words grow in units:
+   they're never smaller than 14px. Under 400px, the shapes make room for them. */
+.plan-box {
+  width: 100%;
+  container: plan / inline-size;
+}
+
 .plan {
+  --words: 17px;
+  --make-room: 1;
+  --words-left: 0px;
   display: block;
   width: 100%;
   height: auto;
@@ -118,7 +128,7 @@ body.drawing {
 
 .plan .size {
   fill: var(--accent);
-  font: 400 15px var(--font-family-mono);
+  font: 400 var(--words) var(--font-family-mono);
 }
 
 /* SVG text is painted with fill, so the selection needs its own. */
@@ -126,9 +136,33 @@ body.drawing {
   fill: var(--paper);
 }
 
-/* The drawing shrinks on phones; its numbers shouldn't. */
-@media (max-width: 44rem) {
-  .plan .size {
-    font-size: 22px;
+.plan .shapes {
+  transform: scale(var(--make-room));
+  transform-origin: 0 50%;
+}
+
+/* --off: how far below the middle the words are, so they follow the shapes. */
+.plan .beside {
+  transform: translate(var(--words-left), calc(var(--off) * (var(--make-room) - 1) * 1px));
+}
+
+@container plan (max-width: 495px) {
+  .plan {
+    --words: 21px;
+  }
+}
+
+@container plan (max-width: 400px) {
+  .plan {
+    --words: 26px;
+    --make-room: 0.92;
+    --words-left: -15px;
+  }
+}
+
+@container plan (max-width: 323px) {
+  .plan {
+    --words: 31px;
+    --words-left: -39px;
   }
 }

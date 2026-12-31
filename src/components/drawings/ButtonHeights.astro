@@ -27,6 +27,7 @@ const rows = [
 });
 ---
 
+<div class='plan-box'>
 <svg
   class='plan'
   viewBox='0 0 600 226'
@@ -39,14 +40,17 @@ const rows = [
     </pattern>
   </defs>
   {rows.map((row) => (
-    <g>
+    <>
+    <g class='shapes'>
       {row.buttons.map((button) => (
         <rect class='outline' {...button} rx='13' fill={row.replaced ? 'url(#hatch-buttons)' : 'var(--solid)'} />
       ))}
       <path class='helper' d={`M${row.end} ${row.top}h22M${row.end} ${row.bottom}h22`} />
       <path class='outline' d={`M0 ${row.base}H${row.end + 22}`} />
       <path class='measure' d={`M${row.end + 16} ${row.top}V${row.bottom}`} />
-      <text class='size' x={row.end + 30} y={(row.top + row.bottom) / 2 + 5}>{row.difference}</text>
     </g>
+    <text class='size beside' x={row.end + 30} y={(row.top + row.bottom) / 2} dy='.35em' style={`--off:${(row.top + row.bottom) / 2 - 113}`}>{row.difference}</text>
+    </>
   ))}
 </svg>
+</div>

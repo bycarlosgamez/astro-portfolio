@@ -157,6 +157,54 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     assert.equal(await inPage(() => document.querySelector('[data-copy-status]').textContent.trim()), 'Copied');
   });
 
+  await check('the email address can be read, written to and copied on About', async () => {
+    await go('/about');
+    const { address, href, copies, name } = await inPage(() => {
+      const link = document.querySelector('[data-contact] a[href^="mailto:"]'), button = document.querySelector('[data-copy-email]');
+      return { address: link?.innerText.trim(), href: link?.getAttribute('href'), copies: button.dataset.copyEmail, name: button.textContent.trim() };
+    });
+    assert.deepEqual([address, href, name], [copies, `mailto:${copies}`, 'Copy email address']);
+    await go('/');
+    assert.equal(await inPage(() => document.querySelector('[data-copy-email]').textContent.trim()), 'Copy email');
+  });
+
+  await check('the words in the drawings can be read at every size', async () => {
+    const sizes = {};
+    for (const path of ['/', '/projects', '/experiments', '/projects/design-system']) {
+      await go(path);
+      for (const width of [320, 360, 390, 480, 700, 768, 1024, 1440]) {
+        await size(width, 800);
+        await sleep(60);
+        const words = await inPage(() => [...document.querySelectorAll('svg.plan text')].map((el) => {
+          const { left, right } = el.getBoundingClientRect(), svg = el.closest('svg').getBoundingClientRect();
+          const box = [...(el.parentElement.closest('svg g')?.querySelectorAll('rect') ?? [])].map((one) => one.getBoundingClientRect())[0];
+          return { text: el.textContent, px: parseFloat(getComputedStyle(el).fontSize) * el.getScreenCTM().a, fits: left >= svg.left - 1 && right <= svg.right + 1, inBox: !el.matches('.name, .stop + *') || !box || (left > box.left && right < box.right) };
+        }));
+        assert.ok(words.length, path);
+        for (const { text, px, fits, inBox } of words) {
+          assert.ok(px >= 13.9 && fits && inBox, `${path} at ${width}: “${text}” is ${px.toFixed(1)} px${fits ? '' : ', and leaves the drawing'}${inBox ? '' : ', and leaves its box'}`);
+          // Home and the lists show the same drawings.
+          if (path !== '/projects/design-system') assert.equal((sizes[`${width} ${text}`] ??= px).toFixed(1), px.toFixed(1), `${path} at ${width}: “${text}”`);
+        }
+      }
+    }
+  });
+
+  await check('the words stay beside what they measure when a drawing is small', async () => {
+    for (const width of [320, 390, 1440]) {
+      await size(width, 800);
+      await sleep(60);
+      const apart = await inPage(() => {
+        const middle = (el) => { const { top, bottom } = el.getBoundingClientRect(); return (top + bottom) / 2; };
+        const svg = [...document.querySelectorAll('svg.plan')].find((one) => one.querySelector('.way'));
+        const [ease, time] = svg.querySelectorAll('text');
+        // Letters sit a little above the middle of their line box, the same for both.
+        return Math.abs((middle(time) - middle(ease)) - (middle(svg.querySelector('circle:not(.outline)')) - middle(svg.querySelector('rect'))));
+      });
+      assert.ok(apart < 0.5, `${width}: ${apart}`);
+    }
+  });
+
   await check('text and controls are readable in both themes', async () => {
     for (const theme of ['light', 'dark']) {
       for (const page of [...PAGES, '/experiments/design-system-files', '/experiments/how-motion-works-in-css']) {

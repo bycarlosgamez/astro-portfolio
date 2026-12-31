@@ -1,6 +1,8 @@
 ---
 import Main from '../../layouts/Main.astro';
 import Circles from '../../components/Circles.astro';
+
+const EMAIL = 'carlos.gamez.glez@gmail.com';
 ---
 
 <Main
@@ -14,7 +16,8 @@ import Circles from '../../components/Circles.astro';
       <h2 id='contact'>Get in touch</h2>
       <ul role='list'>
         <li>
-          <button type='button' data-copy-email='carlos.gamez.glez@gmail.com'>Email</button>
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <button type='button' data-copy-email={EMAIL}>Copy<span class='sr-only'> email address</span></button>
           <span role='status' data-copy-status></span>
         </li>
         <li><a href='https://www.linkedin.com/in/bycarlosgamez' target='_blank' rel='noopener noreferrer'>LinkedIn<span class='sr-only'> (opens in new tab)</span></a></li>
@@ -69,23 +72,43 @@ import Circles from '../../components/Circles.astro';
     list-style: none;
   }
 
-  section :is(a, button) {
+  section a {
     display: inline-block;
     padding: 0.5rem 0;
     color: var(--ink);
-    background: none;
-    border: 0;
     text-decoration: underline 1px;
     text-underline-offset: 0.25em;
-    cursor: pointer;
   }
 
-  section :is(a, button):hover {
+  section a:hover {
     text-decoration-thickness: 2px;
   }
 
+  li:has(button) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.875rem;
+    margin-bottom: 0.25rem;
+  }
+
+  button {
+    min-height: 2.5rem;
+    padding: 0.25rem 0.875rem;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--ink-soft);
+    border-radius: 0.5rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--solid);
+    border-color: var(--ink);
+  }
+
   [data-copy-status] {
-    margin-left: 0.75rem;
     color: var(--accent);
   }
 

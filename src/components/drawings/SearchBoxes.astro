@@ -10,6 +10,7 @@ const shared = [1, 172, 300, 48, 12];
 const lens = ([x, y, , h]: number[]) => `M${x + 21} ${y + h / 2 + 3}l5 5`;
 ---
 
+<div class='plan-box'>
 <svg
   class='plan'
   viewBox='0 0 600 226'
@@ -21,6 +22,7 @@ const lens = ([x, y, , h]: number[]) => `M${x + 21} ${y + h / 2 + 3}l5 5`;
       <path d='M0 0V7' stroke='var(--hatch)' stroke-width='1.5'></path>
     </pattern>
   </defs>
+  <g class='shapes'>
   {[...byHand, shared].map((box) => {
     const [x, y, width, height, rx] = box;
     return (
@@ -33,6 +35,8 @@ const lens = ([x, y, , h]: number[]) => `M${x + 21} ${y + h / 2 + 3}l5 5`;
   })}
   <path class='helper' d='M297 1h165M297 133h165M301 172h161M301 220h161'></path>
   <path class='measure' d='M456 1V133M456 172V220'></path>
-  <text class='size' x='470' y='72'>9 by hand</text>
-  <text class='size' x='470' y='201'>1 shared</text>
+  </g>
+  <text class='size beside' x='470' y='67' dy='.35em' style='--off:-46'>9 by hand</text>
+  <text class='size beside' x='470' y='196' dy='.35em' style='--off:83'>1 shared</text>
 </svg>
+</div>

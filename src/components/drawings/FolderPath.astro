@@ -14,6 +14,7 @@ const last = opened.at(-1)!.y;
 const folder = 22 + 2 * ROW;
 ---
 
+<div class='plan-box'>
 <svg
   class='plan'
   viewBox='0 0 600 226'
@@ -24,31 +25,32 @@ const folder = 22 + 2 * ROW;
   {opened.map(({ x, y }) => <path class='helper' d={`M${x + 150} ${y}H${LANE - 13}`} />)}
   {files.map(({ name, x, y, order }) => (
     <g>
-      <rect class='outline' x={x} y={y - HEIGHT / 2} width='150' height={HEIGHT} fill={order ? 'var(--solid)' : 'none'} />
-      <text class='name' x={x + 12} y={y + 6}>{name}</text>
+      <rect class='outline file' x={x} y={y - HEIGHT / 2} width='150' height={HEIGHT} fill={order ? 'var(--solid)' : 'none'} />
+      <text class='name' x={x + 12} y={y} dy='.35em'>{name}</text>
     </g>
   ))}
-  <text class='name' x='1' y={folder + 6}>components</text>
+  <text class='name' x='1' y={folder} dy='.35em'>components</text>
   <path class='measure' fill='none' d={`M${LANE} ${opened[0]!.y}V${last}H400`}></path>
   {opened.map(({ y, order }) => (
     <g>
       <rect class='stop' x={LANE - 13} y={y - 13} width='26' height='26' />
-      <text class='size' x={LANE} y={y + 6} text-anchor='middle'>{order}</text>
+      <text class='size' x={LANE} y={y} dy='.35em' text-anchor='middle'>{order}</text>
     </g>
   ))}
-  <rect class='outline' x='400' y={last - 28} width='199' height='56' rx='13' fill='var(--solid)'></rect>
-  <text class='label' x='499.5' y={last + 6} text-anchor='middle'>Book a class</text>
+  <rect class='outline made' x='400' y={last - 28} width='199' height='56' rx='13' fill='var(--solid)'></rect>
+  <text class='label' x='499.5' y={last} dy='.35em' text-anchor='middle'>Book a class</text>
 </svg>
+</div>
 
 <style>
   .name {
     fill: var(--ink);
-    font: 400 17px var(--font-family-mono);
+    font: 400 var(--words) var(--font-family-mono);
   }
 
   .label {
     fill: var(--ink);
-    font: 500 19px var(--font-family-sans);
+    font: 500 max(19px, var(--words)) var(--font-family-sans);
   }
 
   .stop {
@@ -57,20 +59,29 @@ const folder = 22 + 2 * ROW;
     stroke-width: 1.75;
   }
 
-  .size {
-    font-size: 17px;
-  }
-
   text::selection {
     fill: var(--paper);
   }
 
-  /* The drawing shrinks on phones; its words shouldn't as much. */
-  @media (max-width: 44rem) {
-    .name,
-    .label,
-    .size {
-      font-size: 22px;
+  /* Wider boxes for bigger words. */
+  @container plan (max-width: 400px) {
+    .file {
+      width: 194px;
+    }
+
+    .stop {
+      transform: scale(1.3);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .made {
+      x: 385px;
+      width: 214px;
+    }
+
+    .label {
+      transform: translateX(-7.5px);
     }
   }
 </style>

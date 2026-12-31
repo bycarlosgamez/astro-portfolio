@@ -4,26 +4,20 @@ import { dotsOf, FINISHED } from '../../experiments/how-motion-works-in-css/less
 const dots = dotsOf(FINISHED).map(({ x }) => 58 + x * 1.75);
 ---
 
+<div class='plan-box'>
 <svg class='plan' viewBox='0 0 600 200' role='img' aria-label='A switch that goes from off to on. Dots under it show where the knob was: far apart at first, and close together where it stops.'>
+  <g class='shapes'>
   <rect class='outline' x='1' y='30' width='466' height='114' rx='57' fill='none' />
   {dots.map((x, i) => <circle class:list={['outline', { way: i < dots.length - 1 }]} cx={x} cy='87' r='46' fill={i < dots.length - 1 ? 'none' : 'var(--solid)'} />)}
   {dots.map((x) => <circle cx={x} cy='172' r='6' fill='var(--accent)' />)}
-  <text class='size' x='490' y='93'>ease-out</text>
-  <text class='size' x='490' y='178'>300ms</text>
+  </g>
+  <text class='size beside' x='490' y='87' dy='.35em' style='--off:-13'>ease-out</text>
+  <text class='size beside' x='490' y='172' dy='.35em' style='--off:72'>300ms</text>
 </svg>
+</div>
 
 <style>
   .way {
     stroke-dasharray: 4 4;
-  }
-
-  .size {
-    font: 400 17px var(--font-family-mono);
-  }
-
-  @media (max-width: 44rem) {
-    .size {
-      font-size: 22px;
-    }
   }
 </style>
