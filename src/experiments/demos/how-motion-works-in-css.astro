@@ -44,7 +44,7 @@ const RECAP = [
 
   <section class='work' aria-label='Do it here'>
     <form data-change novalidate>
-      <p class='soft calm'>Your device asks for less motion, so the switches jump here. From level 2, dots show how they would move.</p>
+      <p class='soft calm'>Your device asks for less motion, so the switches jump here. From level 2, dots and bars show how they would move.</p>
       <p class='soft' data-dots-help hidden></p>
       <h3 tabindex='-1' hidden><span class='number' data-number hidden>1</span><span data-step></span></h3>
       <p role='status' data-saw></p>
@@ -53,6 +53,7 @@ const RECAP = [
         <dl data-words></dl>
       </div>
       <ol role='list' class='lines' data-code hidden></ol>
+      <p data-copy-help hidden>The copy is a small page with the switch in it. Paste it into a new file called <code>switch.html</code>, and open that file in your browser. When you press the switch, the page adds <code>.on</code>.</p>
       <div class='answers' data-answers>
         <div class='row'>
           <button type='submit' class='solid' data-try hidden>Try it</button>
@@ -319,6 +320,10 @@ const RECAP = [
 
   [data-dots-help]:not([hidden]) + h3 {
     margin-top: 0.5rem;
+  }
+
+  code {
+    font: 0.9375em var(--font-family-mono);
   }
 
   .number {

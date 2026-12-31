@@ -112,8 +112,8 @@ const branches = [12.5, 37.5, 62.5, 87.5];
     stroke-dasharray: none;
   }
 
-  /* On its own, one path at a time lights up: square, name, then one part.
-     Four seconds each. Pointing at anything stops it and shows that path instead. */
+  /* Once, when the page opens, all the paths light up: square, name, then the parts.
+     After that it only moves when someone points at it. */
   .branches .pulse {
     stroke: var(--accent);
     stroke-width: 2;
@@ -136,37 +136,22 @@ const branches = [12.5, 37.5, 62.5, 87.5];
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    figure:not(:has(:is(a, button):is(:hover, :focus-visible))) {
+    figure:not([data-played], :has(:is(a, button):is(:hover, :focus-visible))) {
       & .axis::after {
-        animation: axis 4s linear infinite;
+        animation: axis 4s linear;
       }
 
       & .ring {
-        animation: ring 4s linear infinite;
+        animation: ring 4s linear;
       }
 
       & .pulse {
-        animation: path 16s linear infinite backwards;
+        animation: path 4s linear;
       }
 
       & .part:not(.themes) > *,
       & .themes {
-        animation: part 16s linear infinite backwards;
-      }
-
-      & .pulse:nth-of-type(7),
-      & li:nth-child(2) .part > * {
-        animation-delay: 4s;
-      }
-
-      & .pulse:nth-of-type(8),
-      & li:nth-child(3) .part > * {
-        animation-delay: 8s;
-      }
-
-      & .pulse:nth-of-type(9),
-      & li:nth-child(4) .themes {
-        animation-delay: 12s;
+        animation: part 4s linear;
       }
     }
   }
@@ -184,15 +169,15 @@ const branches = [12.5, 37.5, 62.5, 87.5];
   }
 
   @keyframes path {
-    0%, 3.75% { stroke-dashoffset: 320; opacity: 1; }
-    9%, 19.5% { stroke-dashoffset: 0; opacity: 1; }
-    22.5%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    0%, 15% { stroke-dashoffset: 320; opacity: 1; }
+    36%, 78% { stroke-dashoffset: 0; opacity: 1; }
+    90%, 100% { stroke-dashoffset: 0; opacity: 0; }
   }
 
   @keyframes part {
-    0%, 8.5% { box-shadow: 0 0 0 1.5px transparent; }
-    9.5%, 19.5% { box-shadow: 0 0 0 1.5px var(--accent); }
-    22.5%, 100% { box-shadow: 0 0 0 1.5px transparent; }
+    0%, 34% { box-shadow: 0 0 0 1.5px transparent; }
+    38%, 78% { box-shadow: 0 0 0 1.5px var(--accent); }
+    90%, 100% { box-shadow: 0 0 0 1.5px transparent; }
   }
 
   figure:has(li:nth-child(1) :is(a, button):is(:hover, :focus-visible)) .route:nth-of-type(2),
@@ -324,6 +309,10 @@ const branches = [12.5, 37.5, 62.5, 87.5];
 
 <script>
   import '../scripts/copy-email';
+
+  // The paths light up once. Pointing at them, or reaching them by keyboard, ends that.
+  const token = document.querySelector<HTMLElement>('[data-token]');
+  for (const type of ['animationend', 'pointerover', 'focusin']) token?.addEventListener(type, () => { token.dataset.played = ''; });
 
   const root = document.documentElement;
   const themes = document.querySelectorAll<HTMLButtonElement>('[data-set-theme]');

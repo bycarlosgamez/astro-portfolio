@@ -1,4 +1,10 @@
-import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, LEVELS, levelOf, matches, open, scoped, START, understand, yours, type State } from './lesson.ts';
+import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, learnedFrom, LEVELS, levelOf, matches, open, pageFor, scoped, START, understand, withLessMotion, yours, type State } from './lesson.ts';
+
+/** Asks the browser, so real CSS is never called unknown. */
+const isReal = (key: string, text: string) =>
+  key === 'what' ? text === 'none' || CSS.supports(text, 'initial')
+  : key === 'ease' ? CSS.supports('transition-timing-function', text)
+  : CSS.supports('transition', text) && (/\d/.test(text) || CSS.supports(text, 'initial'));
 
 export function mountMotion(root: HTMLElement) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -92,7 +98,7 @@ export function mountMotion(root: HTMLElement) {
   const write = (written: string) => {
     const level = levelOf(state)!;
     const input = find<HTMLInputElement>('[data-code] input');
-    const read = understand(level.key, written);
+    const read = understand(level.key, written, isReal);
     const { problem, ...rest } = state;
     if ('problem' in read) {
       play++;
@@ -125,14 +131,14 @@ export function mountMotion(root: HTMLElement) {
 
   /** The dots. They come as the knob gets to them. */
   const gauge = () => levelOf(state)?.gauge;
-  const hasDots = () => state.at === LAST || gauge()?.kind === 'ruler' || Boolean(levelOf(state)?.trail) || (calm.matches && state.at >= 2 && !levelOf(state)?.calm && !gauge());
+  const hasDots = () => state.at === LAST || gauge()?.kind === 'ruler' || Boolean(levelOf(state)?.trail) || (calm.matches && state.at >= 2 && !gauge());
   const renderDots = () => {
     show('.dots', hasDots());
     show('[data-dots-help]', hasDots() || Boolean(gauge()));
-    text('[data-dots-help]', gauge()?.help ?? 'The dots show where the knob was every 50ms. Big gaps are fast, small gaps are slow.');
+    text('[data-dots-help]', gauge()?.help ?? `The dots show where the knob ${calm.matches ? 'would be' : 'was'} every 50ms. Big gaps are fast, small gaps are slow.`);
     show('.gauge, [data-measured]', Boolean(gauge()));
     for (const [side, lane] of Object.entries(lanes)) {
-      lane.querySelector('.dots')!.replaceChildren(...dotsOf(settingsOf(side)).map(({ ms, x }) => {
+      lane.querySelector('.dots')!.replaceChildren(...dotsOf(levelOf(state)?.calm ? withLessMotion(settingsOf(side)) : settingsOf(side)).map(({ ms, x }) => {
         const dot = make('span', 'dot');
         dot.dataset.ms = String(ms);
         dot.style.setProperty('--x', `${x}px`);
@@ -170,6 +176,9 @@ export function mountMotion(root: HTMLElement) {
     for (const dot of lanes[side as 'goal'].querySelectorAll<HTMLElement>('.dot')) dot.toggleAttribute('data-seen', Number(dot.dataset.ms) <= ms);
   };
 
+  /** With less motion nothing slides here, so the page doesn't say it does. */
+  const would = (words: string) => (calm.matches ? words.replace('Yours still slides', 'Yours would still slide') : words);
+
   /** What to press now, and what happened. */
   const renderDoing = () => {
     root.toggleAttribute('data-fresh', state.at !== LAST && !state.watched && !playing);
@@ -187,8 +196,8 @@ export function mountMotion(root: HTMLElement) {
     const main = find('[data-play]');
     main.textContent = !state.at ? (state.watched ? 'Play again' : 'Play') : state.watched ? 'Play both again' : 'Play both';
     main.className = state.watched || state.at === LAST ? 'outlined' : 'solid';
-    show('[data-slow]', state.at === LAST || (state.watched && Boolean(level?.trail)));
-    text('[data-saw]', level && state.watched && !tried && !playing ? level.saw : '');
+    show('[data-slow]', !calm.matches && (state.at === LAST || (state.watched && Boolean(level?.trail))));
+    text('[data-saw]', level && state.watched && !tried && !playing ? would(level.saw) : '');
     const writing = Boolean(level) && state.watched;
     show('[data-code]', state.at === LAST || writing);
     show('[data-help], [data-try]', writing);
@@ -198,13 +207,13 @@ export function mountMotion(root: HTMLElement) {
     verdict.replaceChildren();
     verdict.dataset.is = solved ? 'match' : '';
     if (level && tried && !playing) {
-      if (solved) verdict.append(find<HTMLTemplateElement>('[data-tick]').content.cloneNode(true), make('strong', '', 'It matches.'), ' ', level.learned);
-      else verdict.append(make('strong', '', state.problem ? 'Check the box.' : 'Not yet.'), ' ', state.problem ?? difference(level.key, state.pick));
+      if (solved) verdict.append(find<HTMLTemplateElement>('[data-tick]').content.cloneNode(true), make('strong', '', 'It matches.'), ' ', learnedFrom(state));
+      else verdict.append(make('strong', '', state.problem ? 'Check the box.' : 'Not yet.'), ' ', state.problem ?? would(difference(level.key, state.pick)));
     }
     show('[data-start]', !state.at && solved);
     show('[data-next]', isLevel() && solved);
     text('[data-next]', state.at === LEVELS.length ? 'See what you made' : `Go to level ${state.at + 1}`);
-    show('[data-copy]', state.at === LAST);
+    show('[data-copy], [data-copy-help]', state.at === LAST);
     show('[data-return]', Boolean(kept));
     find('[data-copy]').className = kept ? 'outlined' : 'solid';
     text('[data-return]', kept?.at ? `Back to level ${kept.at}` : 'Back to the start');
@@ -303,8 +312,8 @@ export function mountMotion(root: HTMLElement) {
   find('[data-finished]').addEventListener('click', () => { const from = state; kept = from; go(open(LAST)); });
   find('[data-return]').addEventListener('click', () => { const to = kept!; kept = null; go(to); });
   find('[data-copy]').addEventListener('click', async () => {
-    const worked = await navigator.clipboard.writeText(cssFor(LAST, FINISHED)).then(() => true, () => false);
-    text('[data-status]', worked ? 'Copied.' : 'Your browser didn’t allow copying. Select the code instead.');
+    const worked = await navigator.clipboard.writeText(pageFor(FINISHED)).then(() => true, () => false);
+    text('[data-status]', worked ? 'Copied.' : 'Your browser didn’t allow copying. Select the code above instead.');
   });
 
   const setCalm = () => { root.toggleAttribute('data-calm', calm.matches); render(); };

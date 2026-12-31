@@ -281,6 +281,47 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     await calm(false);
   });
 
+  await check('more: with less motion, the last level still shows its lesson', async () => {
+    await calm(true);
+    await load(1280, 780);
+    await begin();
+    for (let i = 0; i < 4; i++) { await watch(); assert.equal(await inPage(() => document.querySelector('[data-slow]').checkVisibility()), false); await pick(RIGHT[i]); await click('[data-next]'); }
+    await watch();
+    const dots = () => inPage(() => ['goal', 'yours'].map((side) => [...document.querySelectorAll(`[data-side='${side}'] .dot[data-seen]`)].filter((el) => el.checkVisibility()).length));
+    assert.deepEqual(await dots(), [2, 7]);
+    assert.match((await read()).saw, /would still slide/);
+    await pick('100ms');
+    assert.match((await read()).verdict, /would still slide/);
+    await pick('none');
+    assert.deepEqual(await dots(), [2, 2]);
+    await calm(false);
+  });
+
+  await check('more: the copied page works by itself', async () => {
+    await load(1280, 780);
+    await inPage(() => { window.copied = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { window.copied = text; } } }); });
+    await click('[data-finished]'); await click('[data-copy]');
+    const result = await evaluate(`(async () => {
+      const frame = document.body.appendChild(Object.assign(document.createElement('iframe'), { srcdoc: window.copied, width: 600, height: 300 }));
+      await new Promise((done) => { frame.onload = done; });
+      const page = frame.contentDocument, button = page.querySelector('button'), knob = page.querySelector('.knob');
+      const gap = () => { const [b, k] = [button, knob].map((el) => el.getBoundingClientRect()); return [k.left - b.left, b.right - k.right].map(Math.round); };
+      const before = gap(); button.click(); const slides = knob.getAnimations().length; knob.getAnimations().forEach((one) => one.finish());
+      const found = { before, slides, after: gap(), says: button.getAttribute('aria-checked') };
+      frame.remove();
+      return found;
+    })()`);
+    assert.deepEqual(result, { before: [4, 204], slides: 1, after: [204, 4], says: 'true' });
+  });
+
+  await check('write: real CSS that changes nothing here is not called unknown', async () => {
+    await load(1280, 780);
+    await begin(); await watch(); await pick('200px'); await click('[data-next]'); await watch();
+    for (const [written, says] of [['transform', /real CSS/], ['left', /real CSS/], ['transalte', /doesn’t know/]]) { await tryIt(written); assert.match((await read()).verdict, says, written); }
+    await pick('all');
+    assert.match((await read()).verdict, /^It matches\./);
+  });
+
   await check('more: it can all be done by keyboard', async () => {
     await load(1280, 780);
     const reach = async (selector, text, enter = true) => { for (let n = 0; n < 40; n++) { if (await inPage((selector, text) => document.activeElement.matches(selector) && (!text || document.activeElement.textContent === text), selector, text ?? null)) { if (enter) await press('Enter', 13); return; } await press('Tab', 9); } throw new Error(`can't reach ${selector} ${text ?? ''}`); };

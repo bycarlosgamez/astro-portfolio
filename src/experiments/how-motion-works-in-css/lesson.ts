@@ -76,7 +76,7 @@ const EASES: Record<Ease, [number, number, number, number]> = {
 };
 
 /** Reads what someone wrote. Only values that are understood here ever get into the page's code. */
-export function understand(key: Key, written: string): { value: string } | { problem: string } {
+export function understand(key: Key, written: string, isReal: (key: Key, text: string) => boolean = () => false): { value: string } | { problem: string } {
   const text = written.trim().replace(/\s*;$/, '').replace(/\s+/g, ' ').toLowerCase();
   if (!text) return { problem: 'The box is empty. Write a value in it.' };
   const [, number, unit] = /^(-?\d*\.?\d+) ?([a-z%]*)$/.exec(text) ?? [];
@@ -93,7 +93,13 @@ export function understand(key: Key, written: string): { value: string } | { pro
   }
   if (key === 'ease' && Object.hasOwn(EASES, text)) return { value: text };
   if (key === 'what' && ['opacity', 'color', 'translate', 'all'].includes(text)) return { value: text };
-  if (key === 'less' && (text === 'none' || /^(translate |all )?\d{1,4}ms$/.test(text))) return { value: text };
+  if (key === 'less') {
+    const [, before = '', time, seconds] = /^(translate |all )?(\d{0,4}\.?\d+)(m?s)$/.exec(text) ?? [];
+    const ms = Math.round(Number(time) * (seconds === 's' ? 1000 : 1));
+    if (text === 'none') return { value: text };
+    if (ms <= 5000) return { value: `${before}${ms}ms` };
+  }
+  if (text.length <= 24 && isReal(key, text)) return { problem: `“${text}” is real CSS, but it isn’t what this level needs. Use one of the words in the list.` };
   return { problem: `The browser doesn’t know “${text.length > 24 ? `${text.slice(0, 24)}…` : text}” here. Check the spelling with the words in the list.` };
 }
 
@@ -101,9 +107,9 @@ export function understand(key: Key, written: string): { value: string } | { pro
 export function difference(key: Key, value: string): string {
   const size = parseInt(value);
   if (key === 'end') return size === 0 ? 'Yours stays on the left. 0px means it doesn’t move at all.' : size < 0 ? 'Yours goes the wrong way. A number below 0 moves it to the left.' : size < 200 ? 'Yours stops too early. It has to go further.' : 'Yours goes too far. It leaves the switch.';
-  if (key === 'what') return value === 'all' ? 'It does slide, because all means everything. It’s safer to name only what should move.' : `Yours still jumps. ${value} doesn’t change here, so there’s nothing to do little by little.`;
+  if (key === 'what') return `Yours still jumps. ${value} doesn’t change here, so there’s nothing to do little by little.`;
   if (key === 'ms') return size > 300 ? 'Yours is slower than the goal. It needs less time.' : 'Yours is quicker than the goal. It needs more time.';
-  if (key === 'less') return /\b0+ms/.test(value) ? 'It doesn’t slide, but none says it more clearly.' : 'Yours still slides. For these people it shouldn’t move at all.';
+  if (key === 'less') return 'Yours still slides. For these people it shouldn’t move at all.';
   return {
     linear: 'Yours has the same speed all the way, then stops hard. The dots are all the same distance apart.',
     'ease-in': 'Yours does the opposite. It starts slowly and stops at full speed.',
@@ -119,7 +125,15 @@ export const LAST = LEVELS.length + 1;
 export const levelOf = ({ at }: State): Level | undefined => LEVELS[at - 1];
 export const open = (at: number): State => ({ at, watched: false, pick: LEVELS[at - 1] ? FIRST[LEVELS[at - 1]!.key] : '' });
 export const START = open(0);
-export const matches = (state: State) => !levelOf(state) || state.pick === FINISHED[levelOf(state)!.key];
+/** Values that move just like the goal, and why the goal's own is better. */
+function alsoRight(state: State): string | undefined {
+  const key = levelOf(state)?.key;
+  if (key === 'what' && state.pick === 'all') return 'all means everything that changes, so it slides too. It’s safer to name only what should move, so the next level says translate.';
+  if (key === 'less' && /\b0ms$/.test(state.pick)) return '0ms is no time at all, so it doesn’t slide. none says that more clearly, so the finished code says none.';
+}
+export const matches = (state: State) => !levelOf(state) || state.pick === FINISHED[levelOf(state)!.key] || Boolean(alsoRight(state));
+/** What to say when it matches. */
+export const learnedFrom = (state: State) => alsoRight(state) ?? levelOf(state)?.learned ?? '';
 
 /** Earlier levels are solved, later ones haven't happened. */
 function until(at: number, pick: (key: Key) => string): Settings {
@@ -158,6 +172,52 @@ export function codeFor(at: number, { end, what, ms, ease, less }: Settings): Li
 }
 export const cssFor = (at: number, settings: Settings) => codeFor(at, settings).map(textOf).join('\n');
 
+/** The finished code in a small page of its own, so it does something wherever it's pasted. */
+export const pageFor = (settings: Settings) => `<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>A switch that moves well</title>
+<style>
+/* how it moves */
+${cssFor(LAST, settings)}
+
+/* how it looks */
+.switch {
+  box-sizing: border-box;
+  width: 256px;
+  height: 56px;
+  padding: 2px;
+  color: #020617;
+  background: none;
+  border: 2px solid;
+  border-radius: 28px;
+  cursor: pointer;
+}
+.knob {
+  display: block;
+  width: 48px;
+  height: 48px;
+  background: currentcolor;
+  border-radius: 50%;
+}
+</style>
+
+<button class="switch" type="button" role="switch" aria-checked="false" aria-label="Move the knob">
+  <span class="knob"></span>
+</button>
+
+<script>
+// Pressing the switch adds .on, and pressing it again takes it away.
+const button = document.querySelector('.switch');
+button.addEventListener('click', () => {
+  const on = button.classList.toggle('on');
+  button.setAttribute('aria-checked', on);
+});
+<\/script>
+</html>
+`;
+
 /** The same code, for one of the two switches on the page. */
 export function scoped(css: string, side: string, calm = false) {
   const here = `[data-side='${side}']`;
@@ -180,6 +240,12 @@ export function progress(ease: Ease, at: number): number {
     else high = middle;
   }
   return curve(y1, y2, low);
+}
+
+/** How the knob moves for people who ask for less motion: only the last part of the code counts. */
+export function withLessMotion(settings: Settings): Settings {
+  const ms = parseInt(settings.less.replace(/^\D+/, '')) || 0;
+  return { ...settings, what: ms ? 'all' : 'opacity', ms: `${ms}ms`, ease: 'ease' };
 }
 
 export type Dot = { ms: number; x: number };

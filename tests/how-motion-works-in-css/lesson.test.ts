@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, LEVELS, matches, open, progress, scoped, START, textOf, understand, yours } from '../../src/experiments/how-motion-works-in-css/lesson.ts';
+import { codeFor, cssFor, difference, dotsOf, FINISHED, goal, LAST, learnedFrom, LEVELS, matches, open, pageFor, progress, scoped, START, textOf, understand, withLessMotion, yours } from '../../src/experiments/how-motion-works-in-css/lesson.ts';
 
 test('every level starts wrong, and says what is different for every word it lists', () => {
   LEVELS.forEach(({ key, words = {} }, i) => {
@@ -83,4 +83,38 @@ test('a number can be worked out from the goal, and is never given', () => {
     assert.ok(![title, why, saw, hint, gauge!.help].join(' ').includes(String(answer)), key);
   }
   for (const { key } of LEVELS.filter(({ gauge, words }) => !gauge && !words)) assert.fail(`${key} has to be guessed`);
+});
+
+test('real CSS is never called unknown', () => {
+  const real = () => true;
+  for (const [key, text] of [['what', 'transform'], ['ease', 'steps(4)'], ['less', 'opacity 1s']] as const) {
+    const [known, unknown] = [understand(key, text, real), understand(key, text)];
+    assert.ok('problem' in known && /real CSS/.test(known.problem) && !/doesn’t know/.test(known.problem), key);
+    assert.ok('problem' in unknown && /doesn’t know/.test(unknown.problem), key);
+  }
+});
+
+test('a value that moves like the goal matches, and says which one is better', () => {
+  for (const [at, written, value, better] of [[2, 'all', 'all', /translate/], [5, '0ms', '0ms', /none/], [5, '0s', '0ms', /none/], [5, 'all 0s', 'all 0ms', /none/]] as const) {
+    const level = LEVELS[at - 1]!;
+    assert.deepEqual(understand(level.key, written), { value });
+    const state = { ...open(at), pick: value };
+    assert.ok(matches(state), written);
+    assert.match(learnedFrom(state), better);
+    assert.notEqual(learnedFrom(state), level.learned);
+  }
+  assert.equal(matches({ ...open(5), pick: '100ms' }), false);
+  assert.equal(learnedFrom({ ...open(2), pick: 'translate' }), LEVELS[1]!.learned);
+});
+
+test('the dots of the last level come from the code for less motion', () => {
+  const dots = (less: string) => dotsOf(withLessMotion({ ...FINISHED, less })).length;
+  assert.deepEqual([dots('none'), dots('0ms'), dots('100ms'), dots('all 300ms')], [2, 2, 3, 7]);
+});
+
+test('the copy is a whole page, with the finished code and something to press', () => {
+  const page = pageFor(FINISHED);
+  assert.match(page, /^<!DOCTYPE html>/);
+  assert.ok(page.includes(cssFor(LAST, FINISHED)));
+  assert.match(page, /<button[^>]*role="switch"/);
 });

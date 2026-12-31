@@ -77,6 +77,21 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
     for (const path of paths) assert.equal(await evaluate(`fetch(${JSON.stringify(path)}).then((r) => r.status)`), 200, path);
   });
 
+  await check('nothing moves by itself for more than five seconds', async () => {
+    const moving = () => inPage(() => document.getAnimations().map((one) => one.effect.getComputedTiming().endTime).map((ms) => (Number.isFinite(ms) ? ms : 'forever')));
+    const once = await moving();
+    assert.ok(once.length && once.every((ms) => ms <= 5000), `Home: ${once}`);
+    // Pointing at it and leaving doesn't start it again.
+    await point('[data-token] li:nth-child(2) a');
+    await point();
+    assert.deepEqual(await moving(), []);
+    for (const path of ['/projects', '/experiments', '/about']) { await go(path); assert.deepEqual(await moving(), [], path); }
+  });
+
+  await check('the whole name is on Home and About', async () => {
+    for (const path of ['/', '/about']) { await go(path); assert.match(await inPage(() => document.querySelector('main').innerText), /Carlos Gamez/, path); }
+  });
+
   await check('the route lights up under the pointer', async () => {
     assert.deepEqual(await lit(), [false, false, false, false]);
     await point('[data-token] li:nth-child(2) a');

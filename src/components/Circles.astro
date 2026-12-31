@@ -1,29 +1,29 @@
 ---
-// Slow construction circles at the foot of a page, in the empty space beside or under the text.
+// Construction circles at the foot of a page, in the empty space beside or under the text.
 type Props = { kind: 'layers' | 'orbits' | 'record' };
 const { kind } = Astro.props;
 
-// Widths and heights in rem, seconds per turn (negative turns the other way), starting angle.
-type Circle = { w: number; h?: number; dash?: string; turn?: number; from?: number; dot?: boolean };
+// Widths and heights in rem, and the angle.
+type Circle = { w: number; h?: number; dash?: string; from?: number; dot?: boolean };
 const sets: Record<Props['kind'], Circle[]> = {
   // Projects: one system, layer on layer.
   layers: [
-    { w: 8, dash: '3 6', turn: 90 },
-    { w: 14, dash: '12 9', turn: -150 },
+    { w: 8, dash: '3 6' },
+    { w: 14, dash: '12 9' },
     { w: 21 },
-    { w: 28, dash: '18 14', turn: 240 },
+    { w: 28, dash: '18 14' },
   ],
-  // Experiments: loose paths that cross, each with something moving along it.
+  // Experiments: loose paths that cross, each with a point on it.
   orbits: [
-    { w: 14, h: 8, turn: 60, from: -35, dot: true },
-    { w: 21, h: 12, dash: '10 8', turn: -110, from: -120, dot: true },
-    { w: 28, h: 17, dash: '3 7', turn: 170, from: -70, dot: true },
+    { w: 14, h: 8, from: -35, dot: true },
+    { w: 21, h: 12, dash: '10 8', from: -120, dot: true },
+    { w: 28, h: 17, dash: '3 7', from: -70, dot: true },
   ],
-  // About: a record, for the music. The gaps in its grooves show that it turns.
+  // About: a record, for the music. The gaps in its grooves sit where a turn left them.
   record: [
     { w: 3 },
     { w: 9 },
-    ...[13, 15.5, 18, 20.5, 23].map((w, i) => ({ w, dash: `${w * 11} ${14 + i * 4}`, turn: 48, from: i * 67 })),
+    ...[13, 15.5, 18, 20.5, 23].map((w, i) => ({ w, dash: `${w * 11} ${14 + i * 4}`, from: i * 67 })),
     { w: 26 },
   ],
 };
@@ -31,12 +31,11 @@ const sets: Record<Props['kind'], Circle[]> = {
 
 <div class:list={['circles', kind]} aria-hidden='true'>
   <div>
-    {sets[kind].map(({ w, h = w, dash, turn, from = 0, dot }) => (
+    {sets[kind].map(({ w, h = w, dash, from = 0, dot }) => (
       <svg
-        class:list={{ turns: turn }}
         width={`${w}rem`}
         height={`${h}rem`}
-        style={`--from:${from}deg;--turn:${Math.abs(turn ?? 0)}s;--way:${(turn ?? 0) < 0 ? 'reverse' : 'normal'}`}
+        style={`--from:${from}deg`}
       >
         <ellipse cx='50%' cy='50%' rx='50%' ry='50%' stroke-dasharray={dash} />
         {dot && <circle cx='100%' cy='50%' r='4' />}
@@ -59,7 +58,7 @@ const sets: Record<Props['kind'], Circle[]> = {
     pointer-events: none;
   }
 
-  /* The point they all turn around. */
+  /* The point they all share. */
   .circles > div {
     position: absolute;
     bottom: 0;
@@ -99,18 +98,6 @@ const sets: Record<Props['kind'], Circle[]> = {
 
   circle {
     fill: var(--construction);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .turns {
-      animation: turn var(--turn) linear infinite var(--way);
-    }
-  }
-
-  @keyframes turn {
-    to {
-      rotate: calc(var(--from) + 1turn);
-    }
   }
 
   /* On phones About's text runs to the end too. */
