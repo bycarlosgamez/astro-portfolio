@@ -284,9 +284,11 @@ await withPage(async ({ send, evaluate, open, errors, sleep }) => {
 
   await check('old addresses still lead to the experiment', async () => {
     for (const old of ['/experiments/design-system-files', '/experiments/design-system-files/']) {
-      await go(old);
+      // Not go(), because this page is meant to move on.
+      await evaluate(`location.assign('${old}')`);
       for (let n = 0; n < 50 && !(await evaluate('location.pathname').catch(() => '')).startsWith('/experiments/build'); n++) await sleep(100);
       assert.match(await evaluate('location.pathname'), /^\/experiments\/build-a-folder-for-ai\/?$/, old);
+      await go('/');
     }
   });
 

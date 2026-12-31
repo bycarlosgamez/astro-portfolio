@@ -224,7 +224,7 @@ await withPage(async ({ send, open: visit, evaluate, errors, sleep }) => {
     // A place that can't be read is a new start.
     await inPage(() => { for (const key of Object.keys(sessionStorage)) sessionStorage.setItem(key, '{"at":2,"watched":true,"pick":"x}*{color:red"}'); });
     await visit(1280, 780);
-    assert.doesNotMatch(await inPage(() => [...document.querySelectorAll('head style')].map((el) => el.textContent).join()), /x\}/);
+    assert.doesNotMatch(await inPage(() => [...document.querySelectorAll('head style')].map((el) => el.textContent).join()), /color:\s*red/);
   });
 
   await check('place: Start again can be undone', async () => {
