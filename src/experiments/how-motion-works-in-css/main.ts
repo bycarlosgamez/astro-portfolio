@@ -183,7 +183,7 @@ export function mountMotion(root: HTMLElement) {
     show('h3', state.at > 0);
     show('[data-number]', isLevel());
     text('[data-number]', state.watched ? '2' : '1');
-    text('[data-step]', !level ? 'The code' : state.watched ? 'Change what’s in the box until yours matches the goal' : 'Watch both switches');
+    text('[data-step]', !level ? 'The code' : state.watched ? 'Make yours match the goal' : 'Watch both switches');
     const main = find('[data-play]');
     main.textContent = !state.at ? (state.watched ? 'Play again' : 'Play') : state.watched ? 'Play both again' : 'Play both';
     main.className = state.watched || state.at === LAST ? 'outlined' : 'solid';

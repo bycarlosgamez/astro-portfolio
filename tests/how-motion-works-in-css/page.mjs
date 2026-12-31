@@ -157,6 +157,15 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     }
   });
 
+  await check('write: the second step is one short line, also on a small phone', async () => {
+    for (const width of [1280, 320]) {
+      await load(width, 700, { touch: width < 700 });
+      await begin(); await watch();
+      const { words, lines } = await inPage(() => { const el = document.querySelector('[data-step]'); return { words: el.textContent, lines: el.getClientRects().length && Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)) }; });
+      assert.deepEqual([words, lines], ['Make yours match the goal', 1], `${width}`);
+    }
+  });
+
   await check('write: Try it stays in its place when it matches', async () => {
     await load(1280, 780);
     await begin(); await watch();
