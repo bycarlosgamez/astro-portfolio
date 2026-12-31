@@ -119,6 +119,6 @@
 
 - [ ] **Step 1: Look at it.** Screenshots at 1440, 1280, 768, 390 and 320, light and dark: start, level 1 before and after watching, level 5, the end.
 - [ ] **Step 2: Review with `/impeccable:impeccable`.** Fix what makes it harder to understand, use or read. Anything that changes the approved design goes to Carlos first.
-- [ ] **Step 3: Check the whole site.** `npm run build`, `npm test`, `node tests/pages/pages.mjs`, `node_modules/.bin/tsc --noEmit | grep '^src/'` (expected: no lines), and all the parts from Task 1, Step 6. Run axe on the page; expected: no violations. If the USB with axe isn't in, say it wasn't run.
+- [ ] **Step 3: Check the whole site.** `npm run build`, `npm test`, `node tests/pages/pages.mjs`, `node_modules/.bin/tsc --noEmit | grep '^src/'` (expected: no lines), and all the parts from Task 1, Step 6. Run axe on the page; expected: no violations. If it can't be run, say so.
 - [ ] **Step 4: Commit** with `fix:` and what the review changed.
 - [ ] **Step 5: Show Carlos** the preview at http://localhost:4328/experiments/how-motion-works-in-css. Don't push.

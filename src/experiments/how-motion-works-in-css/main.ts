@@ -101,6 +101,7 @@ export function mountMotion(root: HTMLElement) {
       input.setAttribute('aria-invalid', 'true');
       input.focus({ preventScroll: true });
       renderDoing();
+      toView(find('[data-answers]'));
       return;
     }
     state = { ...rest, pick: read.value, tried: true };
@@ -254,6 +255,8 @@ export function mountMotion(root: HTMLElement) {
     renderDoing();
     // The answer and the next thing to press are on screen.
     if (isLevel() && (first || state.tried)) toView(find('[data-answers]'));
+    // What's new comes before Play on the page, so the keyboard goes there, not past it.
+    if (first && document.activeElement === find('[data-play]')) find(isLevel() ? 'h3' : '[data-start]').focus({ preventScroll: true });
   }
   /** Waits for the page to stop scrolling. Says if it moved. */
   const standsStill = async () => {

@@ -46,7 +46,7 @@ const RECAP = [
     <form data-change novalidate>
       <p class='soft calm'>Your device asks for less motion, so the switches jump here. From level 2, dots show how they would move.</p>
       <p class='soft' data-dots-help hidden></p>
-      <h3 hidden><span class='number' data-number hidden>1</span><span data-step></span></h3>
+      <h3 tabindex='-1' hidden><span class='number' data-number hidden>1</span><span data-step></span></h3>
       <p role='status' data-saw></p>
       <div class='help' data-help hidden>
         <p id='motion-hint' data-hint></p>
@@ -55,11 +55,11 @@ const RECAP = [
       <ol role='list' class='lines' data-code hidden></ol>
       <div class='answers' data-answers>
         <div class='row'>
+          <button type='submit' class='solid' data-try hidden>Try it</button>
           <button type='button' class='solid' data-start hidden>Start level 1</button>
           <button type='button' class='solid' data-next hidden></button>
           <button type='button' class='solid' data-return hidden></button>
           <button type='button' class='solid' data-copy hidden>Copy the code</button>
-          <button type='submit' class='solid' data-try hidden>Try it</button>
           <button type='button' class='solid' data-play>Play</button>
           <button type='button' class='outlined' data-slow hidden>Play slowly</button>
           <span role='status' data-status></span>
@@ -117,8 +117,9 @@ const RECAP = [
     text-wrap: pretty;
   }
 
+  /* Still there for screen readers, so they hear it when it gets words. */
   .motion p:empty {
-    display: none;
+    position: absolute;
   }
 
   .soft {
@@ -177,7 +178,7 @@ const RECAP = [
     text-wrap: balance;
   }
 
-  h2:focus {
+  :is(h2, h3):focus {
     outline: none;
   }
 
@@ -316,7 +317,7 @@ const RECAP = [
     text-wrap: balance;
   }
 
-  p:not([hidden]) + h3 {
+  [data-dots-help]:not([hidden]) + h3 {
     margin-top: 0.5rem;
   }
 
@@ -331,6 +332,7 @@ const RECAP = [
 
   .answers {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: 0.75rem;
     scroll-margin: 1.5rem;
@@ -531,6 +533,14 @@ const RECAP = [
     margin-top: 0.75rem;
   }
 
+  .help {
+    margin-top: -0.25rem;
+  }
+
+  .lines {
+    margin-block: 0.5rem;
+  }
+
   .help dl:empty {
     display: none;
   }
@@ -553,6 +563,10 @@ const RECAP = [
     flex: 1 1 8rem;
     margin: 0;
     color: var(--ink-soft);
+  }
+
+  [data-verdict] {
+    overflow-wrap: anywhere;
   }
 
   [data-verdict] :global(svg) {
@@ -620,6 +634,10 @@ const RECAP = [
 
     .stage {
       padding: 1rem 0.75rem;
+    }
+
+    form {
+      padding-top: 1rem;
     }
 
     .lane {

@@ -138,6 +138,52 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.ok(top >= 0 && bottom <= 700, `the answer is at ${top} to ${bottom}`);
   });
 
+  await check('write: why a value can not be read is on screen, and stays in its column', async () => {
+    for (const [width, height] of [[1280, 600], [390, 700]]) {
+      await load(width, height, { touch: width < 700 });
+      await begin(); await watch(); await sleep(600);
+      for (const written of ['200', '1'.repeat(60)]) {
+        await tryIt(written);
+        await sleep(900); // the page scrolls smoothly
+        const { top, bottom, right, column, page } = await inPage(() => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector('[data-verdict]'));
+          const { top, bottom, right } = range.getBoundingClientRect();
+          return { top, bottom, right, column: document.querySelector('.work').getBoundingClientRect().right, page: document.documentElement.scrollWidth };
+        });
+        assert.ok(top >= 0 && bottom <= height, `${width}: ${written.slice(0, 5)} is explained at ${top} to ${bottom}`);
+        assert.ok(right <= column && page <= width, `${width}: the sentence ends at ${right}, its column at ${column}`);
+      }
+    }
+  });
+
+  await check('write: Try it stays in its place when it matches', async () => {
+    await load(1280, 780);
+    await begin(); await watch();
+    const row = () => inPage(() => [...document.querySelectorAll('[data-answers] .row button')].filter((el) => el.checkVisibility()).map((el) => el.textContent));
+    assert.deepEqual(await row(), ['Try it', 'Play both again']);
+    await pick('200px');
+    assert.deepEqual(await row(), ['Try it', 'Go to level 2', 'Play both again']);
+  });
+
+  await check('more: after watching, the next Tab reaches the box', async () => {
+    await load(1280, 780);
+    const has = (selector) => inPage((selector) => document.activeElement.matches(selector), selector);
+    await inPage(() => document.querySelector('[data-play]').focus());
+    await press('Enter', 13); await until(() => document.querySelector('[data-start]').checkVisibility(), 'start');
+    assert.equal(await has('[data-start]'), true, 'the start page goes on to Start level 1');
+    await press('Enter', 13);
+    await inPage(() => document.querySelector('[data-play]').focus());
+    await press('Enter', 13); await until(() => document.querySelector('[data-saw]').textContent, 'watched');
+    await press('Tab', 9);
+    assert.equal(await has('[data-code] input'), true, 'the box');
+  });
+
+  await check('more: the places that speak are there before they have something to say', async () => {
+    await load(1280, 780);
+    assert.deepEqual(await inPage(() => ['[data-saw]', '[data-verdict]'].map((selector) => getComputedStyle(document.querySelector(selector)).display !== 'none')), [true, true]);
+  });
+
   await check('write: what the browser would not understand is explained, and nothing plays', async () => {
     await load(1280, 780);
     await begin(); await watch();
