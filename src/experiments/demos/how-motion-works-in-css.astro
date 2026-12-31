@@ -13,79 +13,65 @@ const RECAP = [
   <section class='coach' aria-label='About this level'>
     <div class='title'>
       <h1>How motion works in CSS</h1>
-      <p class='soft' data-count hidden></p>
+      <div class='levels'>
+        <p class='soft' data-count hidden></p>
+        <ol role='list' aria-label='Levels' data-list></ol>
+      </div>
+      <template data-tick><svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13'></rect><path d='M4.5 8.5l2.5 2.5 4.5-5.5'></path></svg></template>
     </div>
     <div class='now'>
       <h2 tabindex='-1' data-title>Learn to make things move, with code</h2>
       <p data-why></p>
       <dl data-recap hidden>{RECAP.map(([word, what]) => <div><dt>{word}</dt><dd>{what}</dd></div>)}</dl>
     </div>
-    <div class='levels'>
-      <div data-levels>
-        <h3>Five short levels</h3>
-        <ol role='list' data-list></ol>
-      </div>
-      <template data-tick><svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13'></rect><path d='M4.5 8.5l2.5 2.5 4.5-5.5'></path></svg></template>
-      <div class='row'>
-        <button type='button' class='plain' data-back hidden>Back</button>
-        <button type='button' class='plain' data-again hidden>Start again</button>
-        <button type='button' class='plain' data-finished>See the finished code</button>
-      </div>
+  </section>
+
+  <section class='stage' aria-label='The switches'>
+    <div class='lanes'>
+      {['goal', 'yours'].map((side) => (
+        <div class='lane' data-side={side}>
+          <span class='who'></span>
+          <div>
+            <div class='track'><span class='knob'></span></div>
+            <div class='dots' aria-hidden='true' hidden></div>
+            <div class='gauge' aria-hidden='true' hidden></div>
+            <p class='sr-only' data-measured hidden></p>
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 
-  <section class='doing' aria-label='Do it here'>
-    <div class='step'>
-      <h3><span class='number' data-number hidden>1</span><span data-watch>Try it</span></h3>
-      <div class='watch'>
-      <div class='lanes'>
-        {['goal', 'yours'].map((side) => (
-          <div class='lane' data-side={side}>
-            <span class='who'></span>
-            <div>
-              <div class='track'><span class='knob'></span></div>
-              <div class='dots' aria-hidden='true' hidden></div>
-              <div class='gauge' aria-hidden='true' hidden></div>
-              <p class='sr-only' data-measured hidden></p>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div class='beside'>
-      <p class='soft calm'>Your device asks for less motion, so the switches jump here. From level 2, dots show how they would move.</p>
-      <div class='row'>
-        <button type='button' class='solid' data-play>Play</button>
-        <button type='button' class='outlined' data-slow hidden>Play slowly</button>
-      </div>
-      <p class='soft' data-dots-help hidden></p>
+  <section class='work' aria-label='Do it here'>
+    <form data-change novalidate>
+      <h3 hidden><span class='number' data-number hidden>1</span><span data-step></span></h3>
       <p role='status' data-saw></p>
+      <p class='soft calm'>Your device asks for less motion, so the switches jump here. From level 2, dots show how they would move.</p>
+      <p class='soft' data-dots-help hidden></p>
+      <div class='help' data-help hidden>
+        <p id='motion-hint' data-hint></p>
+        <dl data-words></dl>
       </div>
-      </div>
-    </div>
-
-    <form class='step' data-change novalidate hidden>
-      <h3><span class='number' data-number>2</span><span data-ask></span></h3>
-      <div class='edit'>
-        <div class='help' data-help>
-          <p id='motion-hint' data-hint></p>
-          <dl data-words></dl>
-        </div>
-        <div class='write'>
-          <ol role='list' class='lines' data-code></ol>
-          <button type='submit' class='solid' data-try>Try it</button>
-        </div>
-        <div class='answer'>
-          <p role='status' id='motion-verdict' data-verdict></p>
-          <button type='button' class='plain' data-answer hidden>Show me the answer</button>
+      <ol role='list' class='lines' data-code hidden></ol>
+      <div class='answers' data-answers>
+        <div class='row'>
+          <button type='button' class='solid' data-start hidden>Start level 1</button>
           <button type='button' class='solid' data-next hidden></button>
+          <button type='button' class='solid' data-return hidden></button>
+          <button type='button' class='solid' data-copy hidden>Copy the code</button>
+          <button type='submit' class='solid' data-try hidden>Try it</button>
+          <button type='button' class='solid' data-play>Play</button>
+          <button type='button' class='outlined' data-slow hidden>Play slowly</button>
+          <span role='status' data-status></span>
         </div>
+        <p role='status' id='motion-verdict' data-verdict></p>
+        <button type='button' class='plain' data-answer hidden>Show me the answer</button>
       </div>
     </form>
-    <div class='row next'>
-      <button type='button' class='solid' data-start hidden>Start level 1</button>
-      <button type='button' class='solid' data-return hidden></button>
-      <button type='button' class='solid' data-copy hidden>Copy the code</button>
-      <span role='status' data-status></span>
+    <div class='row links'>
+      <button type='button' class='plain' data-back hidden>Back</button>
+      <button type='button' class='plain' data-again hidden>Start again</button>
+      <button type='button' class='plain' data-finished>See the finished code</button>
     </div>
   </section>
 
@@ -103,7 +89,7 @@ const RECAP = [
     --edge: 1.5px solid var(--ink);
     align-self: start;
     display: grid;
-    grid-template-columns: 24rem minmax(0, 1fr);
+    grid-template: auto 1fr / minmax(0, 30rem) minmax(26rem, 1fr);
     justify-self: start;
     width: 100%;
     max-width: 96rem;
@@ -147,23 +133,39 @@ const RECAP = [
   }
 
   /* What this level is about */
-  .coach {
-    display: flex;
-    flex-direction: column;
-    border-right: var(--edge);
-  }
-
-  .coach > * {
-    padding: 1.25rem 1.5rem;
-  }
-
-  .coach > .title {
+  .title {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 0 1rem;
     padding: 0.75rem 1.5rem;
     border-bottom: 1px solid var(--hatch);
+  }
+
+  .levels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.75rem;
+  }
+
+  .levels ol {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .levels ol :global(li) {
+    display: flex;
+    color: var(--ink-soft);
+  }
+
+  .levels ol :global([data-state='now']) {
+    color: var(--ink);
+  }
+
+  .now {
+    padding: 1.25rem 1.5rem 0;
   }
 
   .motion h2 {
@@ -201,37 +203,10 @@ const RECAP = [
     color: var(--ink-soft);
   }
 
-  .levels {
-    margin-top: auto;
-    border-top: 1px solid var(--hatch);
-  }
-
-  .levels ol {
-    display: grid;
-    gap: 0.375rem;
-    margin-top: 0.625rem;
-  }
-
-  .levels ol :global(li) {
-    display: grid;
-    grid-template-columns: 1rem minmax(0, 1fr);
-    gap: 0.625rem;
-    color: var(--ink-soft);
-  }
-
-  .levels ol :global([data-state='now']) {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
   .motion :global(svg) {
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.5;
-  }
-
-  .levels ol :global(svg) {
-    margin-top: 0.3125rem;
   }
 
   .levels ol :global(li:not([data-state='done']) path) {
@@ -251,10 +226,6 @@ const RECAP = [
 
   .row:not(:has(> button:not([hidden]))) {
     display: none;
-  }
-
-  .levels .row {
-    margin-top: 0.625rem;
   }
 
   /* One of these at a time: the next thing to press. */
@@ -301,26 +272,30 @@ const RECAP = [
     color: var(--ink);
   }
 
-  /* Where you do it: watch, change, go on */
-  .doing {
+  /* The switches, and nothing else. They stay in view while the other side scrolls. */
+  .stage {
+    grid-area: 1 / 2 / span 2;
     min-width: 0;
+    padding: 1.5rem;
     background: var(--surface);
+    border-left: var(--edge);
   }
 
-  .step,
-  .next {
-    padding: 1.25rem 1.5rem;
+  /* Where you do it: watch, change, go on */
+  .work {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
 
-  .step + .step {
-    border-top: 1px solid var(--hatch);
+  form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1.5rem;
   }
 
-  .next {
-    padding-top: 0;
-  }
-
-  .step h3 {
+  h3 {
     display: flex;
     gap: 0.75rem;
     align-items: baseline;
@@ -335,31 +310,23 @@ const RECAP = [
     text-align: center;
   }
 
-  .step > :not(h3) {
-    margin-top: 0.875rem;
-  }
-
-  .watch,
-  .edit {
+  .answers {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 1rem 2rem;
-  }
-
-  .beside {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    justify-items: start;
     gap: 0.75rem;
+    scroll-margin: 1.5rem;
   }
 
-  .beside .row {
-    order: -1;
-    padding-top: 0.375rem;
+  .links {
+    margin-top: auto;
+    padding: 0.75rem 1.5rem;
+    border-top: 1px solid var(--hatch);
   }
 
   /* The two switches, one under the other, so they're easy to compare */
   .lanes {
+    position: sticky;
+    top: 1.25rem;
     display: grid;
     gap: 0.75rem;
   }
@@ -482,37 +449,12 @@ const RECAP = [
     display: none;
   }
 
-  .beside > .calm {
+  .calm {
     display: none;
   }
 
-  .motion:global([data-calm]) .beside > .calm {
+  .motion:global([data-calm]) .calm {
     display: block;
-  }
-
-  .edit {
-    grid-template-areas: 'write help' 'write answer';
-    grid-template-rows: auto 1fr;
-  }
-
-  .write {
-    grid-area: write;
-  }
-
-  .help {
-    grid-area: help;
-  }
-
-  .answer {
-    grid-area: answer;
-  }
-
-  .motion:global([data-at='6']) .edit {
-    grid-template: 'write' / minmax(0, 1fr);
-  }
-
-  .motion:global([data-at='6']) .answer {
-    display: none;
   }
 
   .lines {
@@ -563,11 +505,6 @@ const RECAP = [
     border-style: dashed;
   }
 
-  .write .solid,
-  .write .outlined {
-    margin-top: 1rem;
-  }
-
   .help dl {
     margin-top: 0.75rem;
   }
@@ -596,10 +533,6 @@ const RECAP = [
     color: var(--ink-soft);
   }
 
-  .answer > :not([data-verdict]) {
-    margin-top: 0.75rem;
-  }
-
   [data-verdict] :global(svg) {
     margin-right: 0.5rem;
     vertical-align: -0.125rem;
@@ -619,41 +552,25 @@ const RECAP = [
     border-top: var(--edge);
   }
 
-  @media (max-width: 70rem) {
-    .motion {
-      grid-template-columns: 18rem minmax(0, 1fr);
-    }
-
-    .watch {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .edit {
-      grid-template: 'help' 'write' 'answer' / minmax(0, 1fr);
-    }
-  }
-
-  /* One column: the level, then where you do it. The list of levels goes last. */
-  @media (max-width: 52rem) {
+  /* One column: the task, the switches, then where you do it. */
+  @media (max-width: 60rem) {
     .motion {
       display: flex;
       flex-direction: column;
       min-height: 0;
     }
 
-    .coach {
-      display: contents;
+    .now {
+      padding-bottom: 1.25rem;
     }
 
-    .doing {
-      order: 1;
-      border-top: 1px solid var(--hatch);
+    .stage {
+      border-left: 0;
+      border-block: 1px solid var(--hatch);
     }
 
-    .levels {
-      order: 2;
-      margin: 0;
-      border-top: var(--edge);
+    .lanes {
+      position: static;
     }
   }
 
@@ -662,8 +579,10 @@ const RECAP = [
       border-inline: 0;
     }
 
-    .coach > *,
-    .coach > .title {
+    .title,
+    .now,
+    form,
+    .links {
       padding-inline: 0;
     }
 
@@ -675,9 +594,8 @@ const RECAP = [
       font-size: 1.0625rem;
     }
 
-    .step,
-    .next {
-      padding-inline: 0.75rem;
+    .stage {
+      padding: 1rem 0.75rem;
     }
 
     .lane {

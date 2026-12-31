@@ -96,6 +96,48 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.deepEqual([await style('goal'), await style('yours')], ['none 0s ease', 'all 0.3s ease']);
   });
 
+  await check('use: the right side only shows the switches', async () => {
+    await load(1280, 780);
+    const onlySwitches = async (when) => {
+      const found = await inPage(() => {
+        const stage = document.querySelector('.stage');
+        const work = document.querySelector('.work');
+        if (!stage || !work) return 'no .stage or .work';
+        return {
+          extra: [...stage.querySelectorAll('button, a, input, p:not(.sr-only), h3')].filter((el) => el.checkVisibility()).length,
+          right: stage.getBoundingClientRect().left >= work.getBoundingClientRect().right - 1,
+        };
+      });
+      assert.deepEqual(found, { extra: 0, right: true }, when);
+    };
+    await onlySwitches('start');
+    await begin();
+    for (let i = 0; i < 5; i++) {
+      await onlySwitches(`level ${i + 1}`);
+      await watch();
+      await onlySwitches(`level ${i + 1}, watched`);
+      await pick(RIGHT[i]);
+      await click('[data-next]');
+    }
+    await onlySwitches('end');
+  });
+
+  await check('write: a long value stays in its column', async () => {
+    await load(1280, 780);
+    await begin(); await watch();
+    await tryIt('a'.repeat(60));
+    const [input, column] = await inPage(() => ['[data-code] input', '.work'].map((selector) => document.querySelector(selector)?.getBoundingClientRect().right));
+    assert.ok(input <= column, `the box ends at ${input}, its column at ${column}`);
+  });
+
+  await check('write: on a phone, a wrong try comes back to the answer', async () => {
+    await load(390, 700, { touch: true });
+    await begin(); await watch(); await pick('100px');
+    await sleep(900); // the page scrolls smoothly
+    const { top, bottom } = await inPage(() => { const { top, bottom } = document.querySelector('[data-verdict]').getBoundingClientRect(); return { top, bottom }; });
+    assert.ok(top >= 0 && bottom <= 700, `the answer is at ${top} to ${bottom}`);
+  });
+
   await check('write: what the browser would not understand is explained, and nothing plays', async () => {
     await load(1280, 780);
     await begin(); await watch();
@@ -197,8 +239,17 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
     assert.equal((await read()).title, 'You made it move well');
   });
 
-  for (const [width, height, large] of [[1440, 780], [1920, 1000], [1280, 720], [1024, 768], [768, 1000], [390, 700], [320, 640], [390, 844, true]]) {
-    await check(`${width}${large ? 'large' : ''}: nothing is cut, and the next thing to press is on screen`, async () => {
+  await check('more: focus goes down the left column', async () => {
+    await load(1280, 780);
+    await begin(); await watch(); await pick('50px'); await pick('100px');
+    const tops = await inPage(() => [...document.querySelectorAll('.work :is(button, input)')].filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect().top));
+    assert.ok(tops.length >= 6, `found ${tops.length}`);
+    tops.forEach((top, i) => assert.ok(!i || top >= tops[i - 1] - 8, `${tops}`));
+  });
+
+  for (const [width, height, kind = ''] of [[1440, 780], [1920, 1000], [1280, 720], [1280, 600, 'short'], [1024, 768], [768, 1000], [390, 700], [320, 640], [390, 844, 'large'], [1440, 900, 'large']]) {
+    const large = kind === 'large';
+    await check(`${width}${kind}: nothing is cut, and the next thing to press is on screen`, async () => {
       await load(width, height, { touch: width < 700 });
       if (large) await evaluate(`document.documentElement.style.fontSize = '200%'`);
       const fits = async (what, selector) => {
@@ -216,13 +267,13 @@ await withPage(async ({ send, open: load, evaluate, errors, sleep }) => {
         await watch();
         await fits(`level ${i + 1}, watched`, '[data-code] input, [data-try]');
         // Both switches are on screen when they move, so you see what a value does.
-        // On a computer, the goal's ruler is there while you write.
-        if (width >= 1280) await fits(`level ${i + 1}, writing`, "[data-side='goal'] .track, [data-side='goal'] .gauge, [data-code] input, [data-try]");
+        // In two columns, the switches are there while you write.
+        if (width >= 1024) await fits(`level ${i + 1}, writing`, ".track, [data-side='goal'] .gauge, [data-code] input, [data-try]");
         await tryIt(RIGHT[i]);
         const seen = await evaluate(`new Promise((done) => { const look = () => { const lanes = [...document.querySelectorAll('.lane')]; if (!lanes.every((el) => el.classList.contains('on'))) return setTimeout(look, 10); done(lanes.map((el) => { const { top, bottom } = el.querySelector('.track').getBoundingClientRect(); return [Math.round(top), Math.round(bottom)]; })); }; look(); })`);
         if (!large) assert.ok(seen.every(([top, bottom]) => top >= 0 && bottom <= height), `level ${i + 1}, moving: the switches at ${JSON.stringify(seen)}`);
         await until(() => document.querySelector('[data-verdict]').textContent, 'the answer');
-        await fits(`level ${i + 1}, matched`, '[data-next]');
+        await fits(`level ${i + 1}, matched`, '[data-next], [data-verdict]');
         await click('[data-next]');
       }
       await fits('end', '[data-title]');

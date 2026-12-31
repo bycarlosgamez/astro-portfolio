@@ -24,21 +24,20 @@ export function mountMotion(root: HTMLElement) {
   const renderCoach = () => {
     const level = levelOf(state);
     const end = state.at === LAST;
-    text('[data-count]', level ? `Level ${state.at} of ${LEVELS.length}` : '');
-    show('[data-count]', Boolean(level));
+    text('[data-count]', level ? `Level ${state.at} of ${LEVELS.length}` : 'Five short levels');
+    show('[data-count]', !end);
     text('[data-title]', level?.title ?? (kept ? 'The finished code' : end ? 'You made it move well' : 'Learn to make things move, with code'));
     text('[data-why]', level?.why ?? (kept ? 'This is the code the five levels build. These are the parts that make the switch move well.' : end
       ? 'After level 1, the knob only jumped. Now it slides and stops gently. These are the parts of the code that do it.'
       : 'This switch moves well. In five short levels you’ll write the code that does it, one small change at a time. You don’t need to know any code.'));
     show('[data-recap]', end);
-    show('[data-levels]', !end);
+    show('[data-list]', !end);
     find('[data-list]').replaceChildren(...LEVELS.map(({ name }, i) => {
       const is = i + 1 < state.at ? 'done' : i + 1 === state.at ? 'now' : 'later';
       const item = make('li');
       item.dataset.state = is;
       if (is === 'now') item.setAttribute('aria-current', 'step');
-      item.append(find<HTMLTemplateElement>('[data-tick]').content.cloneNode(true), name);
-      if (is === 'done') item.append(make('span', 'sr-only', ', done'));
+      item.append(find<HTMLTemplateElement>('[data-tick]').content.cloneNode(true), make('span', 'sr-only', is === 'done' ? `${name}, done` : name));
       return item;
     }));
     show('[data-back]', state.at > 0 && !kept);
@@ -179,16 +178,19 @@ export function mountMotion(root: HTMLElement) {
     lanes.goal.hidden = state.at === 0;
     text("[data-side='goal'] .who", state.at === LAST ? 'Level 1' : 'Goal');
     text("[data-side='yours'] .who", state.at === LAST ? 'Finished' : state.at ? 'Yours' : 'The switch');
+    // The start page has one button, which says it all.
+    show('h3', state.at > 0);
     show('[data-number]', isLevel());
-    text('[data-watch]', level ? 'Watch both switches' : state.at === LAST ? 'Compare them' : 'Try it');
+    text('[data-number]', state.watched ? '2' : '1');
+    text('[data-step]', !level ? 'The code' : state.watched ? 'Change what’s in the box until yours matches the goal' : 'Watch both switches');
     const main = find('[data-play]');
     main.textContent = !state.at ? (state.watched ? 'Play again' : 'Play') : state.watched ? 'Play both again' : 'Play both';
     main.className = state.watched || state.at === LAST ? 'outlined' : 'solid';
     show('[data-slow]', state.at === LAST || (state.watched && Boolean(level?.trail)));
     text('[data-saw]', level && state.watched && !tried && !playing ? level.saw : '');
-    show('[data-change]', state.at === LAST || (Boolean(level) && state.watched));
-    text('[data-ask]', level ? 'Change what’s in the box until yours matches the goal' : 'The code');
-    show('[data-help], [data-try]', Boolean(level));
+    const writing = Boolean(level) && state.watched;
+    show('[data-code]', state.at === LAST || writing);
+    show('[data-help], [data-try]', writing);
     find('[data-try]').className = solved ? 'outlined' : 'solid';
     show('[data-answer]', Boolean(level && (state.misses ?? 0) > 1 && !playing && !solved));
     const verdict = find('[data-verdict]');
@@ -250,10 +252,8 @@ export function mountMotion(root: HTMLElement) {
     const first = !state.watched;
     state = { ...state, watched: true };
     renderDoing();
-    // The next thing to press is on screen.
-    const next = find('[data-next]');
-    if (!next.hidden) toView(next);
-    else if (first && isLevel()) toView(find('[data-try]'));
+    // The answer and the next thing to press are on screen.
+    if (isLevel() && (first || state.tried)) toView(find('[data-answers]'));
   }
   /** Waits for the page to stop scrolling. Says if it moved. */
   const standsStill = async () => {
@@ -291,7 +291,7 @@ export function mountMotion(root: HTMLElement) {
   }
 
   find('[data-play]').addEventListener('click', () => run());
-  find('[data-change]').addEventListener('submit', (event) => { event.preventDefault(); write(find<HTMLInputElement>('[data-code] input').value); });
+  find('[data-change]').addEventListener('submit', (event) => { event.preventDefault(); if (isLevel() && state.watched) write(find<HTMLInputElement>('[data-code] input').value); });
   find('[data-answer]').addEventListener('click', () => { write(FINISHED[levelOf(state)!.key]); find('[data-try]').focus({ preventScroll: true }); });
   find('[data-slow]').addEventListener('click', () => run(true));
   for (const one of all('[data-start], [data-next]')) one.addEventListener('click', () => go(open(state.at + 1)));
